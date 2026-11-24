@@ -1,6 +1,7 @@
 package com.javy.backend.cart_service.controller;
 
 import com.javy.backend.cart_service.service.CartService;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -13,8 +14,6 @@ public class CartController {
     public CartController(CartService cartService) {
         this.cartService = cartService;
     }
-
-
 
 
 }
