@@ -39,13 +39,13 @@ public class Cart {
     private Instant createdAt;
 
     @Column(nullable = false, name = "updated_at")
-    @Schema(description = "The date and time an operation has been performed in the cart")
+    @Schema(description = "The date and time the cart saved with new edits")
     private Instant updatedAt;
 
     @OneToMany(
             mappedBy = "cart",
-            cascade = CascadeType.ALL
+            cascade = CascadeType.ALL   //delete
     )
-    private Set<CartCatalog> catalogs = new HashSet<>();
+    private Set<CartCatalog> cartCatalogs = new HashSet<>();
 
 }
