@@ -1,4 +1,51 @@
 package com.javy.backend.cart_service.model;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+
+@Entity
+@Getter
+@Setter
+@Table(name = "cart")
+@Schema(description = "Represents a users shopping cart")
 public class Cart {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @Schema(description = "Unique identifier for the users cart", accessMode = Schema.AccessMode.READ_ONLY)
+    private UUID id;
+
+    @Column(nullable = false, name = "subtotal")
+    @Schema(description = "Total amount due before tax", example = "19.99")
+    private BigDecimal subtotal;
+
+    @Column(nullable = false, name = "tax")
+    @Schema(description = "Tax percentage applied to the subtotal represented in decimal format", example = "0.13")
+    private BigDecimal tax;
+
+    @Column(nullable = false, name = "total")
+    @Schema(description = "Grand total calculated from subtotal * tax", example = "22.58")
+    private BigDecimal total;
+
+    @Column(nullable = false, name = "created_at")
+    @Schema(description = "The date and time the cart was first created")
+    private Instant createdAt;
+
+    @Column(nullable = false, name = "updated_at")
+    @Schema(description = "The date and time an operation has been performed in the cart")
+    private Instant updatedAt;
+
+    @OneToMany(
+            mappedBy = "cart",
+            cascade = CascadeType.ALL
+    )
+    private Set<CartCatalog> catalogs = new HashSet<>();
+
 }
