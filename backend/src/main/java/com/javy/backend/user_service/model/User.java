@@ -1,5 +1,7 @@
 package com.javy.backend.user_service.model;
 
+import com.javy.backend.cart_service.model.Cart;
+import com.javy.backend.order_service.model.Order;
 import com.javy.backend.user_service.model.enums.Role;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -11,6 +13,8 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -64,5 +68,13 @@ public class User {
     @Column(name = "updated_at")
     @Schema(description = "The timestamp when the user account was last updated.")
     private Instant updatedAt;
+
+    //join with billing, shipping, card
+    //OPTIONAL JOINS: wishlist, review
+    @OneToOne(mappedBy = "user")
+    private Cart cart;
+
+    @OneToMany(mappedBy = "user")
+    private List<Order> orders = new ArrayList<>();
 
 }

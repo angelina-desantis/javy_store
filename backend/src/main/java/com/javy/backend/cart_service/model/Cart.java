@@ -1,5 +1,6 @@
 package com.javy.backend.cart_service.model;
 
+import com.javy.backend.user_service.model.User;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -42,10 +43,12 @@ public class Cart {
     @Schema(description = "The date and time the cart saved with new edits")
     private Instant updatedAt;
 
-    @OneToMany(
-            mappedBy = "cart",
-            cascade = CascadeType.ALL   //delete
-    )
-    private Set<CartCatalog> cartCatalogs = new HashSet<>();
+    @OneToMany(mappedBy = "cart", cascade = CascadeType.ALL)
+    private Set<CartCatalog> cartCatalog = new HashSet<>();
+
+    //cart can exist without a user
+    @OneToOne()
+    @JoinColumn(name = "user_id", unique = true)
+    private User user;
 
 }
