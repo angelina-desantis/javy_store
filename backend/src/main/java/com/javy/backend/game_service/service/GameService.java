@@ -2,16 +2,13 @@ package com.javy.backend.game_service.service;
 
 import com.javy.backend.game_service.model.Game;
 import com.javy.backend.game_service.repository.GameRepository;
-import com.javy.backend.game_service.scripts.dto.GameSearchResponse;
+import com.javy.backend.game_service.dto.GameSearchResponse;
 import com.javy.backend.game_service.scripts.mapper.GameMapper;
 import com.javy.backend.shared.dto.PaginatedResponse;
 import com.javy.backend.shared.service.ServiceUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import static com.javy.backend.shared.service.ServiceUtils.*;
-import java.util.ArrayList;
-import java.util.List;
 
 @Service
 public class GameService {
