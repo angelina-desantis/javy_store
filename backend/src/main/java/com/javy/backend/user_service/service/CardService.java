@@ -48,6 +48,21 @@ public class CardService {
                 .toList();
     }
 
+
+    /**
+     * Retrieves a specific card belonging to a user.
+     */
+    @Transactional(readOnly = true)
+    public CardResponse getCard(UUID userId, UUID cardId) {
+
+        Card card = cardRepository.findByCardIdAndUserId(cardId, userId)
+                .orElseThrow(() -> new NotFoundException(
+                        "Card not found."
+                ));
+
+        return CardResponse.from(card);
+    }
+
     /**
      * Adds a new card to a user's wallet.
      */

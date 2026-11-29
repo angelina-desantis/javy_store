@@ -36,7 +36,7 @@ public record ShippingAddressRequest(
         @Schema(description = "Postal or ZIP code.", example = "M5V 2T6",
                 requiredMode = Schema.RequiredMode.REQUIRED)
         @NotBlank(message = "Postal code is required.")
-        @Size(max = 6, message = "Postal code cannot exceed 6 characters.")
+        @Size(max = 10, message = "Postal code cannot exceed 10 characters.")
         String postalCode,
 
         @Schema(description = "Whether this is the default shipping address.", example = "true")

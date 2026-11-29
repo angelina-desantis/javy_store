@@ -75,6 +75,45 @@ public class CardController {
     }
 
     /**
+     * Retrieves a specific card belonging to the authenticated user.
+     *
+     * @param cardId the ID of the card to retrieve
+     * @param userDetails the authenticated user's details
+     * @return a standardized response containing the requested card
+     */
+    @GetMapping("/{cardId}")
+    @Operation(
+            summary = "Get a saved card",
+            description = "Retrieves a specific payment card belonging to the currently authenticated user's wallet."
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Card successfully retrieved."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Missing, invalid, expired, or revoked JWT."
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Card not found."
+            )
+    })
+    public ResponseEntity<ApiResult<CardResponse>> getCard(
+            @PathVariable UUID cardId,
+            @AuthenticationPrincipal UserDetails userDetails
+    ) {
+        UUID userId = userService.getUserId(userDetails.getUsername());
+
+        CardResponse response = cardService.getCard(userId, cardId);
+
+        return ResponseEntity.ok(
+                ApiResult.success("Card successfully retrieved.", response)
+        );
+    }
+
+    /**
      * Adds a new card to the authenticated user's wallet.
      *
      * @param request the card information to save

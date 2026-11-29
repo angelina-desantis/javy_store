@@ -48,8 +48,8 @@ public class BillingAddress {
     @Schema(description = "The country.")
     private String country;
 
-    @Column(nullable = false, length = 6, name = "postal_code")
     @Schema(description = "The postal or ZIP code.")
+    @Column(nullable = false, length = 10, name = "postal_code")
     private String postalCode;
 
     @Column(nullable = false, name = "is_default")
