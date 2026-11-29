@@ -20,7 +20,15 @@ import java.util.UUID;
 @Entity
 @Getter
 @Setter
-@Table(name = "card")
+@Table(
+        name = "card",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "unique_user_card",
+                        columnNames = {"user_id", "card_no"}
+                )
+        }
+)
 @Schema(description = "A user's saved payment card.")
 public class Card {
 
