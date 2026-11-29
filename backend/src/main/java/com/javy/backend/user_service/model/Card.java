@@ -36,7 +36,7 @@ public class Card {
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "card_id")
     @Schema(description = "The card's unique identifier.")
-    private UUID id;
+    private UUID cardId;
 
     @Column(nullable = false, name = "card_no")
     @Schema(description = "The card number.")

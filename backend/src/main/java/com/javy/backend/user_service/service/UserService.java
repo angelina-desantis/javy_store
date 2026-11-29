@@ -5,10 +5,13 @@ import com.javy.backend.user_service.dto.request.UpdateProfileRequest;
 import com.javy.backend.user_service.dto.response.UserResponse;
 import com.javy.backend.user_service.model.User;
 import com.javy.backend.user_service.repository.UserRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
+import java.util.UUID;
+
 @Service
+@Transactional
 public class UserService {
 
     private final UserRepository userRepository;
@@ -24,6 +27,7 @@ public class UserService {
      * @return the user's profile
      * @throws NotFoundException if the user does not exist
      */
+    @Transactional(readOnly = true)
     public UserResponse getProfile(String email) {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new NotFoundException("User not found."));
@@ -39,7 +43,6 @@ public class UserService {
      * @return the updated user's profile
      * @throws NotFoundException if the user does not exist
      */
-    @Transactional
     public UserResponse updateProfile(String email, UpdateProfileRequest request) {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new NotFoundException("User not found."));
@@ -55,5 +58,12 @@ public class UserService {
         userRepository.save(user);
 
         return UserResponse.from(user);
+    }
+
+    @Transactional(readOnly = true)
+    public UUID getUserId(String email) {
+        return userRepository.findByEmail(email)
+                .orElseThrow(() -> new NotFoundException("User not found."))
+                .getId();
     }
 }
