@@ -118,32 +118,6 @@ public class WishlistController {
     }
 
     /**
-     * Updates the authenticated user's wishlist.
-     */
-    @PutMapping
-    @Operation(
-            summary = "Update wishlist",
-            description = "Updates the last modified timestamp of the authenticated user's wishlist."
-    )
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Wishlist successfully updated."),
-            @ApiResponse(responseCode = "401", description = "Missing or invalid JWT."),
-            @ApiResponse(responseCode = "404", description = "Wishlist not found.")
-    })
-    public ResponseEntity<ApiResult<WishlistResponse>> updateWishlist(
-            @AuthenticationPrincipal UserDetails userDetails
-    ) {
-
-        WishlistResponse response = wishlistService.updateWishlist(
-                userDetails.getUsername()
-        );
-
-        return ResponseEntity.ok(
-                ApiResult.success("Wishlist successfully updated.", response)
-        );
-    }
-
-    /**
      * Adds an item to the authenticated user's wishlist.
      */
     @PostMapping("/items")
@@ -176,7 +150,7 @@ public class WishlistController {
     /**
      * Removes an item from the authenticated user's wishlist.
      */
-    @DeleteMapping("/items/{catalogId}")
+    @DeleteMapping("/items/{wishlistItemId}")
     @Operation(
             summary = "Remove wishlist item",
             description = "Removes a catalog item from the authenticated user's wishlist."
@@ -187,13 +161,13 @@ public class WishlistController {
             @ApiResponse(responseCode = "404", description = "Wishlist item not found.")
     })
     public ResponseEntity<ApiResult<Void>> removeWishlistItem(
-            @PathVariable UUID catalogId,
+            @PathVariable UUID wishlistItemId,
             @AuthenticationPrincipal UserDetails userDetails
     ) {
 
         wishlistService.removeWishlistItem(
                 userDetails.getUsername(),
-                catalogId
+                wishlistItemId
         );
 
         return ResponseEntity.ok(

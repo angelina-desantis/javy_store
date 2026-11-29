@@ -17,9 +17,7 @@ public record WishlistItemResponse(
 
         UUID wishlistId,
 
-        UUID catalogId,
-
-        Instant addedAt
+        UUID catalogId
 
 ) {
 
@@ -33,8 +31,7 @@ public record WishlistItemResponse(
         return new WishlistItemResponse(
                 item.getWishlistItemId(),
                 item.getWishlistId(),
-                item.getCatalogId(),
-                item.getAddedAt()
+                item.getCatalogId()
         );
     }
 }

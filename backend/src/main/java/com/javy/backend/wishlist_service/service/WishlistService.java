@@ -53,7 +53,7 @@ public class WishlistService {
         User user = getUser(email);
 
         if (wishlistRepository.existsByUserId(user.getId())) {
-            throw new ConflictException("User already has a wishlist.");
+            throw new ConflictException("You already have a wishlist.");
         }
 
         Wishlist wishlist = new Wishlist();
@@ -108,28 +108,6 @@ public class WishlistService {
                 ));
 
         return WishlistItemResponse.from(item);
-    }
-
-    /**
-     * Updates the authenticated user's wishlist.
-     *
-     * @param email the authenticated user's email
-     * @return the updated wishlist
-     * @throws NotFoundException if the user or wishlist does not exist
-     */
-    @Transactional
-    public WishlistResponse updateWishlist(String email) {
-
-        UUID userId = getUser(email).getId();
-
-        Wishlist wishlist = wishlistRepository.findByUserId(userId)
-                .orElseThrow(() -> new NotFoundException("Wishlist not found."));
-
-        wishlist.setUpdatedAt(Instant.now());
-
-        wishlist = wishlistRepository.save(wishlist);
-
-        return toWishlistResponse(wishlist);
     }
 
     /**
@@ -196,11 +174,11 @@ public class WishlistService {
      * Removes a catalog item from the authenticated user's wishlist.
      *
      * @param email the authenticated user's email
-     * @param catalogId the catalog item ID
+     * @param wishlistItemId the catalog item ID
      * @throws NotFoundException if the wishlist or item does not exist
      */
     @Transactional
-    public void removeWishlistItem(String email, UUID catalogId) {
+    public void removeWishlistItem(String email, UUID wishlistItemId) {
 
         UUID userId = getUser(email).getId();
 
@@ -208,10 +186,7 @@ public class WishlistService {
                 .orElseThrow(() -> new NotFoundException("Wishlist not found."));
 
         WishlistItem item = wishlistItemRepository
-                .findByWishlistIdAndCatalogId(
-                        wishlist.getWishlistId(),
-                        catalogId
-                )
+                .findById(wishlistItemId)
                 .orElseThrow(() -> new NotFoundException(
                         "Wishlist item not found."
                 ));

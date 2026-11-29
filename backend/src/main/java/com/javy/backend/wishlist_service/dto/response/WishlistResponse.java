@@ -16,12 +16,6 @@ public record WishlistResponse(
 
         UUID wishlistId,
 
-        UUID userId,
-
-        Instant createdAt,
-
-        Instant updatedAt,
-
         List<WishlistItemResponse> items
 
 ) {
@@ -39,9 +33,6 @@ public record WishlistResponse(
     ) {
         return new WishlistResponse(
                 wishlist.getWishlistId(),
-                wishlist.getUserId(),
-                wishlist.getCreatedAt(),
-                wishlist.getUpdatedAt(),
                 items
         );
     }

@@ -15,19 +15,12 @@ public interface WishlistItemRepository extends JpaRepository<WishlistItem, UUID
 
     List<WishlistItem> findAllByWishlistId(UUID wishlistId);
 
-    List<WishlistItem> findAllByCatalogId(UUID catalogId);
-
     Optional<WishlistItem> findByWishlistIdAndCatalogId(
             UUID wishlistId,
             UUID catalogId
     );
 
     boolean existsByWishlistIdAndCatalogId(
-            UUID wishlistId,
-            UUID catalogId
-    );
-
-    void deleteByWishlistIdAndCatalogId(
             UUID wishlistId,
             UUID catalogId
     );
