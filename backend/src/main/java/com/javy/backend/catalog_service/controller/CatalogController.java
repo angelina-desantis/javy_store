@@ -1,5 +1,6 @@
 package com.javy.backend.catalog_service.controller;
 
+import com.javy.backend.catalog_service.dto.response.CatalogDetailResponse;
 import com.javy.backend.catalog_service.dto.response.CatalogSearchResponse;
 import com.javy.backend.catalog_service.service.CatalogService;
 import com.javy.backend.shared.dto.ApiResult;
@@ -18,16 +19,13 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 /**
- * Provides public endpoints for browsing and filtering catalog products.
- * <p>
- * All catalog entries are exposed, including inactive and out-of-stock
- * products, so customers can see their availability status.
+ * Provides public endpoints for browsing and retrieving catalog products.
  */
 @RestController
 @RequestMapping("/api/catalog")
 @Tag(
         name = "Catalog",
-        description = "Public endpoints for browsing and filtering catalog products."
+        description = "Public endpoints for browsing and retrieving catalog products."
 )
 public class CatalogController {
 
@@ -44,8 +42,6 @@ public class CatalogController {
 
     /**
      * Retrieves all catalog products.
-     * <p>
-     * Includes inactive and out-of-stock products.
      *
      * @param pageable pagination and sorting information
      * @return a paginated response of catalog products
@@ -53,7 +49,7 @@ public class CatalogController {
     @GetMapping
     @Operation(
             summary = "Browse catalog products",
-            description = "Retrieves all catalog products, including inactive and out-of-stock products."
+            description = "Retrieves all catalog products."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Catalog products retrieved successfully.")
@@ -138,30 +134,30 @@ public class CatalogController {
     }
 
     /**
-     * Retrieves a catalog product by its identifier.
-     * <p>
-     * Includes inactive and out-of-stock products.
+     * Retrieves a detailed catalog product by its identifier.
+     * Includes supplementary screenshots and similar-game metadata.
      *
      * @param catalogId identifier of the catalog entry
-     * @return the requested catalog product
+     * @return the detailed catalog product
      */
     @GetMapping("/{catalogId}")
     @Operation(
-            summary = "Get a catalog product",
-            description = "Retrieves a catalog product by its identifier, regardless of active status or available quantity."
+            summary = "Get catalog product details",
+            description = "Retrieves detailed product information, including screenshots and similar games from IGDB."
     )
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Product retrieved successfully."),
+            @ApiResponse(responseCode = "200", description = "Product details retrieved successfully."),
             @ApiResponse(responseCode = "404", description = "Catalog product not found.")
     })
-    public ResponseEntity<ApiResult<CatalogSearchResponse>> getProduct(
+    public ResponseEntity<ApiResult<CatalogDetailResponse>> getProduct(
             @PathVariable UUID catalogId
     ) {
-        CatalogSearchResponse response = catalogService.getCatalogProduct(catalogId);
+        CatalogDetailResponse response =
+                catalogService.getCatalogProduct(catalogId);
 
         return ResponseEntity.ok(
                 ApiResult.success(
-                        "Catalog product retrieved successfully.",
+                        "Catalog product details retrieved successfully.",
                         response
                 )
         );

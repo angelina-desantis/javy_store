@@ -1,6 +1,8 @@
 package com.javy.backend.catalog_service.repository;
 
 import java.math.BigDecimal;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -32,6 +34,15 @@ public interface CatalogRepository extends JpaRepository<Catalog, UUID> {
      * @return an optional containing the catalog entry, if found
      */
     Optional<Catalog> findByGame_Id(UUID gameId);
+
+    /**
+     * Retrieves catalog entries whose associated games have one of the
+     * specified IGDB identifiers.
+     *
+     * @param igdbIds IGDB identifiers to search for
+     * @return catalog entries matching the supplied IGDB identifiers
+     */
+    List<Catalog> findByGame_IgdbIdIn(Collection<Integer> igdbIds);
 
     /**
      * Searches catalog entries by game name for administrative inventory management.

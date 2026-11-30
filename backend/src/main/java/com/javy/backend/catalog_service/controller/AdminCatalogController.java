@@ -199,8 +199,6 @@ public class AdminCatalogController {
 
     /**
      * Updates an existing catalog entry.
-     * <p>
-     * Only fields supplied in the request are updated.
      *
      * @param catalogId identifier of the catalog entry to update
      * @param request fields to update
@@ -234,9 +232,7 @@ public class AdminCatalogController {
     }
 
     /**
-     * Deletes a catalog entry.
-     * <p>
-     * The associated game is not deleted.
+     * Deletes a catalog entry without deleting its associated game.
      *
      * @param catalogId identifier of the catalog entry to delete
      * @return confirmation of successful deletion
@@ -289,7 +285,8 @@ public class AdminCatalogController {
             Integer threshold,
             @ParameterObject Pageable pageable
     ) {
-        Page<CatalogResponse> response = catalogService.getLowStock(threshold, pageable);
+        Page<CatalogResponse> response =
+                catalogService.getLowStock(threshold, pageable);
 
         return ResponseEntity.ok(
                 ApiResult.success(
