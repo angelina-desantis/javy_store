@@ -1,8 +1,9 @@
 package com.javy.backend.wishlist_service.dto.response;
 
-import java.time.Instant;
 import java.util.UUID;
 
+import com.javy.backend.catalog_service.dto.response.CatalogSearchResponse;
+import com.javy.backend.catalog_service.model.Catalog;
 import com.javy.backend.wishlist_service.model.WishlistItem;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -17,7 +18,7 @@ public record WishlistItemResponse(
 
         UUID wishlistId,
 
-        UUID catalogId
+        CatalogSearchResponse catalogItem
 
 ) {
 
@@ -27,11 +28,11 @@ public record WishlistItemResponse(
      * @param item the wishlist item entity
      * @return the corresponding response DTO
      */
-    public static WishlistItemResponse from(WishlistItem item) {
+    public static WishlistItemResponse from(WishlistItem item, Catalog catalogItem) {
         return new WishlistItemResponse(
                 item.getWishlistItemId(),
                 item.getWishlistId(),
-                item.getCatalogId()
+                CatalogSearchResponse.from(catalogItem)
         );
     }
 }

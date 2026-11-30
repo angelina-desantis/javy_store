@@ -7,6 +7,8 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.javy.backend.catalog_service.model.Catalog;
+import com.javy.backend.catalog_service.repository.CatalogRepository;
 import com.javy.backend.shared.exceptions.ConflictException;
 import com.javy.backend.shared.exceptions.NotFoundException;
 import com.javy.backend.user_service.model.User;
@@ -28,15 +30,18 @@ public class WishlistService {
     private final WishlistRepository wishlistRepository;
     private final WishlistItemRepository wishlistItemRepository;
     private final UserRepository userRepository;
+    private final CatalogRepository catalogRepository;
 
     public WishlistService(
             WishlistRepository wishlistRepository,
             WishlistItemRepository wishlistItemRepository,
-            UserRepository userRepository
+            UserRepository userRepository,
+            CatalogRepository catalogRepository
     ) {
         this.wishlistRepository = wishlistRepository;
         this.wishlistItemRepository = wishlistItemRepository;
         this.userRepository = userRepository;
+        this.catalogRepository = catalogRepository;
     }
 
     /**
@@ -107,7 +112,7 @@ public class WishlistService {
                         "Wishlist item not found."
                 ));
 
-        return WishlistItemResponse.from(item);
+        return toWishlistItemResponse(item);
     }
 
     /**
@@ -135,7 +140,7 @@ public class WishlistService {
      * @param email the authenticated user's email
      * @param request the catalog item to add
      * @return the newly created wishlist item
-     * @throws NotFoundException if the user or wishlist does not exist
+     * @throws NotFoundException if the user, wishlist, or catalog item does not exist
      * @throws ConflictException if the item already exists in the wishlist
      */
     @Transactional
@@ -158,6 +163,8 @@ public class WishlistService {
             );
         }
 
+        Catalog catalogItem = getCatalogItem(request.catalogId());
+
         WishlistItem item = new WishlistItem();
         item.setWishlistId(wishlist.getWishlistId());
         item.setCatalogId(request.catalogId());
@@ -167,14 +174,14 @@ public class WishlistService {
         wishlist.setUpdatedAt(Instant.now());
         wishlistRepository.save(wishlist);
 
-        return WishlistItemResponse.from(item);
+        return WishlistItemResponse.from(item, catalogItem);
     }
 
     /**
-     * Removes a catalog item from the authenticated user's wishlist.
+     * Removes an item from the authenticated user's wishlist.
      *
      * @param email the authenticated user's email
-     * @param wishlistItemId the catalog item ID
+     * @param wishlistItemId the wishlist item ID
      * @throws NotFoundException if the wishlist or item does not exist
      */
     @Transactional
@@ -190,6 +197,11 @@ public class WishlistService {
                 .orElseThrow(() -> new NotFoundException(
                         "Wishlist item not found."
                 ));
+
+        // Ensure the item belongs to the authenticated user's wishlist.
+        if (!item.getWishlistId().equals(wishlist.getWishlistId())) {
+            throw new NotFoundException("Wishlist item not found.");
+        }
 
         wishlistItemRepository.delete(item);
 
@@ -211,6 +223,33 @@ public class WishlistService {
     }
 
     /**
+     * Retrieves a catalog item by ID.
+     *
+     * @param catalogId the catalog item ID
+     * @return the catalog entity
+     * @throws NotFoundException if the catalog item does not exist
+     */
+    private Catalog getCatalogItem(UUID catalogId) {
+
+        return catalogRepository.findById(catalogId)
+                .orElseThrow(() -> new NotFoundException("Catalog item not found."));
+    }
+
+    /**
+     * Converts a wishlist item entity into its response DTO,
+     * including its associated catalog information.
+     *
+     * @param item the wishlist item entity
+     * @return the wishlist item response
+     */
+    private WishlistItemResponse toWishlistItemResponse(WishlistItem item) {
+
+        Catalog catalogItem = getCatalogItem(item.getCatalogId());
+
+        return WishlistItemResponse.from(item, catalogItem);
+    }
+
+    /**
      * Converts a wishlist entity into its response DTO.
      *
      * @param wishlist the wishlist entity
@@ -221,7 +260,7 @@ public class WishlistService {
         List<WishlistItemResponse> items = wishlistItemRepository
                 .findAllByWishlistId(wishlist.getWishlistId())
                 .stream()
-                .map(WishlistItemResponse::from)
+                .map(this::toWishlistItemResponse)
                 .toList();
 
         return WishlistResponse.from(wishlist, items);
