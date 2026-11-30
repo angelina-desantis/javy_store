@@ -50,7 +50,7 @@ public class Order {
     private User user;
 
     @OneToMany(mappedBy = "cart")
-    private Set<OrderCatalog> orderCatalog = new HashSet<>();
+    private Set<OrderItems> orderItems = new HashSet<>();
 
     //join with billing, shipping, card
 }

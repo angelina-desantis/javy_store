@@ -1,9 +1,7 @@
 package com.javy.backend.cart_service.dto.request;
 
-import com.javy.backend.cart_service.model.CartCatalog;
 import io.swagger.v3.oas.annotations.media.Schema;
 
-import javax.xml.catalog.Catalog;
 import java.util.UUID;
 
 @Schema(

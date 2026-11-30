@@ -16,15 +16,12 @@ public class CartService {
         this.repository = repository;
     }
 
-    private Cart createCartForUser (UUID userId, UUID cartToken) {
+    public Cart createCartForUser (UUID userId) {
         Optional<Cart> result = repository.findByUserId(userId);
 
         //if cart does not exist, then create a new one for this user
-        Cart cart = result.orElseGet(() -> repository.save(new Cart()));
-
-        return cart;
+        return result.orElseGet(() -> repository.save(new Cart()));
     }
-
 
     public CartResponse addItem(UUID userId, AddToCartRequest request) {
         return null;

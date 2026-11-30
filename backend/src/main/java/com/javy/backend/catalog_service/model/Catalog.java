@@ -1,7 +1,7 @@
 package com.javy.backend.catalog_service.model;
 
-import com.javy.backend.cart_service.model.CartCatalog;
-import com.javy.backend.order_service.model.OrderCatalog;
+import com.javy.backend.cart_service.model.CartItems;
+import com.javy.backend.order_service.model.OrderItems;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -25,15 +25,6 @@ public class Catalog {
     @Schema(description = "Unique identifier for a catalog listing")
     private UUID id;
 
-    @Column(nullable = false, name = "title")
-    @Schema(description = "Title of listing", example = "Mario Kart 8 Deluxe")
-    private String title;
-
-    @Column(nullable = false, name = "sku")
-    @Schema(description = "Stock Keeping Unit number that represents one specific version of a game.",
-            example = "742088")
-    private int sku;
-
     @Column(nullable = false, name = "price")
     @Schema(description = "designated price for this listing", example = "29.99")
     private BigDecimal price;
@@ -50,11 +41,17 @@ public class Catalog {
     @Schema(description = "The date and time the catalog saved with new edits")
     private Instant updatedAt;
 
-    //OPTIONAL JOINS: inventory, wishlist
+    @Column(nullable = false, unique = true, name = "game_id")
+    @Schema(description = "The UUID of a specific game this catalog represents")
+    private UUID gameId;
+
     @OneToMany (mappedBy = "catalog", cascade = CascadeType.ALL)
-    private Set<CartCatalog> cartCatalog = new HashSet<>();
+    private Set<CartItems> cartItems = new HashSet<>();
 
     @OneToMany (mappedBy = "catalog")
-    private Set<OrderCatalog> orderCatalog = new HashSet<>();
+    private Set<OrderItems> orderItems = new HashSet<>();
+
+    //OPTIONAL JOINS: inventory, wishlist
+
 
 }
