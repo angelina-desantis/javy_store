@@ -45,6 +45,10 @@ public class Catalog {
     @Schema(description = "The UUID of a specific game this catalog represents")
     private UUID gameId;
 
+    @Column(nullable = false, name = "quantity")
+    @Schema(description = "The number of copies the store has in stock for this game")
+    private int quantity;
+
     @OneToMany (mappedBy = "catalog", cascade = CascadeType.ALL)
     private Set<CartItems> cartItems = new HashSet<>();
 
