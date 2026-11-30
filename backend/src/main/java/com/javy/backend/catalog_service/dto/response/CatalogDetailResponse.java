@@ -55,8 +55,8 @@ public record CatalogDetailResponse(
         @Schema(description = "Screenshot URLs retrieved from IGDB.")
         List<String> screenshots,
 
-        @Schema(description = "IGDB identifiers of similar games that exist in the catalog.")
-        List<Integer> similarGames
+        @Schema(description = "Similar games available in the catalog.")
+        List<CatalogSearchResponse> similarGames
 
 ) {
 
@@ -75,13 +75,13 @@ public record CatalogDetailResponse(
      *
      * @param catalog catalog entity to convert
      * @param screenshots normalized screenshot URLs
-     * @param similarGames IGDB IDs of similar games available in the catalog
+     * @param similarGames similar catalog products
      * @return corresponding catalog detail response
      */
     public static CatalogDetailResponse from(
             Catalog catalog,
             List<String> screenshots,
-            List<Integer> similarGames
+            List<CatalogSearchResponse> similarGames
     ) {
         var game = catalog.getGame();
 

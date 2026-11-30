@@ -11,6 +11,7 @@ import com.javy.backend.game_service.model.Game;
 import com.javy.backend.game_service.repository.GameRepository;
 import com.javy.backend.game_service.scripts.client.IGDBClient;
 import com.javy.backend.game_service.scripts.dto.IGDBGameDetailResponse;
+import com.javy.backend.game_service.scripts.dto.IGDBSimilarGameResponse;
 import com.javy.backend.shared.exceptions.ConflictException;
 import com.javy.backend.shared.exceptions.NotFoundException;
 import org.springframework.data.domain.Page;
@@ -20,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -285,26 +287,33 @@ public class CatalogService {
         List<Integer> similarGameIds = gameDetails.similarGames() == null
                 ? List.of()
                 : gameDetails.similarGames().stream()
-                .map(similarGame -> similarGame.id())
+                .map(IGDBSimilarGameResponse::id)
                 .filter(Objects::nonNull)
                 .distinct()
                 .toList();
 
-        // Keep only similar games that have catalog entries.
-        List<Integer> catalogSimilarGames = similarGameIds.isEmpty()
-                ? List.of()
-                : catalogRepository.findByGame_IgdbIdIn(similarGameIds)
-                .stream()
-                .map(similarCatalog -> similarCatalog.getGame().getIgdbId())
-                .filter(Objects::nonNull)
-                .distinct()
-                .collect(Collectors.toList());
+        // Retrieve catalog entries for similar games.
+        List<CatalogSearchResponse> similarGames = List.of();
 
-        return CatalogDetailResponse.from(
-                catalog,
-                screenshots,
-                catalogSimilarGames
-        );
+        if (!similarGameIds.isEmpty()) {
+            List<Catalog> similarCatalogEntries =
+                    catalogRepository.findByGame_IgdbIdIn(similarGameIds);
+
+            Map<Integer, CatalogSearchResponse> cataloguedGames =
+                    similarCatalogEntries.stream()
+                            .collect(Collectors.toMap(
+                                    similarCatalog -> similarCatalog.getGame().getIgdbId(),
+                                    CatalogSearchResponse::from
+                            ));
+
+            // Preserve the original ordering returned by IGDB.
+            similarGames = similarGameIds.stream()
+                    .filter(cataloguedGames::containsKey)
+                    .map(cataloguedGames::get)
+                    .toList();
+        }
+
+        return CatalogDetailResponse.from(catalog, screenshots, similarGames);
     }
 
     /**
