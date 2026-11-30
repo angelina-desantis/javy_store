@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import "./index.css";
 import "./UserLayout.css";
@@ -14,6 +15,7 @@ function UserProfileHome() {
     const [lastName, setLastName] = useState("");
     const [username, setUsername ] = useState("");
     const [email, setEmail] = useState("");
+    const navigate = useNavigate();
 
     function processForm() {
         if (firstName === "" || lastName === "" || username === "" 
@@ -38,7 +40,8 @@ function UserProfileHome() {
     /* TODO: If user info is validated, send an update request */
     return (
         <main className="profile">
-            <CustTopbar />
+            <CustTopbar />            
+            <ProfileSideBar />
                 <div className="form">
                     <label>First Name</label>
                     <input type="text" value={firstName}/>

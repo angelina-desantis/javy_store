@@ -41,6 +41,7 @@ function UserProfileShipping() {
     return (
         <main className="checkout">
             <CustTopbar />
+            <ProfileSideBar />
             <div className="form">
                 <label>Street Address</label>
                 <input type="text" value={address}/>

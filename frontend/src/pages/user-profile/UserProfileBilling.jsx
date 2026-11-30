@@ -52,6 +52,7 @@ function UserProfileBilling() {
     return (
         <main className="profile">
             <CustTopbar />
+            <ProfileSideBar />
             <div className="form">
                 <label>Card Number</label>
                 <input type="text" value={cardNum}/>
