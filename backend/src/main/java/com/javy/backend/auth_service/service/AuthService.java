@@ -6,6 +6,7 @@ import com.javy.backend.shared.exceptions.BadRequestException;
 import com.javy.backend.shared.exceptions.ConflictException;
 import com.javy.backend.shared.exceptions.NotFoundException;
 import com.javy.backend.shared.exceptions.UnauthorizedException;
+import com.javy.backend.wishlist_service.service.WishlistService;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -29,19 +30,21 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
     private final JWTGenerator jwtGenerator;
     private final TokenRevocationService tokenRevocationService;
+    private final WishlistService wishlistService;
 
     public AuthService(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
             AuthenticationManager authenticationManager,
             JWTGenerator jwtGenerator,
-            TokenRevocationService tokenRevocationService) {
+            TokenRevocationService tokenRevocationService, WishlistService wishlistService) {
 
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.jwtGenerator = jwtGenerator;
         this.tokenRevocationService = tokenRevocationService;
+        this.wishlistService = wishlistService;
     }
 
     /**
@@ -66,6 +69,8 @@ public class AuthService {
         user.setRole(Role.CUSTOMER);
 
         user = userRepository.save(user);
+
+        wishlistService.createWishlist(user.getEmail());
 
         String token = jwtGenerator.generateToken(user.getEmail());
 
