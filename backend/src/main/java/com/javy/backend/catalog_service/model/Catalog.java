@@ -1,6 +1,6 @@
 package com.javy.backend.catalog_service.model;
 
-import com.javy.backend.cart_service.model.CartItems;
+import com.javy.backend.cart_service.model.CartItem;
 import com.javy.backend.order_service.model.OrderItems;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
@@ -50,7 +50,7 @@ public class Catalog {
     private int quantity;
 
     @OneToMany (mappedBy = "catalog", cascade = CascadeType.ALL)
-    private Set<CartItems> cartItems = new HashSet<>();
+    private Set<CartItem> cartItems = new HashSet<>();
 
     @OneToMany (mappedBy = "catalog")
     private Set<OrderItems> orderItems = new HashSet<>();

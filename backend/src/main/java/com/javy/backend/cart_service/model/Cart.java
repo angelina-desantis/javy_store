@@ -44,7 +44,7 @@ public class Cart {
     private Instant updatedAt;
 
     @OneToMany(mappedBy = "cart", cascade = CascadeType.ALL)
-    private Set<CartItems> cartItems = new HashSet<>();
+    private Set<CartItem> cartItems = new HashSet<>();
 
     //cart can exist without a user
     @OneToOne()

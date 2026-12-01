@@ -1,12 +1,11 @@
 package com.javy.backend.cart_service.model;
 
+import com.javy.backend.catalog_service.model.Catalog;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
-import javax.xml.catalog.Catalog;
-import java.math.BigDecimal;
 import java.util.UUID;
 
 @Entity
@@ -14,7 +13,7 @@ import java.util.UUID;
 @Setter
 @Table(name = "cart_catalog")
 @Schema(description = "Represents an listing of a game in the users cart")
-public class CartItems {
+public class CartItem {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

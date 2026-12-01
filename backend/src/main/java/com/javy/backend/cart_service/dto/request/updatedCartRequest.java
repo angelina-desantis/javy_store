@@ -14,16 +14,15 @@ import java.util.UUID;
 public record updatedCartRequest (
         @Schema (
                 description = "The catalog item's unique identifier we are trying to modify"
-        ) UUID catalogId,
+        ) @NotNull UUID catalogId,
 
         @Schema (
                 description = "The quantity amount we want to modify the catalog item by"
-        ) int quantity,
+        ) @NotNull @Min(1) int quantity,
 
         @Schema (
                 description = "Operation to decide if we increase or decrease the quantity",
                 example = "CartItemOperation.INCREMENT_QTY"
-        )
-        CartItemOperation operation
+        ) @NotNull CartItemOperation operation
 ) {
 }
