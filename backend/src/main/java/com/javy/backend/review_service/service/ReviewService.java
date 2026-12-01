@@ -105,7 +105,7 @@ public class ReviewService {
 
         PublicUserResponse user = userService.getPublicProfile(userId);
 
-        CatalogResponse catalogItem = catalogService.getProduct(reviewRequest.catalogId());
+        catalogService.getProduct(reviewRequest.catalogId());
 
         Review review = new Review();
 
@@ -117,8 +117,12 @@ public class ReviewService {
 
         Review savedReview = reviewRepository.save(review);
 
+        // Retrieve the catalog again to include the updated average rating.
+        CatalogResponse catalogItem = catalogService.getProduct(reviewRequest.catalogId());
+
         return ReviewResponse.from(savedReview, user, catalogItem);
     }
+
 
     /**
      * Updates an existing review belonging to the specified user.
