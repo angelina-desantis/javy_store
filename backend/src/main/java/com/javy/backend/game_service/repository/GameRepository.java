@@ -1,7 +1,6 @@
 package com.javy.backend.game_service.repository;
 
 import com.javy.backend.game_service.model.Game;
-import com.javy.backend.game_service.scripts.dto.GameSearchResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;

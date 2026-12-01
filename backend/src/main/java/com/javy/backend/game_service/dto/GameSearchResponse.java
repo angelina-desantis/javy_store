@@ -1,4 +1,4 @@
-package com.javy.backend.game_service.scripts.dto;
+package com.javy.backend.game_service.dto;
 
 import java.util.List;
 import java.util.UUID;
