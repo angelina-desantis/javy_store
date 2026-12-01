@@ -1,6 +1,7 @@
 package com.javy.backend.cart_service.controller;
 
 import com.javy.backend.cart_service.dto.request.AddToCartRequest;
+import com.javy.backend.cart_service.dto.request.CartItemOperation;
 import com.javy.backend.cart_service.dto.response.CartResponse;
 import com.javy.backend.cart_service.model.Cart;
 import com.javy.backend.cart_service.service.CartService;
@@ -21,8 +22,7 @@ public class CartController {
     }
 
     @Operation(
-            summary = "Adds a catalog listing to the users cart",
-            description = "Searches the "
+            summary = "Add a catalog item to the users cart"
     )
     @PostMapping("/add")
     public ResponseEntity<ApiResult<CartResponse>> addCatalogToCart (
@@ -31,4 +31,33 @@ public class CartController {
     ) {
         return ResponseEntity.ok(ApiResult.success("Game successfully added to cart", service.addCatalogToCart(userId, addToCartRequest)));
     }
+
+    @Operation(
+            summary = "Remove item from cart"
+    )
+    @GetMapping("/remove")
+    public ResponseEntity<ApiResult<CartResponse>> removeCatalogItemFromCart (
+            @RequestParam(required = true) UUID cartId,
+            @RequestParam(required = true) UUID catalogId
+    ) {
+        return null;
+    }
+
+    @Operation(
+            summary = "Update item from cart",
+            description = "User adds or removes a catalog item in their cart"
+    )
+    @PutMapping("/update")
+    public ResponseEntity<ApiResult<CartResponse>> updateCatalogItemInCart (
+            @RequestParam(required = true) UUID cartId,
+            @RequestParam(required = true) UUID catalogId,
+            @RequestParam(required = true) int quantity,
+            @RequestParam(required = true) CartItemOperation operation
+    ) {
+        return null;
+    }
+
+
+
+
 }
