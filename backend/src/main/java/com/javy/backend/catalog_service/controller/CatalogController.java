@@ -1,14 +1,17 @@
+
 package com.javy.backend.catalog_service.controller;
 
 import com.javy.backend.catalog_service.dto.response.CatalogDetailResponse;
-import com.javy.backend.catalog_service.dto.response.CatalogSearchResponse;
+import com.javy.backend.catalog_service.dto.response.CatalogResponse;
 import com.javy.backend.catalog_service.service.CatalogService;
 import com.javy.backend.shared.dto.ApiResult;
 import com.javy.backend.shared.dto.PaginatedResponse;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -41,45 +44,9 @@ public class CatalogController {
     }
 
     /**
-     * Retrieves all catalog products.
-     *
-     * @param pageable pagination and sorting information
-     * @return a paginated response of catalog products
-     */
-    @GetMapping
-    @Operation(
-            summary = "Browse catalog products",
-            description = "Retrieves all catalog products."
-    )
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Catalog products retrieved successfully.")
-    })
-    public ResponseEntity<ApiResult<PaginatedResponse<CatalogSearchResponse>>> browseCatalog(
-            @ParameterObject Pageable pageable
-    ) {
-        Page<CatalogSearchResponse> response =
-                catalogService.filterCatalog(
-                        null,
-                        null,
-                        null,
-                        null,
-                        null,
-                        null,
-                        null,
-                        null,
-                        pageable
-                );
-
-        return ResponseEntity.ok(
-                ApiResult.success(
-                        "Catalog products retrieved successfully.",
-                        PaginatedResponse.from(response)
-                )
-        );
-    }
-
-    /**
-     * Filters catalog products using optional search criteria.
+     * Filters active catalog products using optional search criteria.
+     *<p>
+     * Inactive products are excluded from customer-facing results.
      *
      * @param gameName optional game name search term
      * @param minPrice optional minimum product price
@@ -90,18 +57,18 @@ public class CatalogController {
      * @param platform optional platform name
      * @param theme optional theme name
      * @param pageable pagination and sorting information
-     * @return a paginated response of matching catalog products
+     * @return a paginated response of matching active catalog products
      */
     @GetMapping("/filter")
     @Operation(
             summary = "Filter catalog products",
-            description = "Filters catalog products by game name, price, quantity, genre, platform, and theme."
+            description = "Filters active catalog products by game name, price, quantity, genre, platform, and theme. Inactive products are excluded."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Catalog filter completed successfully."),
             @ApiResponse(responseCode = "400", description = "Invalid filter parameters.")
     })
-    public ResponseEntity<ApiResult<PaginatedResponse<CatalogSearchResponse>>> filterCatalog(
+    public ResponseEntity<ApiResult<PaginatedResponse<CatalogResponse>>> filterCatalog(
             @RequestParam(required = false) String gameName,
             @RequestParam(required = false) BigDecimal minPrice,
             @RequestParam(required = false) BigDecimal maxPrice,
@@ -112,7 +79,7 @@ public class CatalogController {
             @RequestParam(required = false) String theme,
             @ParameterObject Pageable pageable
     ) {
-        Page<CatalogSearchResponse> response =
+        Page<CatalogResponse> response =
                 catalogService.filterCatalog(
                         gameName,
                         minPrice,

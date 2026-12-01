@@ -56,7 +56,7 @@ public record CatalogDetailResponse(
         List<String> screenshots,
 
         @Schema(description = "Similar games available in the catalog.")
-        List<CatalogSearchResponse> similarGames
+        List<CatalogResponse> similarGames
 
 ) {
 
@@ -81,7 +81,7 @@ public record CatalogDetailResponse(
     public static CatalogDetailResponse from(
             Catalog catalog,
             List<String> screenshots,
-            List<CatalogSearchResponse> similarGames
+            List<CatalogResponse> similarGames
     ) {
         var game = catalog.getGame();
 
