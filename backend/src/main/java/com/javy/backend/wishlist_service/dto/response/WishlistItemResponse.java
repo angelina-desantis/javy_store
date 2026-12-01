@@ -2,7 +2,7 @@ package com.javy.backend.wishlist_service.dto.response;
 
 import java.util.UUID;
 
-import com.javy.backend.catalog_service.dto.response.CatalogSearchResponse;
+import com.javy.backend.catalog_service.dto.response.CatalogResponse;
 import com.javy.backend.catalog_service.model.Catalog;
 import com.javy.backend.wishlist_service.model.WishlistItem;
 
@@ -18,7 +18,7 @@ public record WishlistItemResponse(
 
         UUID wishlistId,
 
-        CatalogSearchResponse catalogItem
+        CatalogResponse catalogItem
 
 ) {
 
@@ -32,7 +32,7 @@ public record WishlistItemResponse(
         return new WishlistItemResponse(
                 item.getWishlistItemId(),
                 item.getWishlistId(),
-                CatalogSearchResponse.from(catalogItem)
+                CatalogResponse.from(catalogItem)
         );
     }
 }
