@@ -29,6 +29,7 @@ public record ReviewRequest(
         Integer rating,
 
         @Schema(description = "Detailed description of the review.", example = "I really enjoyed the gameplay and story.")
+        @Size(max = 500, message = "Description exceeds 500 character limit.")
         String description,
 
         @NotNull(message = "Catalog ID is required.")
