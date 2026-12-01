@@ -4,7 +4,6 @@ import com.javy.backend.cart_service.dto.request.AddToCartRequest;
 import com.javy.backend.cart_service.dto.response.CartResponse;
 import com.javy.backend.cart_service.model.Cart;
 import com.javy.backend.cart_service.repository.CartRepository;
-import jakarta.transaction.Transactional;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -23,7 +22,7 @@ public class CartService {
         return result.orElseGet(() -> repository.save(new Cart()));
     }
 
-    public CartResponse addItem(UUID userId, AddToCartRequest request) {
+    public CartResponse addCatalogToCart(UUID userId, AddToCartRequest request) {
         return null;
     }
 }

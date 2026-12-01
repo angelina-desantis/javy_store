@@ -21,13 +21,16 @@ public class CartController {
     }
 
     @Operation(
-            summary = "",
-            description = ""
+            summary = "Adds a catalog listing to the users cart",
+            description = "Searches the "
     )
-    @GetMapping("/add")
-    public ResponseEntity<ApiResult<Cart>> addGameToCart (
-            @RequestParam(required = true) UUID userId
+    @PostMapping("/add")
+    public ResponseEntity<ApiResult<Cart>> addCatalogToCart (
+            @RequestParam(required = true) UUID userId,
+            @RequestParam(required = true) UUID catalogItemId
     ) {
-        return ResponseEntity.ok(ApiResult.success("Game successfully added to cart", service.createCartForUser(userId)));
+
+
+        return ResponseEntity.ok(ApiResult.success("Game successfully added to cart", service.addCatalogToCart(userId, catalogItemId)));
     }
 }

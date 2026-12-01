@@ -1,6 +1,8 @@
 package com.javy.backend.cart_service.dto.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
 
 import java.util.UUID;
 
@@ -11,13 +13,13 @@ import java.util.UUID;
 
 public record AddToCartRequest (
         @Schema(
-                description = "The game id the user wants to add to cart",
+                description = "The catalog id of the catalog listing the user wants to add to cart",
                 example = "3f2b8c1e-5d4a-4c7e-9a1b-2e6f0d8a7c34"
-        ) UUID gameId,
+        ) @NotNull UUID catalogId,
 
         @Schema (
                 description = "The quantity amount of the game to add to cart",
                 example = "2"
-        ) int quantity
+        ) @Min(1) int quantity
 ){
 }
