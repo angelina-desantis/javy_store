@@ -1,9 +1,9 @@
 package com.javy.backend.cart_service.controller;
 
+import com.javy.backend.cart_service.dto.request.AddToCartRequest;
 import com.javy.backend.cart_service.dto.response.CartResponse;
 import com.javy.backend.cart_service.model.Cart;
 import com.javy.backend.cart_service.service.CartService;
-import com.javy.backend.game_service.model.Game;
 import com.javy.backend.shared.dto.ApiResult;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.http.ResponseEntity;
@@ -25,12 +25,10 @@ public class CartController {
             description = "Searches the "
     )
     @PostMapping("/add")
-    public ResponseEntity<ApiResult<Cart>> addCatalogToCart (
+    public ResponseEntity<ApiResult<CartResponse>> addCatalogToCart (
             @RequestParam(required = true) UUID userId,
-            @RequestParam(required = true) UUID catalogItemId
+            @RequestParam(required = true) AddToCartRequest addToCartRequest
     ) {
-
-
-        return ResponseEntity.ok(ApiResult.success("Game successfully added to cart", service.addCatalogToCart(userId, catalogItemId)));
+        return ResponseEntity.ok(ApiResult.success("Game successfully added to cart", service.addCatalogToCart(userId, addToCartRequest)));
     }
 }

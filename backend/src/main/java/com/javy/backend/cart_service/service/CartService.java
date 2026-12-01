@@ -15,14 +15,32 @@ public class CartService {
         this.repository = repository;
     }
 
-    public Cart createCartForUser (UUID userId) {
-        Optional<Cart> result = repository.findByUserId(userId);
-
-        //if cart does not exist, then create a new one for this user
-        return result.orElseGet(() -> repository.save(new Cart()));
+    /**
+     * @param userId the users id
+     * @return an Optional object that either holds a cart or holds nothing
+     */
+    public Optional<Cart> createCartForUser (UUID userId) {
+        return Optional.of(repository.save(new Cart()));
     }
 
+    /**
+     *
+     * @param userId the user trying to add a catalog to their cart
+     * @param request the request DTO of the catalog the user is trying to add to their cart
+     * @return an CartResponse DTO representing a user's full cart after addition
+     */
     public CartResponse addCatalogToCart(UUID userId, AddToCartRequest request) {
+        //check if the user has an existing cart
+        Cart cart;
+        Optional<Cart> result = repository.findByUserId(userId);
+        if (result.isEmpty()) {
+            result = createCartForUser(userId);
+        } else {
+            cart = result.get();
+        }
+
+        //add the catalog
+
         return null;
     }
 }
