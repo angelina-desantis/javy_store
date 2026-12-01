@@ -1,6 +1,7 @@
 package com.javy.backend.game_service.scripts.client;
 
 import com.javy.backend.game_service.scripts.config.IGDBProperties;
+import com.javy.backend.game_service.scripts.dto.IGDBGameDetailResponse;
 import com.javy.backend.game_service.scripts.dto.TokenResponse;
 
 import org.springframework.core.ParameterizedTypeReference;
@@ -11,6 +12,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.time.Instant;
+import java.util.List;
 
 @Component
 public class IGDBClient {
@@ -110,5 +112,29 @@ public class IGDBClient {
 
             return accessToken;
         }
+    }
+
+    /**
+     * Fetches supplementary game details from IGDB.
+     *
+     * @param igdbId IGDB ID of the requested game
+     * @return screenshots and similar game IDs
+     */
+    public List<IGDBGameDetailResponse> fetchGameDetails(Integer igdbId) {
+
+        if (igdbId == null) {
+            throw new IllegalArgumentException("IGDB game ID cannot be null.");
+        }
+
+        String query = """
+            fields screenshots.url, similar_games.id;
+            where id = %d;
+            """.formatted(igdbId);
+
+        return postQuery(
+                "games",
+                query,
+                new ParameterizedTypeReference<List<IGDBGameDetailResponse>>() {}
+        );
     }
 }

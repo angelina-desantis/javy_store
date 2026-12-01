@@ -5,7 +5,7 @@ import com.javy.backend.game_service.model.Game;
 import com.javy.backend.game_service.model.Genre;
 import com.javy.backend.game_service.model.Platform;
 import com.javy.backend.game_service.model.Theme;
-import com.javy.backend.game_service.scripts.dto.GameSearchResponse;
+import com.javy.backend.game_service.dto.GameSearchResponse;
 import com.javy.backend.game_service.scripts.dto.IGDBGameResponse;
 import org.springframework.stereotype.Component;
 
