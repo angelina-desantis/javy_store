@@ -4,10 +4,12 @@ import com.javy.backend.cart_service.model.Cart;
 import com.javy.backend.cart_service.model.CartItem;
 import com.javy.backend.catalog_service.model.Catalog;
 import com.javy.backend.game_service.model.Game;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.math.BigDecimal;
 import java.util.UUID;
 
+@Schema(description = "Information about the item added to the cart")
 public record CartItemResponse(
     UUID catalogId,
     String gameName,

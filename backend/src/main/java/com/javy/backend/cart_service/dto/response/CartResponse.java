@@ -15,6 +15,6 @@ public record CartResponse(
 ) {
 
     public static CartResponse from (CartItem cartItem) {
-        cartItem.
+        return null;
     }
 }

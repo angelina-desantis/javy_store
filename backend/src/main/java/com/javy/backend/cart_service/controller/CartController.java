@@ -27,9 +27,10 @@ public class CartController {
     @PostMapping("/add")
     public ResponseEntity<ApiResult<CartResponse>> addCatalogToCart (
             @RequestParam(required = true) UUID userId,
+            @RequestParam(required = true) UUID cartId,
             @RequestParam(required = true) AddToCartRequest addToCartRequest
     ) {
-        return ResponseEntity.ok(ApiResult.success("Game successfully added to cart", service.addCatalogToCart(userId, addToCartRequest)));
+        return ResponseEntity.ok(ApiResult.success("Game successfully added to cart", service.addCatalogToCart(userId, cartId, addToCartRequest)));
     }
 
     @Operation(
