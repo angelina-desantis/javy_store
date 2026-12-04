@@ -1,21 +1,26 @@
 .cust-topbar {
-    width: 1920px;
-    min-height: 100px;
+    width: 100%;
+    min-height: 80px;
     flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
     background: var(--bg-sidebar);
-    padding: 40px 20px;
+    padding: 15px 30px;
     box-sizing: border-box;
 }
 
 .page-logo {
     color: var(--text-h);
     font-size: 28px;
-    margin: 0 0 60px 15px;
+    margin: 0;
 }
 
 .page-nav {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
+    align-items: center;
     gap: 16px;
 }
 
@@ -25,6 +30,7 @@
     font-size: 20px;
     padding: 14px 15px;
     border-radius: 8px;
+    cursor: pointer;
 }
 
 .page-nav a:hover {
@@ -33,5 +39,5 @@
 
 .page-nav a:active {
     background: var(--accent);
-    color: var(--bg);    
+    color: var(--bg);
 }

@@ -5,10 +5,11 @@ import { useAuth } from "../../hooks/auth/useAuth.js";
 import "./CustTopbar.css";
 
 function CustTopbar() {
-
-    const { logout } = useAuth();
+    //page does not have AuthProvider yet. if keeping useAuth it will throw error.
+    //const { logout } = useAuth();
     const navigate = useNavigate();
-
+    //added a deafalt state for auth or its gonna be error.
+    const [auth,setAuth]=useState("guest");
     /* Change page to product catalog page */
     function catalog() {
         navigate("/catalog");
@@ -32,38 +33,38 @@ function CustTopbar() {
 
     /* Log out user, then redirect to home page */
     /* Should only be visible if user is logged in */
-    function logout() {
+    //changes from logout() to handleLogout() 
+    // because already declared logout() function from useAuth() hook
+
+    function handleLogout(){
         navigate("/home");
     }
     
     /* Check if the user is logged in; change top bar depending on login state */
     return (
+        <aside className="cust-topbar">
+            <h2 className="page-logo">Javy Store</h2>
+            <nav className="page-nav">
 
-        {auth === "auth" ? (
-            <aside className="cust-topbar">
-                <h2 className="page-logo">Javy Store</h2>
+                {/* I changed to use onClick to call the navigation functions*/}
+                
+                <a onClick={catalog}>Catalog</a>
+                <a onClick={shopping_cart}>Shopping Cart</a>
 
-                <nav className="page-nav">
-                    <a href="#catalog">Catalog</a>
-                    <a href="#shopping-cart">Shopping Cart</a>
-                    <a href="#login">Login/Register</a>
-                </nav>
-            </aside>
+                {/* also changed the login condition.
+                    Logged-in users see Profile and Logout.
+                    guests see login and register, you wrote it opposite*/}
+                {auth==="auth" ? (
+                    <>
+                        <a onClick={profile}>Profile</a>
+                        <a onClick={handleLogout}>Logout</a>
+                    </>
+                ):(
+                    <a onClick={login}>Login/Register</a>
+                )}
 
-        ) : (
-            <aside className="cust-topbar">
-                <h2 className="page-logo">Javy Store</h2>
-
-                <nav className="page-nav">
-                    <a href="#catalog">Catalog</a>
-                    <a href="#shopping-cart">Shopping Cart</a>
-                    <a href="#profile">Profile</a>
-                    <a href="#home">Logout</a>
-                </nav>
-            </aside>
-        )}
-
-
+            </nav>
+        </aside>
     );
 }
 

@@ -1,6 +1,15 @@
 .text-center {
     display: grid;
     place-items: center;
-    min-height: 100vh;
+    flex: 1;
+    min-height: 0;
     text-align: center;
+    padding: 30px;
+}
+.text-center h1 {
+    font-size: 32px;
+    line-height: 1.5;
+    font-weight: 500;
+    max-width: 800px;
+    margin: 0;
 }
