@@ -43,6 +43,9 @@ public record CatalogDetailResponse(
         @Schema(description = "Current stock amount.")
         Integer quantity,
 
+        @Schema(description = "Average rating.")
+        Double averageRating,
+
         @Schema(description = "Genres associated with the game.")
         Set<GenreResponse> genres,
 
@@ -61,25 +64,28 @@ public record CatalogDetailResponse(
 ) {
 
     /**
-     * Creates a detailed catalog response from a catalog entity.
+     * Creates a detailed catalog response without supplementary IGDB metadata.
      *
      * @param catalog catalog entity to convert
+     * @param averageRating average rating of the catalog product
      * @return corresponding catalog detail response
      */
-    public static CatalogDetailResponse from(Catalog catalog) {
-        return from(catalog, List.of(), List.of());
+    public static CatalogDetailResponse from(Catalog catalog, Double averageRating) {
+        return from(catalog, averageRating, List.of(), List.of());
     }
 
     /**
      * Creates a detailed catalog response with supplementary IGDB metadata.
      *
      * @param catalog catalog entity to convert
+     * @param averageRating average rating of the catalog product
      * @param screenshots normalized screenshot URLs
      * @param similarGames similar catalog products
      * @return corresponding catalog detail response
      */
     public static CatalogDetailResponse from(
             Catalog catalog,
+            Double averageRating,
             List<String> screenshots,
             List<CatalogResponse> similarGames
     ) {
@@ -94,6 +100,7 @@ public record CatalogDetailResponse(
                 game.getImageUrl(),
                 catalog.getPrice(),
                 catalog.getQuantity(),
+                averageRating,
                 game.getGenres().stream()
                         .map(GenreResponse::from)
                         .collect(Collectors.toSet()),

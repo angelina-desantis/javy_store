@@ -11,9 +11,11 @@ import com.javy.backend.game_service.repository.GameRepository;
 import com.javy.backend.game_service.scripts.client.IGDBClient;
 import com.javy.backend.game_service.scripts.dto.IGDBGameDetailResponse;
 import com.javy.backend.game_service.scripts.dto.IGDBSimilarGameResponse;
+import com.javy.backend.review_service.service.ReviewService;
 import com.javy.backend.shared.exceptions.ConflictException;
 import com.javy.backend.shared.exceptions.NotFoundException;
 
+import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -36,6 +38,7 @@ public class CatalogService {
 
     private final CatalogRepository catalogRepository;
     private final GameRepository gameRepository;
+    private final ReviewService reviewService;
     private final IGDBClient igdbClient;
 
     /**
@@ -43,15 +46,18 @@ public class CatalogService {
      *
      * @param catalogRepository repository for catalog operations
      * @param gameRepository repository for game operations
+     * @param reviewService service for retrieving catalog ratings
      * @param igdbClient client for retrieving supplementary IGDB metadata
      */
     public CatalogService(
             CatalogRepository catalogRepository,
             GameRepository gameRepository,
+            @Lazy ReviewService reviewService,
             IGDBClient igdbClient
     ) {
         this.catalogRepository = catalogRepository;
         this.gameRepository = gameRepository;
+        this.reviewService = reviewService;
         this.igdbClient = igdbClient;
     }
 
@@ -79,7 +85,9 @@ public class CatalogService {
         catalog.setQuantity(request.quantity());
         catalog.setActive(request.isActive() != null && request.isActive());
 
-        return CatalogResponse.from(catalogRepository.save(catalog));
+        Catalog savedCatalog = catalogRepository.save(catalog);
+
+        return toCatalogResponse(savedCatalog);
     }
 
     /**
@@ -125,7 +133,7 @@ public class CatalogService {
                 theme,
                 isActive,
                 pageable
-        ).map(CatalogResponse::from);
+        ).map(this::toCatalogResponse);
     }
 
     /**
@@ -137,7 +145,7 @@ public class CatalogService {
      */
     @Transactional(readOnly = true)
     public CatalogResponse getProduct(UUID catalogId) {
-        return CatalogResponse.from(getCatalog(catalogId));
+        return toCatalogResponse(getCatalog(catalogId));
     }
 
     /**
@@ -149,10 +157,7 @@ public class CatalogService {
      * @return the updated catalog entry
      * @throws NotFoundException if the catalog entry does not exist
      */
-    public CatalogResponse updateProduct(
-            UUID catalogId,
-            UpdateCatalogRequest request
-    ) {
+    public CatalogResponse updateProduct(UUID catalogId, UpdateCatalogRequest request) {
         Catalog catalog = getCatalog(catalogId);
 
         if (request.price() != null) {
@@ -167,7 +172,9 @@ public class CatalogService {
             catalog.setActive(request.isActive());
         }
 
-        return CatalogResponse.from(catalogRepository.save(catalog));
+        Catalog updatedCatalog = catalogRepository.save(catalog);
+
+        return toCatalogResponse(updatedCatalog);
     }
 
     /**
@@ -219,13 +226,13 @@ public class CatalogService {
                 platform,
                 theme,
                 pageable
-        ).map(CatalogResponse::from);
+        ).map(this::toCatalogResponse);
     }
 
     /**
      * Retrieves a detailed catalog product by its identifier, including
      * supplementary screenshots and similar-game metadata from IGDB.
-     * <p>
+     *
      * Similar games are only included if their associated games have
      * catalog entries.
      *
@@ -237,16 +244,18 @@ public class CatalogService {
     public CatalogDetailResponse getCatalogProduct(UUID catalogId) {
         Catalog catalog = getCatalog(catalogId);
 
+        Double averageRating = reviewService.getCatalogRating(catalogId);
+
         Integer igdbId = catalog.getGame().getIgdbId();
 
         if (igdbId == null) {
-            return CatalogDetailResponse.from(catalog);
+            return CatalogDetailResponse.from(catalog, averageRating);
         }
 
         List<IGDBGameDetailResponse> details = igdbClient.fetchGameDetails(igdbId);
 
         if (details == null || details.isEmpty()) {
-            return CatalogDetailResponse.from(catalog);
+            return CatalogDetailResponse.from(catalog, averageRating);
         }
 
         IGDBGameDetailResponse gameDetails = details.get(0);
@@ -272,13 +281,14 @@ public class CatalogService {
         List<CatalogResponse> similarGames = List.of();
 
         if (!similarGameIds.isEmpty()) {
-            List<Catalog> similarCatalogEntries = catalogRepository.findByGame_IgdbIdIn(similarGameIds);
+            List<Catalog> similarCatalogEntries =
+                    catalogRepository.findByGame_IgdbIdIn(similarGameIds);
 
             Map<Integer, CatalogResponse> cataloguedGames =
                     similarCatalogEntries.stream()
                             .collect(Collectors.toMap(
                                     similarCatalog -> similarCatalog.getGame().getIgdbId(),
-                                    CatalogResponse::from,
+                                    this::toCatalogResponse,
                                     (existing, replacement) -> existing
                             ));
 
@@ -289,7 +299,12 @@ public class CatalogService {
                     .toList();
         }
 
-        return CatalogDetailResponse.from(catalog, screenshots, similarGames);
+        return CatalogDetailResponse.from(
+                catalog,
+                averageRating,
+                screenshots,
+                similarGames
+        );
     }
 
     /**
@@ -312,6 +327,18 @@ public class CatalogService {
         }
 
         return url;
+    }
+
+    /**
+     * Converts a catalog entity into a response containing its average rating.
+     *
+     * @param catalog catalog entity to convert
+     * @return corresponding catalog response
+     */
+    private CatalogResponse toCatalogResponse(Catalog catalog) {
+        Double averageRating = reviewService.getCatalogRating(catalog.getCatalogId());
+
+        return CatalogResponse.from(catalog, averageRating);
     }
 
     /**

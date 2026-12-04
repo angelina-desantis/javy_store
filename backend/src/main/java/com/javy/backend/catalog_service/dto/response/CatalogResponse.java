@@ -10,14 +10,15 @@ import java.util.UUID;
  * Response DTO representing a catalog product for customer and admin views.
  *
  * @param catalogId unique identifier of the catalog entry
- * @param gameId    unique identifier of the associated game
- * @param gameName  name of the game
- * @param slug      URL-friendly identifier of the game
- * @param summary   description of the game
- * @param imageUrl  URL of the game's cover image
- * @param price     current selling price
- * @param quantity  current stock amount
- * @param isActive  product status
+ * @param gameId unique identifier of the associated game
+ * @param gameName name of the game
+ * @param slug URL-friendly identifier of the game
+ * @param summary description of the game
+ * @param imageUrl URL of the game's cover image
+ * @param price current selling price
+ * @param quantity current stock amount
+ * @param averageRating average customer rating
+ * @param isActive product status
  */
 @Schema(description = "Represents an available catalog product with its game information.")
 public record CatalogResponse(
@@ -46,18 +47,32 @@ public record CatalogResponse(
         @Schema(description = "Current stock amount.")
         Integer quantity,
 
+        @Schema(description = "Average rating.")
+        Double averageRating,
+
         @Schema(description = "Whether the product is active.")
         Boolean isActive
 
 ) {
 
     /**
-     * Creates a CatalogResponse from a Catalog entity.
+     * Creates a CatalogResponse from a Catalog entity without an average rating.
      *
      * @param catalog catalog entity to convert
      * @return corresponding catalog response
      */
     public static CatalogResponse from(Catalog catalog) {
+        return from(catalog, null);
+    }
+
+    /**
+     * Creates a CatalogResponse from a Catalog entity.
+     *
+     * @param catalog catalog entity to convert
+     * @param averageRating average rating of the catalog product
+     * @return corresponding catalog response
+     */
+    public static CatalogResponse from(Catalog catalog, Double averageRating) {
         var game = catalog.getGame();
 
         return new CatalogResponse(
@@ -69,6 +84,7 @@ public record CatalogResponse(
                 game.getImageUrl(),
                 catalog.getPrice(),
                 catalog.getQuantity(),
+                averageRating,
                 catalog.isActive()
         );
     }
