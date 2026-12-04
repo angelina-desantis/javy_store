@@ -20,6 +20,6 @@ public record AddToCartRequest (
         @Schema (
                 description = "The quantity amount of the game to add to cart",
                 example = "2"
-        ) @Min(1) int quantity
+        ) @Min(1) Integer quantity
 ){
 }

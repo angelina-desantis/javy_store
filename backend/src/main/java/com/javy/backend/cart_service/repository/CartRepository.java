@@ -9,6 +9,11 @@ import java.util.UUID;
 public interface CartRepository extends JpaRepository<Cart, UUID> {
 
     Optional<Cart> findByUserId(UUID userId);
-    Optional<Cart> findByGuestToken(UUID guestToken);
+    
+
+
+
+    //dont think this is needed
+    //Optional<Cart> findByGuestToken(UUID guestToken);
 
 }
