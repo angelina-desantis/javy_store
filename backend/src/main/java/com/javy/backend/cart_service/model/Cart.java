@@ -35,7 +35,7 @@ public class Cart {
     @Schema(description = "Grand total calculated from subtotal * tax", example = "22.58")
     private BigDecimal total;
 
-    @Column(nullable = false, name = "created_at")
+    @Column(nullable = false, name = "created_at", updatable = false)
     @Schema(description = "The date and time the cart was first created")
     private Instant createdAt;
 
@@ -53,7 +53,7 @@ public class Cart {
         updatedAt = Instant.now();
     }
 
-    @OneToMany(mappedBy = "cart", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "cart", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<CartItem> cartItems = new HashSet<>();
 
     //cart can exist without a user

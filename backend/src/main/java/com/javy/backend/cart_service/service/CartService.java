@@ -1,7 +1,8 @@
 package com.javy.backend.cart_service.service;
 
-import com.javy.backend.cart_service.dto.request.AddToCartRequest;
-import com.javy.backend.cart_service.dto.response.CartItemResponse;
+import com.javy.backend.cart_service.dto.request.CatalogRequest;
+import com.javy.backend.cart_service.dto.request.CartOperation;
+import com.javy.backend.cart_service.dto.request.UpdateCartRequest;
 import com.javy.backend.cart_service.dto.response.CartResponse;
 import com.javy.backend.cart_service.model.Cart;
 import com.javy.backend.cart_service.model.CartItem;
@@ -15,8 +16,11 @@ import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Optional;
 import java.util.UUID;
+
+import static com.javy.backend.cart_service.dto.request.CartOperation.ADD;
 
 @Service
 @Transactional
@@ -25,12 +29,6 @@ public class CartService {
     private final CatalogRepository catalogRepo;
     private final CartItemRepository cartItemRepo;
     private final UserRepository userRepo;
-
-    public enum CartOperation {
-        ADD,
-        REMOVE,
-        UPDATE
-    }
 
     public enum CustomerType {
         GUEST,
@@ -49,6 +47,7 @@ public class CartService {
      * @param userId the users id
      * @return a cart with an associated user id
      */
+    @Transactional
     public Cart createCartForUser (UUID userId) {
         Cart cart = new Cart();
         User user = userRepo.findById(userId).orElseThrow(() -> new IllegalArgumentException("User does not exist"));
@@ -62,6 +61,7 @@ public class CartService {
     /**
      * @return a new cart object
      */
+    @Transactional
     public Cart createCartForGuest () {
         Cart cart = new Cart();
         cart.setUser(null);
@@ -78,13 +78,89 @@ public class CartService {
      * @param catalog the catalog item that we want to add or remove
      * @param quantity the quantity amount of an item we want to add or remove
      */
-    public void calculateCartTotals (Cart cart, Catalog catalog, Integer quantity, CartOperation operation) {
-
-        BigDecimal currentSubtotal = cart.getSubtotal();
-        BigDecimal currentTotal = cart.getTotal();
+    @Transactional
+    public void updateCartPrice(Cart cart, Catalog catalog, Integer quantity, CartOperation operation) {
         BigDecimal tax = cart.getTax();
+        BigDecimal oldSubtotal = cart.getSubtotal();            //before tax
+        BigDecimal itemUnitPrice = catalog.getPrice();
+
+        if (operation == ADD) {
+            BigDecimal itemSubtotal = itemUnitPrice.multiply(BigDecimal.valueOf(quantity));
+            BigDecimal newSubtotal;
+            newSubtotal = oldSubtotal.add(itemSubtotal);
+            BigDecimal newTotal = newSubtotal
+                    .multiply(tax.add(BigDecimal.valueOf(1)))
+                    .setScale(2, RoundingMode.HALF_UP);
+            cart.setSubtotal(newSubtotal);
+            cart.setTotal(newTotal);
+            return;
+        }
+
+        if (operation == CartOperation.SUBTRACT) {
+            BigDecimal itemSubtotal = itemUnitPrice.multiply(BigDecimal.valueOf(quantity));
+            BigDecimal newSubtotal;
+            newSubtotal = oldSubtotal.subtract(itemSubtotal);
+            BigDecimal newTotal = newSubtotal
+                    .multiply(tax.add(BigDecimal.valueOf(1)))
+                    .setScale(2, RoundingMode.HALF_UP);
+            cart.setSubtotal(newSubtotal);
+            cart.setTotal(newTotal);
+        }
 
     }
+
+    @Transactional
+    public void removeFromCart(UUID cartId, UUID catalogId) {
+        CartItem item = cartItemRepo.findByCart_IdAndCatalog_Id(cartId, catalogId).orElseThrow(
+                () -> new IllegalArgumentException("Item cannot be found in cart"));
+
+        //update prices
+        Integer qty = item.getQuantity();
+        Cart cart = item.getCart();
+        Catalog catalog = item.getCatalog();
+        CartOperation operation = CartOperation.SUBTRACT;
+        updateCartPrice(cart, catalog, qty, operation);
+        cartItemRepo.delete(item);
+    }
+
+    @Transactional
+    public CartResponse removeFromCartDTO(UUID cartId, UUID catalogId) {
+        CartItem item = cartItemRepo.findByCart_IdAndCatalog_Id(cartId, catalogId).orElseThrow(
+                () -> new IllegalArgumentException("Item cannot be found in cart"));
+
+        //update prices
+        Integer qty = item.getQuantity();
+        Cart cart = item.getCart();
+        Catalog catalog = item.getCatalog();
+        CartOperation operation = CartOperation.SUBTRACT;
+        updateCartPrice(cart, catalog, qty, operation);
+        cartItemRepo.delete(item);
+        return CartResponse.from(cart);
+    }
+
+    public Cart getCart(UUID userId, UUID cartId) {
+        if (cartId == null) {
+            if (userId == null) {
+                return createCartForGuest();
+            } else {
+                return createCartForUser(userId);
+            }
+        }
+        return cartRepo.findById(cartId).orElseThrow(() -> new IllegalArgumentException("Cart cannot be found"));
+    }
+
+    public CartResponse updateItemCart(UUID userId, UUID cartId, UpdateCartRequest request) {
+        if (cartId == null) {
+            throw new IllegalArgumentException("Cart does not exist");
+        }
+
+        CatalogRequest req = new CatalogRequest(request.catalogId(), request.quantity());
+        return switch (request.operation()) {
+            case ADD -> addCatalogToCart(userId, cartId, req, CartOperation.ADD);
+            case SUBTRACT -> subtractCatalogFromCart(userId, cartId, req, CartOperation.SUBTRACT);
+        };
+    }
+
 
     /**
      *
@@ -93,82 +169,66 @@ public class CartService {
      * @param request the request DTO of the catalog the user is trying to add to their cart
      * @return an CartResponse DTO representing a user's full cart after addition
      */
-    public CartResponse addCatalogToCart(UUID userId, UUID cartId, AddToCartRequest request) {
-        //check if the user has an existing cart, if not then create a new cart for this use
-        //userId == null, cartId == null --> guest with no cart
-        //userId == null, cartId != null --> guest has existing cart
-        //userId != null, cartId == null --> user with no cart
-        //userId != null, cartId != null --> user has existing cart
+    @Transactional
+    public CartResponse addCatalogToCart(UUID userId, UUID cartId, CatalogRequest request, CartOperation operation) {
+        //retrieve the cart by cart id
+        Cart cart = getCart(userId, cartId);
 
-        /*if (userId == null && cartId == null) {
-
-        }
-
-        if (userId == null && cartId != null) {
-
-        }
-
-        if (userId != null && cartId == null) {
-
-        }
-
-        if (userId != null && cartId != null) {
-
-        }*/
-
-        Cart cart;
-        CustomerType type;
-
-        if (userId == null) {
-            cart = createCartForGuest();
-            type = CustomerType.GUEST;
-        } else {
-            cart = cartRepo.findByUserId(userId).orElseGet(()-> createCartForUser(userId));
-            type = CustomerType.USER;
-        }
-
-        //get the catalog information we are trying to add
+        //get the catalog information
         UUID catalogId = request.catalogId();
         Integer qty = request.quantity();
 
         //validate the catalog exists within our database, is active, and there is enough stock
-        Optional<Catalog> catalogResult = catalogRepo.findByCatalogIdAndIsActiveTrueAndQuantityGreaterThan(catalogId, qty);
-        Catalog catalog = catalogResult.orElseThrow(() -> new IllegalArgumentException("This game is currently unavailable"));
+        Catalog catalog = catalogRepo.findByCatalogIdAndIsActiveTrueAndQuantityGreaterThan(catalogId, qty)
+                .orElseThrow(() -> new IllegalArgumentException("This game is currently unavailable"));
 
-        //check if user or guest already has this catalog item in their cart.
-        //if so then update their qty and price
-        //if not, then create new cart item, save to cart item table, update cart price
-        Optional<CartItem> item = cartItemRepo.findByCart_IdAndCatalog_Id(cart.getId(), catalogId);
-        if (item.isPresent()) {
-
+        /*
+         * Check if catalog item exists in the cart
+         * True: update quantity by request qty, and update prices
+         * False: create new CartItem, set qty, and update prices
+         */
+        Optional<CartItem> optItem = cartItemRepo.findByCart_IdAndCatalog_Id(cartId, catalogId);
+        if (optItem.isPresent()) {
+            CartItem item = optItem.get();
+            item.setQuantity(item.getQuantity() + qty);
+            updateCartPrice(cart, catalog, qty, operation);
+            return CartResponse.from(cart);
 
         } else {
-            CartItem newItemInCart = new CartItem();
-            newItemInCart.setCart(cart);
-            newItemInCart.setCatalog(catalog);
-            newItemInCart.setQuantity(qty);
+            CartItem newItem = new CartItem();
+            newItem.setCart(cart);
+            newItem.setCatalog(catalog);
+            newItem.setQuantity(qty);
+            updateCartPrice(cart, catalog, qty, operation);
+            return CartResponse.from(cart);
+        }
+    }
 
+
+    @Transactional
+    public CartResponse subtractCatalogFromCart(UUID userId, UUID cartId, CatalogRequest request, CartOperation operation) {
+        //retrieve the cart by cart id
+        Cart cart = getCart(userId, cartId);
+
+        //get the catalog information
+        UUID catalogId = request.catalogId();
+        Integer qty = request.quantity();
+
+        //get catalog object
+        Catalog catalog = catalogRepo.findById(catalogId).orElseThrow(
+                () -> new IllegalArgumentException("This game is currently unavailable"));
+
+        //update quantity by request qty, and update prices
+        CartItem item = cartItemRepo.findByCart_IdAndCatalog_Id(cartId, catalogId).orElseThrow(
+                () -> new IllegalArgumentException("Catalog item cannot be found"));
+
+        if (item.getQuantity() - qty <= 0) {
+            removeFromCart(cart.getId(), catalog.getCatalogId());
+            return CartResponse.from(cart);
         }
 
-        //create new cart item, add catalog, cart, and qty into item
-        /*
-        CartItem item = new CartItem();
-        item.setCart(cart);
-        item.setCatalog(catalog);
-        item.setQuantity(qty);
-         */
-
-        //insert into database
-        try {
-            cartItemRepo.save(item);
-        } catch (Exception e) {
-            throw new IllegalStateException("Unable to add cartItem into cartItem table in database");
-        }
-
-        //update cart subtotal, total, update time
-
-
-
-        return CartResponse.from(item);
+        item.setQuantity(item.getQuantity() - qty);
+        updateCartPrice(cart, catalog, qty, operation);
+        return CartResponse.from(cart);
     }
 }

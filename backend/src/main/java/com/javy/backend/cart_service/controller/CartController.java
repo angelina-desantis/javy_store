@@ -1,12 +1,13 @@
 package com.javy.backend.cart_service.controller;
 
-import com.javy.backend.cart_service.dto.request.AddToCartRequest;
-import com.javy.backend.cart_service.dto.request.CartItemOperation;
+import com.javy.backend.cart_service.dto.request.CatalogRequest;
+import com.javy.backend.cart_service.dto.request.CartOperation;
+import com.javy.backend.cart_service.dto.request.UpdateCartRequest;
 import com.javy.backend.cart_service.dto.response.CartResponse;
-import com.javy.backend.cart_service.model.Cart;
 import com.javy.backend.cart_service.service.CartService;
 import com.javy.backend.shared.dto.ApiResult;
 import io.swagger.v3.oas.annotations.Operation;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -28,34 +29,34 @@ public class CartController {
     public ResponseEntity<ApiResult<CartResponse>> addCatalogToCart (
             @RequestParam(required = true) UUID userId,
             @RequestParam(required = true) UUID cartId,
-            @RequestParam(required = true) AddToCartRequest addToCartRequest
+            @Valid @RequestBody(required = true) CatalogRequest request
     ) {
-        return ResponseEntity.ok(ApiResult.success("Game successfully added to cart", service.addCatalogToCart(userId, cartId, addToCartRequest)));
+        CartOperation operation = CartOperation.ADD;
+        return ResponseEntity.ok(ApiResult.success("Game successfully added to cart", service.addCatalogToCart(userId, cartId, request, operation)));
     }
 
     @Operation(
             summary = "Remove item from cart"
     )
-    @GetMapping("/remove")
+    @DeleteMapping("/remove/{catalogId}")
     public ResponseEntity<ApiResult<CartResponse>> removeCatalogItemFromCart (
             @RequestParam(required = true) UUID cartId,
-            @RequestParam(required = true) UUID catalogId
+            @PathVariable UUID catalogId
     ) {
-        return null;
+        return ResponseEntity.ok(ApiResult.success("Catalog successfully removed from cart", service.removeFromCartDTO(cartId, catalogId)));
     }
 
     @Operation(
             summary = "Update item from cart",
             description = "User adds or removes a catalog item in their cart"
     )
-    @PutMapping("/update")
+    @PostMapping("/update")
     public ResponseEntity<ApiResult<CartResponse>> updateCatalogItemInCart (
+            @RequestParam(required = true) UUID userId,
             @RequestParam(required = true) UUID cartId,
-            @RequestParam(required = true) UUID catalogId,
-            @RequestParam(required = true) int quantity,
-            @RequestParam(required = true) CartItemOperation operation
+            @Valid @RequestBody(required = true) UpdateCartRequest updateCartRequest
     ) {
-        return null;
+        return ResponseEntity.ok(ApiResult.success("Catalog item successfully updated", service.updateItemCart(userId, cartId, updateCartRequest)));
     }
 
 

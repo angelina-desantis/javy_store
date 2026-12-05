@@ -14,7 +14,7 @@ public record CartResponse(
         BigDecimal subtotal
 ) {
 
-    public static CartResponse from (CartItem cartItem) {
+    public static CartResponse from(Cart cart) {
         return null;
     }
 }

@@ -22,13 +22,13 @@ public class CartItem {
 
     @Column(nullable = false, name = "quantity")
     @Schema(description = "Number of copies of a game added to the cart")
-    private int quantity;
+    private Integer quantity;
 
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.REMOVE)
     @JoinColumn(name = "cart_id")
     private Cart cart;
 
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.REMOVE)
     @JoinColumn(name = "catalog_id")
     private Catalog catalog;
 }

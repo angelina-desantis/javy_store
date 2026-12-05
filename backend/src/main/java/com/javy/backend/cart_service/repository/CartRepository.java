@@ -10,7 +10,4 @@ public interface CartRepository extends JpaRepository<Cart, UUID> {
 
     Optional<Cart> findByUserId(UUID userId);
 
-    //dont think this is needed
-    //Optional<Cart> findByGuestToken(UUID guestToken);
-
 }

@@ -11,18 +11,18 @@ import java.util.UUID;
         description = "Data that is needed to update the quantity of an item in a users cart"
 )
 
-public record updatedCartRequest (
+public record UpdateCartRequest (
         @Schema (
                 description = "The catalog item's unique identifier we are trying to modify"
         ) @NotNull UUID catalogId,
 
         @Schema (
                 description = "The quantity amount we want to modify the catalog item by"
-        ) @NotNull @Min(1) int quantity,
+        ) @NotNull @Min(1) Integer quantity,
 
         @Schema (
-                description = "Operation to decide if we increase or decrease the quantity",
-                example = "CartItemOperation.INCREMENT_QTY"
-        ) @NotNull CartItemOperation operation
+                description = "Operation to decide if we adding or subtracting items from the cart",
+                example = "CartItemOperation.ADD"
+        ) @NotNull CartOperation operation
 ) {
 }
