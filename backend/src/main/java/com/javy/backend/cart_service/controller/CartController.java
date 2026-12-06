@@ -22,6 +22,18 @@ public class CartController {
         this.service = cartService;
     }
 
+    @Operation (
+            summary = "Get the user's cart"
+    )
+    public ResponseEntity<ApiResult<CartResponse>> getCart (
+            @RequestParam UUID cartId,
+            @RequestParam UUID userId,
+            @Valid @RequestBody CatalogRequest request
+    ) {
+        return ResponseEntity.ok(ApiResult.success("Cart successfully retrieved", service.getCartDTO(userId, cartId)));
+    }
+
+
     @Operation(
             summary = "Add a catalog item to the users cart"
     )
@@ -48,7 +60,7 @@ public class CartController {
 
     @Operation(
             summary = "Update item from cart",
-            description = "User adds or removes a catalog item in their cart"
+            description = "User updates the quantity of an item in their cart"
     )
     @PostMapping("/update")
     public ResponseEntity<ApiResult<CartResponse>> updateCatalogItemInCart (
@@ -57,6 +69,18 @@ public class CartController {
             @Valid @RequestBody(required = true) UpdateCartRequest updateCartRequest
     ) {
         return ResponseEntity.ok(ApiResult.success("Catalog item successfully updated", service.updateItemCart(userId, cartId, updateCartRequest)));
+    }
+
+
+    @Operation(
+            summary = "Clear the entire cart"
+    )
+    @DeleteMapping
+    public ResponseEntity<ApiResult<CartResponse>> clearCart(
+            @RequestParam UUID userId,
+            @RequestParam UUID cartId
+    ) {
+        return ResponseEntity.ok(ApiResult.success("Cart cleared successfully", service.clearCart(userId, cartId)));
     }
 
 
