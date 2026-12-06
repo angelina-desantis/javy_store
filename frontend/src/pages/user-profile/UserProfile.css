@@ -1,6 +1,32 @@
-.text-center {
-    display: grid;
-    place-items: center;
-    min-height: 100vh;
-    text-align: center;
+.profile .form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 400px;
+    max-width: calc(100% - 40px);
+    margin: 40px auto;
+}
+.profile .form input {
+    padding: 12px;
+    background: var(--bg-input, #211D24);
+    color: var(--text-h);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+}
+.profile .form button {
+    background: var(--accent);
+    color: var(--bg);
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+.profile-layout {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+}
+.profile-layout .profile {
+    flex: 1;
+    min-width: 0;
 }

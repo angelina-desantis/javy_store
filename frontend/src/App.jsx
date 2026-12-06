@@ -1,20 +1,66 @@
-import { useState } from 'react'
+import {useState} from "react";
 import heroImg from './assets/hero.png'
 import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
 import './App.css'
 import HomePage from "./pages/homepage/HomePage";
 import {Routes,Route} from "react-router-dom";
+import {Catalog} from "./pages/product-catalog/Catalog";
+import Login from "./pages/login/Login";
+import Registration from "./pages/registration/Registration";
+import RegistrationBillingCard from "./pages/registration/RegistrationBillingCard";
+import RegistrationBillingInfo from "./pages/registration/RegistrationBillingInfo";
+import RegistrationShippingInfo from "./pages/registration/RegistrationShippingInfo";
+import ShoppingCart from "./pages/shopping-cart/ShoppingCart";
+import Product from "./pages/product/Product";
+import CheckoutBilling from "./pages/checkout/CheckoutBilling";
+import CheckoutShipping from "./pages/checkout/CheckoutShipping";
+import CheckoutConfirm from "./pages/checkout/CheckoutConfirm";
+
+import UserProfileHome from "./pages/user-profile/UserProfileHome";
+const mockGames=[
+    {id:1,name:"Minecraft",genre:"Sandbox",price:29.99},
+    {id:2,name:"Stardew Valley",genre:"Simulation",price:14.99},
+    {id:3,name:"Hollow Knight",genre:"Adventure",price:14.99},
+    {id:4,name:"Celeste",genre:"Platformer",price:19.99},
+    {id:5,name:"Terraria",genre:"Sandbox",price:9.99}
+];
 function App() {
+    const [cart,setCart]=useState([]);
+    const [order,setOrder]=useState([]);
+    function addToCart(game){
+        const existing=cart.find((item)=>item.id===game.id);
+        if(existing){
+            const updated=cart.map((item)=>item.id===game.id ? {...item,quantity:item.quantity+1} : item);
+            setCart(updated);
+        }else{
+            setCart([...cart,{...game,quantity:1}]);
+        }
+}
+function submitOrder(){
+    setOrder([...cart]);
+    setCart([]);
+}
 //changed here so I can test the edit game page ,
 // I replaced the oringal deafault page to this. just for testing.
   return (
       <Routes>
             <Route path="/" element={<HomePage/>}/>
             <Route path="/home" element={<HomePage/>}/>
-            <Route path="/catalog" element={<h1>Catalog Page</h1>}/>
-            <Route path="/shopping_cart" element={<h1>Shopping Cart Page</h1>}/>
-            <Route path="/login" element={<h1>Login Page</h1>}/>
+            <Route path="/catalog" element={<Catalog games={mockGames} addToCart={addToCart}/>}/>
+            <Route path="/shopping_cart" element={<ShoppingCart cart={cart} setCart={setCart}/>}/>
+            <Route path="/login" element={<Login/>}/>
+            <Route path="/registration" element={<Registration/>}/>
+            <Route path="/edit_game" element={<h1>Edit Game Page</h1>}/>
+            <Route path="/checkout" element={<h1>Checkout Page</h1>}/>
+            <Route path="/registration/card" element={<RegistrationBillingCard/>}/>
+            <Route path="/registration/billing" element={<RegistrationBillingInfo/>}/>
+            <Route path="/registration/shipping" element={<RegistrationShippingInfo/>}/>
+            <Route path="/checkout/billing" element={<CheckoutBilling/>}/>
+            <Route path="/checkout/shipping" element={<CheckoutShipping submitOrder={submitOrder}/>}/>
+            <Route path="/product/:id" element={<Product games={mockGames} addToCart={addToCart}/>}/>
+            <Route path="/checkout/confirmation" element={<CheckoutConfirm cart={order}/>}/>
+            <Route path="/profile" element={<UserProfileHome/>}/>
         </Routes>
     );
 

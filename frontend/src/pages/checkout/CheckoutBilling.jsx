@@ -1,12 +1,12 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { useState } from "react";
-
-import "./index.css";
-import "./UserLayout.css";
-import "Checkout.css";
-
-import AuthCustTopbar from "../components/topbar/CustTopbar";
+import {useNavigate} from "react-router-dom";
+import "../../index.css";
+import "../../UserLayout.css";
+import "./Checkout.css";
+import "../registration/Registration.css";
+import CustTopbar from "../../components/topbar/CustTopbar";
 
 function CheckoutBilling() {
 
@@ -15,37 +15,39 @@ function CheckoutBilling() {
     const [cardExpiryY, setCardExpiryY] = useState("");
     const [cardName, setCardName] = useState("");
     const [cardCode, setCardCode] = useState("");
-
+    const navigate=useNavigate();
     function processForm() {
         if (cardNum === "" || !cardExpiryM || cardExpiryY === "" 
             || cardName === "" || cardCode === "") {
             alert("One or more fields are missing. Please try again.");
             return;
             }
-        if (!cardNum.matches("[0-9]*")) {
+        if (isNaN(Number(cardNum)) || cardNum.length!==16) {
             alert("The card number is in the incorrect format.");
             return;
         }
-        if (!Number.isInteger((Number(cardExpiryM)))) {
+        if (isNaN(Number(cardExpiryM))||Number(cardExpiryM)<1||Number(cardExpiryM)>12){
             alert("The month entered is invalid.")
             return;
         }
-        if (!Number.isInteger((Number(cardExpiryY)))) {
+        if (isNaN(Number(cardExpiryY)) || cardExpiryY.length!==4) {
             alert("The year is in the incorrect format.");
             return;
         }
-        if (!cardCode.matches("[0-9]*")) {
+        if (isNaN(Number(cardCode))||(cardCode.length!==3 && cardCode.length!==4)){
             alert("The security code is in the incorrect format.");
             return;
         }
-
+        alert("Billing information is valid! (Mock Test)");
+        navigate("/checkout/shipping");
+        /*
         validateBillingCard({
             cardNum: Number(cardNum),
             cardExpiryM: Number(cardExpiryM),
             cardExpiryY: Number(cardExpiryY),
             cardName: cardName.trim(),
             cardCode: Number(cardCode)
-        });
+        });Not using for now*/
     }
 
      /* If billing card is validated, proceed to shipping information */
@@ -53,23 +55,32 @@ function CheckoutBilling() {
         <main className="checkout">
             <div className="">
                 <CustTopbar />
-                    <div className="form">
-                    <label>Card Number</label>
-                    <input type="text" value={cardNum}/>
-                    
-                    <label>Expiry Month (MM)</label>
-                    <input type="text" value={cardExpiryM}/>
+                    <div className="form figma-form">
+                        <h1>Checkout - Billing Information</h1>
 
-                    <label>Expiry Year (YYYY)</label>
-                    <input type="text" value={cardExpiryY}/>
+                    <div className="form-field">
+                        <label>Card Number</label>
+                        <input type="text" value={cardNum} onChange={(e)=>setCardNum(e.target.value)}/></div>
 
-                    <label>Name on Card</label>
-                    <input type="text" value={cardName}/>
-                    
-                    <label>Security Code</label>
-                    <input type="text" value={cardCode}/>
+                    <div className="form-field">
+                        <label>Expiry Date (MM/YYYY)</label>
 
-                    <button type="button" onClick={processForm}>Next</button>                
+                        <div className="expiry-fields">
+                            <input type="text" placeholder="MM" value={cardExpiryM} onChange={(e)=>setCardExpiryM(e.target.value)}/>
+                            <input type="text" placeholder="YYYY" value={cardExpiryY} onChange={(e)=>setCardExpiryY(e.target.value)}/>
+                        </div>
+                    </div>
+
+                    <div className="form-field">
+                        <label>Name on Card</label>
+                        <input type="text" value={cardName} onChange={(e)=>setCardName(e.target.value)}/>
+                    </div>
+
+                    <div className="form-field">
+                        <label>Security Code</label>
+                        <input type="text" value={cardCode} onChange={(e)=>setCardCode(e.target.value)}/>
+                    </div>
+                    <button type="button" onClick={processForm}>Next</button>
                 </div>
             </div>
         </main>

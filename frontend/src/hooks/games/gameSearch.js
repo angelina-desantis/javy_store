@@ -24,8 +24,8 @@ export function gameSearch(query, genre) {
     const [ loading, SetLoading] = useState(false);
     const [ error, setError ] = useState("");
     const timer = useRef(null);
-
-    useEffect() => {
+    //debugged, u forgot a bracket.
+    useEffect(()=>{
         clearTimeout(timer.current);
         setLoading(true);
         setError("");
@@ -45,7 +45,7 @@ export function gameSearch(query, genre) {
         }, SEARCH_DEBOUNCE_MS);
 
         return () => clearTimeout(timer.current);
-    }, [query, genre];
+    }, [query, genre]);
 
     return { result, loading, error };
 }

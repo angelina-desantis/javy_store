@@ -1,53 +1,60 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { useState } from "react";
+import {useNavigate} from "react-router-dom";
+import "../../index.css";
+import "../../UserLayout.css";
+import "./Checkout.css";
 
-import "./index.css";
-import "./UserLayout.css";
-import "Checkout.css";
+import CustTopbar from "../../components/topbar/CustTopbar";
 
-import AuthCustTopbar from "../components/topbar/AuthCustTopbar";
-
-function CheckoutConfirm() {
-
+function CheckoutConfirm({ cart }) {
+    const navigate=useNavigate();
+    const [checkout,setCheckout]=useState(cart.length>0);
     const [paymentState, setPaymentState] = useState(true);
-    const [checkout, setCheckout] = useState(true);
 
     /* Dummy function for confirming or denying checkout */
-    function checkCheckoutSuccess() {
-        if (paymentState) {
+    function checkCheckoutSuccess(){
+        if(cart.length>0){
             setCheckout(true);
-            setPaymentState(false);
-        }
-        else if () {    /* If not enough stock to fulfill order */
+        }else{
             setCheckout(false);
-        }
-        else {
-            setCheckout(false);
-            setPaymentState(true);
         }
     }
-
+    let total=0;
+    for(let game of cart){
+        total+=game.price*game.quantity;
+    }
     /*  If order can be completed, display order summary as a scrollable list, and calculate total
         Otherwise, display error message
     */
     return (
         <main className="checkout">
-            <div className="">
-                <CustTopbar />
+            <div>
+                <CustTopbar/>
                 {checkout === true ? (
                     /* Todo: Display each game listing and total of order */
-
-                ) : (
-                    <div className="text-center">
-                        <h1> The order could not be completed. Please try again.
-                        </h1>
+                    <div className="checkout-summary">
+                        <h1>Order Submitted Successfully!</h1>
+                        <p>Thank you for shopping at Javy Store!</p>
+                        <h2>Order Summary</h2>
+                         {cart.map((game)=>(<div className="checkout-item" key={game.id}>
+                                <p>{game.name}</p>
+                                <p>Quantity: {game.quantity}</p>
+                                <p>Subtotal: ${(game.price*game.quantity).toFixed(2)}</p>
+                        </div>))}
+                        <h2>Total: ${total.toFixed(2)}</h2>
+                        <button type="button" onClick={()=>navigate("/home")}>Back to Home</button>
                     </div>
-                    <button type="button" onclick="#shopping-cart">Return to shopping cart</button>
-                )}
-            </div>
+                ):(
+                    <div className="text-center">
+                        <h1>The order could not be completed. Please try again.</h1>
+                    <button type="button" onClick={()=>navigate("/shopping_cart")}>Return to Shopping Cart</button>
+                    </div>
+                    )}
+                </div>
         </main>
-    )
+    );
 }
 
 export default CheckoutConfirm;

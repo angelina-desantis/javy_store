@@ -1,0 +1,13 @@
+.product-page {
+    padding: 40px;
+    text-align: center;
+}
+.product-page button {
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: 6px;
+    padding: 12px 20px;
+    margin: 10px;
+    cursor: pointer;
+}

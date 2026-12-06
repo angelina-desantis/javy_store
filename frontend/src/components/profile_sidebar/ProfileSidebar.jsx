@@ -40,15 +40,17 @@ function ProfileSideBar(){
     // TODO: Implement page redirection for sidebar
     return (
         <aside className="profile-sidebar">
-            <nav className = "page-nav">
-                <a href="#profile_home">User Information</a>
-                <a href="#profile_billing">Billing</a>
-                <a href="#profile_shipping">Shipping Information</a>
-                <a href="#profile_purchase_history">Purchase History</a>
-                <a href="#profile_wishlist">Wishlist</a>
-                <a href="#profile_reviews">Reviews</a>
-            </nav>
+            <nav className = "profile-nav">
+                {/* Connect sidebar links to existing navigation functions. */}
+                <a onClick={profile_home}>User Information</a>
+                <a onClick={profile_billing}>Billing</a>
+                <a onClick={profile_shipping}>Shipping Information</a>
+                <a onClick={profile_purchase_history}>Purchase History</a>
+                <a onClick={profile_wishlist}>Wishlist</a>
+                <a onClick={profile_reviews}>Reviews</a>
+                </nav>
         </aside>
 
     )
-}
+    
+}export default ProfileSideBar;

@@ -1,6 +1,27 @@
-.text-center {
-    display: grid;
-    place-items: center;
-    min-height: 100vh;
+.checkout-summary {
+    max-width: 650px;
+    margin: 40px auto;
+    padding: 25px;
     text-align: center;
+}
+
+.checkout-item {
+    padding: 15px;
+    border-bottom: 1px solid var(--border);
+}
+
+.checkout-summary button,
+.checkout .text-center button {
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: 6px;
+    padding: 12px 20px;
+    cursor: pointer;
+    margin-top: 20px;
+}
+.checkout-summary h1 {
+    font-size: 32px;
+    line-height: 1.4;
+    margin-bottom: 20px;
 }

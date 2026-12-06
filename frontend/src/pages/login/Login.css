@@ -4,3 +4,73 @@
     min-height: 100vh;
     text-align: center;
 }
+.login-form {
+    width: 100%;
+    max-width: 400px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    padding: 30px;
+    background: var(--bg-sidebar);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.login-form h1 {
+    margin: 0 0 15px;
+    text-align: center;
+    font-size: 32px;
+}
+.login-form input {
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--text-h);
+    font-size: 16px;
+}
+
+.login-form button {
+    padding: 12px;
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.login-message {
+    text-align: center;
+}
+
+.login-form p {
+    text-align: center;
+}
+
+.login-form a {
+    color: var(--accent);
+    margin-left: 5px;
+    cursor: pointer;
+}
+.login .form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width: 350px;
+    margin: 40px auto;
+}
+.login .form button {
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+.login .form button,
+.checkout .form button {
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
