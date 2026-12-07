@@ -21,7 +21,7 @@ public class Cart {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @Schema(description = "Unique identifier for the users cart", accessMode = Schema.AccessMode.READ_ONLY)
-    private UUID id;
+    private UUID cartId;
 
     @Column(nullable = false, name = "subtotal")
     @Schema(description = "Total amount due before tax", example = "19.99")

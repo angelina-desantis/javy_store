@@ -22,7 +22,16 @@ public record CartItemResponse(
     //implement after merging with main
     public static CartItemResponse from (CartItem cartItem) {
         Catalog catalog = cartItem.getCatalog();
-        return null;
+        BigDecimal unitPrice = catalog.getPrice();
+
+        return new CartItemResponse (
+                catalog.getCatalogId(),
+                catalog.getGame().getName(),
+                catalog.getGame().getImageUrl(),
+                unitPrice,
+                cartItem.getQuantity(),
+                unitPrice.multiply(BigDecimal.valueOf(cartItem.getQuantity()))
+        );
     }
 
 }

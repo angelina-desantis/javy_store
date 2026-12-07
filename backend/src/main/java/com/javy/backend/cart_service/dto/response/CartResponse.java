@@ -9,12 +9,21 @@ import java.util.UUID;
 
 public record CartResponse(
         UUID cartId,
+        UUID userId,
         List<CartItemResponse> items,
-        int totalItems,
-        BigDecimal subtotal
+        BigDecimal subtotal,
+        BigDecimal total
 ) {
 
     public static CartResponse from(Cart cart) {
-        return null;
+        return new CartResponse (
+                cart.getCartId(),
+                cart.getUser() != null ? cart.getUser().getId() : null,
+                cart.getCartItems().stream()
+                        .map(CartItemResponse::from)
+                        .toList(),
+                cart.getSubtotal(),
+                cart.getTotal()
+        );
     }
 }

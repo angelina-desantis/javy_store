@@ -14,7 +14,7 @@ import java.util.UUID;
 public record CatalogRequest(
         @Schema(
                 description = "The catalog id of the catalog listing the user wants to add to cart",
-                example = "3f2b8c1e-5d4a-4c7e-9a1b-2e6f0d8a7c34"
+                example = "02021cbc-2db7-4152-88a7-9ae1aa0ef65d"
         ) @NotNull UUID catalogId,
 
         @Schema (

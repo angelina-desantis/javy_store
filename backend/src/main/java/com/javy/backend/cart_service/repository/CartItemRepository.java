@@ -8,6 +8,8 @@ import java.util.UUID;
 
 public interface CartItemRepository extends JpaRepository<CartItem, UUID> {
 
-    Optional<CartItem> findByCart_IdAndCatalog_Id(UUID cartId, UUID catalogId);
+    Optional<CartItem> findByCart_CartIdAndCatalog_CatalogId(UUID cartId, UUID catalogId);
+
+
 
 }

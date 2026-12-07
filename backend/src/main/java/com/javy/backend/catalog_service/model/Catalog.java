@@ -41,7 +41,7 @@ public class Catalog {
     )
     private Game game;
 
-    @OneToMany(mappedBy = "Catalog", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "catalog", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<CartItem> cartItems = new HashSet<>();
 
     @Column(precision = 6, scale = 2)

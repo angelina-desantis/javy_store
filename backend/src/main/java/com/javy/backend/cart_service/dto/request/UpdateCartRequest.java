@@ -22,7 +22,7 @@ public record UpdateCartRequest (
 
         @Schema (
                 description = "Operation to decide if we adding or subtracting items from the cart",
-                example = "CartItemOperation.ADD"
+                example = "ADD"
         ) @NotNull CartOperation operation
 ) {
 }

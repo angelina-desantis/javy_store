@@ -1,7 +1,7 @@
 package com.javy.backend.user_service.model;
 
 import com.javy.backend.cart_service.model.Cart;
-import com.javy.backend.order_service.model.Order;
+//import com.javy.backend.order_service.model.Order;
 import com.javy.backend.user_service.model.enums.Role;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -74,7 +74,8 @@ public class User {
     @OneToOne(mappedBy = "user")
     private Cart cart;
 
+    /*
     @OneToMany(mappedBy = "user")
     private List<Order> orders = new ArrayList<>();
-
+    */
 }

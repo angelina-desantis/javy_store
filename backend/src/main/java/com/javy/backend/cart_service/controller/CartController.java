@@ -7,6 +7,7 @@ import com.javy.backend.cart_service.dto.response.CartResponse;
 import com.javy.backend.cart_service.service.CartService;
 import com.javy.backend.shared.dto.ApiResult;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,6 +15,10 @@ import org.springframework.web.bind.annotation.*;
 import java.util.UUID;
 
 @RestController
+@Tag(
+        name = "Cart",
+        description = "Public endpoints for a user or guest to manage their shopping cart."
+)
 @RequestMapping("/api/cart")
 public class CartController {
     private final CartService service;
@@ -23,15 +28,21 @@ public class CartController {
     }
 
     @Operation (
-            summary = "Get the user's cart"
+            summary = "Get the user's or guests cart"
     )
+    @GetMapping
     public ResponseEntity<ApiResult<CartResponse>> getCart (
-            @RequestParam UUID cartId,
-            @RequestParam UUID userId,
-            @Valid @RequestBody CatalogRequest request
+            @RequestParam (required = false) UUID cartId,
+            @RequestParam (required  = false) UUID userId
     ) {
+        CartResponse response = service.getCartDTO(userId, cartId);
+        System.out.println("service returned: " + response);
         return ResponseEntity.ok(ApiResult.success("Cart successfully retrieved", service.getCartDTO(userId, cartId)));
     }
+
+    @Operation (
+            summary = "Assign existing cart to new uesr"
+    )
 
 
     @Operation(
@@ -39,7 +50,7 @@ public class CartController {
     )
     @PostMapping("/add")
     public ResponseEntity<ApiResult<CartResponse>> addCatalogToCart (
-            @RequestParam(required = true) UUID userId,
+            @RequestParam(required = false) UUID userId,
             @RequestParam(required = true) UUID cartId,
             @Valid @RequestBody(required = true) CatalogRequest request
     ) {
@@ -64,21 +75,20 @@ public class CartController {
     )
     @PostMapping("/update")
     public ResponseEntity<ApiResult<CartResponse>> updateCatalogItemInCart (
-            @RequestParam(required = true) UUID userId,
+            @RequestParam(required = false) UUID userId,
             @RequestParam(required = true) UUID cartId,
             @Valid @RequestBody(required = true) UpdateCartRequest updateCartRequest
     ) {
-        return ResponseEntity.ok(ApiResult.success("Catalog item successfully updated", service.updateItemCart(userId, cartId, updateCartRequest)));
+        return ResponseEntity.ok(ApiResult.success("Catalog item successfully updated", service.updateItemInCart(userId, cartId, updateCartRequest)));
     }
-
 
     @Operation(
             summary = "Clear the entire cart"
     )
-    @DeleteMapping
+    @DeleteMapping("/remove")
     public ResponseEntity<ApiResult<CartResponse>> clearCart(
-            @RequestParam UUID userId,
-            @RequestParam UUID cartId
+            @RequestParam(required = false) UUID userId,
+            @RequestParam(required = true) UUID cartId
     ) {
         return ResponseEntity.ok(ApiResult.success("Cart cleared successfully", service.clearCart(userId, cartId)));
     }
