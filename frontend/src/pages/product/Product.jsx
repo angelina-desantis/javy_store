@@ -1,10 +1,12 @@
+import { useState } from "react";
 import {useParams,useNavigate} from "react-router-dom";
 import CustTopbar from "../../components/topbar/CustTopbar";
 import "./Product.css";
 
-function Product({games,addToCart}){
+function Product({games,addToCart,addToWishlist}){
     const {id}=useParams();
     const navigate=useNavigate();
+    const [auth,setAuth]=useState("guest");
 
     // Find the selected game using the URL ID.
     const game=games.find((g)=>g.id===Number(id));
@@ -30,7 +32,7 @@ function Product({games,addToCart}){
                 <h1>{game.name}</h1>
                 <p>Genre: {game.genre}</p>
                 <p>Price: ${game.price.toFixed(2)}</p>
-
+                {auth === "auth" && <button onClick={()=>{addToWishlist(game); navigate("/profile_wishlist");}}>Add to Wishlist</button>}
                 <button onClick={()=>{ addToCart(game);navigate("/shopping_cart");}}>Add to Cart</button>
 
                 {/* Return to the Catalog page.*/}
