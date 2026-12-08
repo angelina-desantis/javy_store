@@ -2,6 +2,7 @@ package com.javy.backend.user_service.service;
 
 import com.javy.backend.shared.exceptions.NotFoundException;
 import com.javy.backend.user_service.dto.request.UpdateProfileRequest;
+import com.javy.backend.user_service.dto.response.PublicUserResponse;
 import com.javy.backend.user_service.dto.response.UserResponse;
 import com.javy.backend.user_service.model.User;
 import com.javy.backend.user_service.repository.UserRepository;
@@ -33,6 +34,13 @@ public class UserService {
                 .orElseThrow(() -> new NotFoundException("User not found."));
 
         return UserResponse.from(user);
+    }
+
+    public PublicUserResponse getPublicProfile(UUID userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException("User not found."));
+
+        return PublicUserResponse.from(user);
     }
 
     /**

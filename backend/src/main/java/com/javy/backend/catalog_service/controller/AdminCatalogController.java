@@ -6,13 +6,16 @@ import com.javy.backend.catalog_service.dto.response.CatalogResponse;
 import com.javy.backend.catalog_service.service.CatalogService;
 import com.javy.backend.shared.dto.ApiResult;
 import com.javy.backend.shared.dto.PaginatedResponse;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
+
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -26,7 +29,7 @@ import java.util.UUID;
 
 /**
  * Provides administrative endpoints for managing catalog inventory.
- * <p>
+ *<p>
  * All endpoints in this controller require administrative authorization.
  */
 @RestController
@@ -82,37 +85,10 @@ public class AdminCatalogController {
     }
 
     /**
-     * Retrieves all catalog inventory entries.
-     *
-     * @param pageable pagination and sorting information
-     * @return a paginated response of catalog inventory entries
-     */
-    @GetMapping
-    @Operation(
-            summary = "Get all catalog inventory",
-            description = "Retrieves all catalog products, including inactive and out-of-stock products."
-    )
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Inventory retrieved successfully."),
-            @ApiResponse(responseCode = "401", description = "Authentication required."),
-            @ApiResponse(responseCode = "403", description = "Administrative access required.")
-    })
-    public ResponseEntity<ApiResult<PaginatedResponse<CatalogResponse>>> getAllInventory(
-            @ParameterObject Pageable pageable
-    ) {
-        Page<CatalogResponse> response =
-                catalogService.getAllInventory(pageable);
-
-        return ResponseEntity.ok(
-                ApiResult.success(
-                        "Catalog inventory retrieved successfully.",
-                        PaginatedResponse.from(response)
-                )
-        );
-    }
-
-    /**
      * Filters catalog inventory using optional search criteria.
+     *<p>
+     * Administrators can retrieve both active and inactive products
+     * or optionally filter by active status.
      *
      * @param gameName optional game name search term
      * @param minPrice optional minimum product price
@@ -122,13 +98,14 @@ public class AdminCatalogController {
      * @param genre optional genre name
      * @param platform optional platform name
      * @param theme optional theme name
+     * @param isActive optional product status
      * @param pageable pagination and sorting information
      * @return a paginated response of matching catalog inventory entries
      */
     @GetMapping("/filter")
     @Operation(
             summary = "Filter catalog inventory",
-            description = "Filters catalog products by game name, price, quantity, genre, platform, and theme."
+            description = "Filters catalog products by game name, price, quantity, genre, platform, theme, and optionally active status. Both active and inactive products are included when no status is specified."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Inventory filter completed successfully."),
@@ -145,6 +122,7 @@ public class AdminCatalogController {
             @RequestParam(required = false) String genre,
             @RequestParam(required = false) String platform,
             @RequestParam(required = false) String theme,
+            @RequestParam(required = false) Boolean isActive,
             @ParameterObject Pageable pageable
     ) {
         Page<CatalogResponse> response = catalogService.filterInventory(
@@ -156,6 +134,7 @@ public class AdminCatalogController {
                 genre,
                 platform,
                 theme,
+                isActive,
                 pageable
         );
 
@@ -261,38 +240,4 @@ public class AdminCatalogController {
         );
     }
 
-    /**
-     * Retrieves inventory entries whose quantity is at or below a threshold.
-     *
-     * @param threshold maximum quantity to include; defaults to 5
-     * @param pageable pagination and sorting information
-     * @return a paginated response of low-stock catalog entries
-     */
-    @GetMapping("/low-stock")
-    @Operation(
-            summary = "Get low-stock products",
-            description = "Retrieves catalog entries with a quantity at or below the specified threshold."
-    )
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Low-stock inventory retrieved successfully."),
-            @ApiResponse(responseCode = "400", description = "Invalid threshold."),
-            @ApiResponse(responseCode = "401", description = "Authentication required."),
-            @ApiResponse(responseCode = "403", description = "Administrative access required.")
-    })
-    public ResponseEntity<ApiResult<PaginatedResponse<CatalogResponse>>> getLowStock(
-            @RequestParam(defaultValue = "5")
-            @Min(value = 0, message = "Threshold must be zero or greater.")
-            Integer threshold,
-            @ParameterObject Pageable pageable
-    ) {
-        Page<CatalogResponse> response =
-                catalogService.getLowStock(threshold, pageable);
-
-        return ResponseEntity.ok(
-                ApiResult.success(
-                        "Low-stock inventory retrieved successfully.",
-                        PaginatedResponse.from(response)
-                )
-        );
-    }
 }
