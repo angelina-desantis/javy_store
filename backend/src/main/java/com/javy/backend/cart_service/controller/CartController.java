@@ -28,21 +28,20 @@ public class CartController {
     }
 
     @Operation (
-            summary = "Get the user's or guests cart"
+            summary = "Get the users or guests cart"
     )
     @GetMapping
     public ResponseEntity<ApiResult<CartResponse>> getCart (
             @RequestParam (required = false) UUID cartId,
             @RequestParam (required  = false) UUID userId
     ) {
-        CartResponse response = service.getCartDTO(userId, cartId);
-        System.out.println("service returned: " + response);
         return ResponseEntity.ok(ApiResult.success("Cart successfully retrieved", service.getCartDTO(userId, cartId)));
     }
 
+    /**
     @Operation (
             summary = "Assign existing cart to new uesr"
-    )
+    )**/
 
 
     @Operation(

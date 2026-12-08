@@ -16,10 +16,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@Tag(
-        name = "Game",
-        description = "Public endpoints for a user or guest to browse for games."
-)
 @RequestMapping("/api/games")
 public class GameController {
     private final GameService service;

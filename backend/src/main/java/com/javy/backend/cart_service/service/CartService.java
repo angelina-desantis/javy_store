@@ -50,14 +50,9 @@ public class CartService {
         return cart.getCartItems().size();
     }
 
-    /**
-     * @param userId the users id
-     * @return a cart with an associated user id
-     */
     @Transactional
-    public Cart createCartForUser (UUID userId) {
+    public void createCartForUser (User user) {
         Cart cart = new Cart();
-        User user = userRepo.findById(userId).orElseThrow(() -> new IllegalArgumentException("User does not exist"));
         cart.setUser(user);
         cart.setSubtotal(BigDecimal.valueOf(0));
         cart.setTotal(BigDecimal.valueOf(0));
@@ -65,7 +60,6 @@ public class CartService {
         cart.setCreatedAt(Instant.now());
         cart.setUpdatedAt(Instant.now());
         cartRepo.save(cart);
-        return cart;
     }
 
     /**
@@ -75,7 +69,6 @@ public class CartService {
     public Cart createCartForGuest () {
         Cart cart = new Cart();
         cart.setUser(null);
-        //add line to connect this cart with guest
         cart.setSubtotal(BigDecimal.valueOf(0));
         cart.setTotal(BigDecimal.valueOf(0));
         cart.setTax((BigDecimal.valueOf(0.13)));
@@ -152,14 +145,15 @@ public class CartService {
     }
 
     public Cart getCartElseCreate(UUID userId, UUID cartId) {
-        if (cartId == null) {
-            if (userId == null) {
-                return createCartForGuest();
-            } else {
-                return createCartForUser(userId);
-            }
+        if (userId != null) {
+            return cartRepo.findByUserId(userId).orElseThrow(() -> new IllegalArgumentException("Users cart cannot be found"));
         }
-        return cartRepo.findById(cartId).orElseThrow(() -> new IllegalArgumentException("Cart cannot be found"));
+
+        if (cartId == null) {
+            return createCartForGuest();
+        }
+
+        return cartRepo.findById(cartId).orElseThrow(() -> new IllegalArgumentException("Guest cart cannot be found"));
     }
 
     public CartResponse getCartDTO(UUID userId, UUID cartId) {
@@ -187,8 +181,8 @@ public class CartService {
      */
     @Transactional
     public CartResponse addCatalogToCart(UUID userId, UUID cartId, CatalogRequest request, CartOperation operation) {
-        //retrieve the cart by cart id
-        Cart cart = cartRepo.findById(cartId).orElseThrow(() -> new IllegalArgumentException("Cart cannot be found"));
+        //find cart by id, else create a new cart for this guest or user
+        Cart cart = cartRepo.findById(cartId).orElse(getCartElseCreate(userId, cartId));
 
         //get the catalog information
         UUID catalogId = request.catalogId();
@@ -208,8 +202,6 @@ public class CartService {
         if (optItem.isPresent()) {
             CartItem item = optItem.get();
             item.setQuantity(item.getQuantity() + qty);
-            updateCartPrice(cart, catalog, qty, operation);
-            return CartResponse.from(cart);
 
         } else {
             CartItemId newId = new CartItemId(cartId, catalogId);
@@ -220,9 +212,10 @@ public class CartService {
             newItem.setQuantity(qty);
             cart.getCartItems().add(newItem);
             //cartItemRepo.save(newItem);
-            updateCartPrice(cart, catalog, qty, operation);
-            return CartResponse.from(cart);
         }
+
+        updateCartPrice(cart, catalog, qty, operation);
+        return CartResponse.from(cart);
     }
 
 
