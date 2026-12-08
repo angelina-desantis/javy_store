@@ -2,11 +2,11 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { useState } from "react";
 
-import "./index.css";
-import "./UserLayout.css";
-import "UserProfile.css";
-
-import AuthCustTopbar from "../components/topbar/AuthCustTopbar";
+import "../../index.css";
+import "../../UserLayout.css";
+import "./UserProfile.css";
+import ProfileSideBar from "../../components/profile_sidebar/ProfileSidebar";
+import CustTopbar from "../../components/topbar/CustTopbar";
 
 function UserProfileShipping() {
 
@@ -28,39 +28,46 @@ function UserProfileShipping() {
             return;
         }
 
+        alert("Shipping information updated!");
+        /*
         validateShipping({
             address:address.trim(),
             city:city.trim()
             province:province.trim(),
             country:country.trim(),
             postalCode
-        });
+        });*/
     }
 
     /* TODO: If shipping information is validated, send an update request  */
     return (
-        <main className="checkout">
+        <div className="cust-layout">
             <CustTopbar />
-            <ProfileSideBar />
-            <div className="form">
-                <label>Street Address</label>
-                <input type="text" value={address}/>
-                    
-                <label>City</label>
-                <input type="password" value={city}/>
+            <main className="profile-layout">
+                <ProfileSideBar />
+                <section className="profile">
+                    <div className="form">
+                        <h1>Shipping Information</h1>
+                        <label>Street Address</label>
+                        <input type="text" value={address} onChange={(e)=>setAddress(e.target.value)}/>
+                        
+                        <label>City</label>
+                        <input type="password" value={city} onChange={(e)=>setCity(e.target.value)}/>
 
-                <label>Province</label>
-                <input type="text" value={province}/>
+                        <label>Province</label>
+                        <input type="text" value={province} onChange={(e)=>setProvince(e.target.value)}/>
 
-                <label>Country</label>
-                <input type="text" value={country}/>
-                    
-                <label>Postal Code</label>
-                <input type="text" value={postalCode}/>
+                        <label>Country</label>
+                        <input type="text" value={country} onChange={(e)=>setCountry(e.target.value)}/>
+                        
+                        <label>Postal Code</label>
+                        <input type="text" value={postalCode} onChange={(e)=>setPostalCode(e.target.value)}/>
 
-                <button type="button" onClick={processForm}>Update</button>                
-            </div>
-        </main>
+                        <button type="button" onClick={processForm}>Update</button>                
+                    </div>
+                </section>
+            </main>
+        </div>
     )
 }
 
