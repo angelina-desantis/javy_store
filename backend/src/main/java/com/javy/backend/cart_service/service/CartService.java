@@ -126,7 +126,7 @@ public class CartService {
         Catalog catalog = item.getCatalog();
         CartOperation operation = CartOperation.SUBTRACT;
         updateCartPrice(cart, catalog, qty, operation);
-        cartItemRepo.delete(item);
+        cart.getCartItems().remove(item);
     }
 
     @Transactional
@@ -140,7 +140,7 @@ public class CartService {
         Catalog catalog = item.getCatalog();
         CartOperation operation = CartOperation.SUBTRACT;
         updateCartPrice(cart, catalog, qty, operation);
-        cartItemRepo.delete(item);
+        cart.getCartItems().remove(item);
         return CartResponse.from(cart);
     }
 
@@ -221,28 +221,27 @@ public class CartService {
 
     @Transactional
     public CartResponse subtractCatalogFromCart(UUID userId, UUID cartId, CatalogRequest request, CartOperation operation) {
-        //retrieve the cart by cart id
-        Cart cart = cartRepo.findById(cartId).orElseThrow(() -> new IllegalArgumentException("Cart cannot be found"));
-
         //get the catalog information
         UUID catalogId = request.catalogId();
         Integer qty = request.quantity();
 
-        //get catalog object
-        Catalog catalog = catalogRepo.findById(catalogId).orElseThrow(
-                () -> new IllegalArgumentException("This game is currently unavailable"));
+        //retrieve cart, cart item, and catalog
+        Cart cart = cartRepo.findById(cartId).orElseThrow(() -> new IllegalArgumentException("Cart cannot be found"));
 
-        //update quantity by request qty, and update prices
         CartItem item = cartItemRepo.findByCart_CartIdAndCatalog_CatalogId(cartId, catalogId).orElseThrow(
                 () -> new IllegalArgumentException("Catalog item cannot be found"));
 
-        if (item.getQuantity() - qty <= 0) {
-            removeFromCart(cart.getCartId(), catalog.getCatalogId());
-            return CartResponse.from(cart);
-        }
+        Catalog catalog = catalogRepo.findById(catalogId).orElseThrow(
+                () -> new IllegalArgumentException("This game is currently unavailable"));
 
-        item.setQuantity(item.getQuantity() - qty);
-        updateCartPrice(cart, catalog, qty, operation);
+        int minQty = Math.min(qty, item.getQuantity());
+        updateCartPrice(cart, catalog, minQty, operation);
+
+        if (item.getQuantity() - qty <= 0) {
+            cart.getCartItems().remove(item);
+        } else {
+            item.setQuantity(item.getQuantity() - qty);
+        }
         return CartResponse.from(cart);
     }
 

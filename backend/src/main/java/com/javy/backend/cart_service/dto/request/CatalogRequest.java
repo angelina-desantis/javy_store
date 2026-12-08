@@ -13,12 +13,12 @@ import java.util.UUID;
 
 public record CatalogRequest(
         @Schema(
-                description = "The catalog id of the catalog listing the user wants to add to cart",
+                description = "The catalog id of the catalog listing the user wants to add or subtract from their cart",
                 example = "f4cb5e62-2364-427f-8f7f-37daba00fcd7"
         ) @NotNull UUID catalogId,
 
         @Schema (
-                description = "The quantity amount of the game to add to cart",
+                description = "The quantity amount of the operation",
                 example = "2"
         ) @Min(1) Integer quantity
 ){
