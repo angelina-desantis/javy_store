@@ -32,7 +32,9 @@ function Product({games,addToCart,addToWishlist}){
                 <h1>{game.name}</h1>
                 <p>Genre: {game.genre}</p>
                 <p>Price: ${game.price.toFixed(2)}</p>
-                {auth === "auth" && <button onClick={()=>{addToWishlist(game); navigate("/profile_wishlist");}}>Add to Wishlist</button>}
+                {auth === "auth" && 
+                    <button onClick={()=>{navigate("/product_review");}}>Add a Review</button>
+                    <button onClick={()=>{addToWishlist(game); navigate("/profile_wishlist");}}>Add to Wishlist</button>}
                 <button onClick={()=>{ addToCart(game);navigate("/shopping_cart");}}>Add to Cart</button>
 
                 {/* Return to the Catalog page.*/}
