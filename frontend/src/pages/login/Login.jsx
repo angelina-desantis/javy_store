@@ -12,7 +12,7 @@ function Login(user_list) {
 
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
-    const [auth, setAuth] = useState(false);
+    const [auth, setAuth] = useState("guest");
 
     function processForm() {
 
@@ -20,16 +20,21 @@ function Login(user_list) {
         /* Check if at least one field is empty */
         if (username===""||password==="") {
             alert("One or more fields are missing. Please try again.");
-            setAuth(false);
             return;
         }
 
         /* TODO: connect to AuthProvider and AuthContext */
         if(username==="demo" && password==="1234"){
             setMessage("Login successful! (Mock Test)");
-        }else{
+
+            /* Navigate user back to home page if login is successful, set authentication flag to true */
+            setAuth("auth");
+            navigate("/home");
+
+        } else {
             setMessage("Incorrect username or password.");
         }
+
     }
 
     return (
@@ -46,8 +51,8 @@ function Login(user_list) {
 
             <button type="button" onClick={processForm}>Login</button>
             {/* React Router */}
-            <a href="/registration">Don't have an account? Register now!</a>
-        </div>
+            <a href="/registration">Don't have an account? Register now!</a>        
+            </div>
     </main>
     );
 }
