@@ -1,5 +1,6 @@
 package com.javy.backend.cart_service.service;
 
+import com.javy.backend.auth_service.dto.SignUpRequest;
 import com.javy.backend.cart_service.dto.request.CatalogRequest;
 import com.javy.backend.cart_service.dto.request.CartOperation;
 import com.javy.backend.cart_service.dto.request.UpdateCartRequest;
@@ -11,8 +12,8 @@ import com.javy.backend.cart_service.repository.CartItemRepository;
 import com.javy.backend.cart_service.repository.CartRepository;
 import com.javy.backend.catalog_service.repository.CatalogRepository;
 import com.javy.backend.catalog_service.model.Catalog;
+import com.javy.backend.shared.exceptions.ConflictException;
 import com.javy.backend.user_service.model.User;
-import com.javy.backend.user_service.repository.UserRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
@@ -30,7 +31,6 @@ public class CartService {
     private final CartRepository cartRepo;
     private final CatalogRepository catalogRepo;
     private final CartItemRepository cartItemRepo;
-    private final UserRepository userRepo;
 
     public enum CustomerType {
         GUEST,
@@ -38,11 +38,10 @@ public class CartService {
     }
 
     public CartService(CartRepository cartRepo, CatalogRepository catalogRepo,
-                       CartItemRepository cartItemRepo, UserRepository userRepo) {
+                       CartItemRepository cartItemRepo) {
         this.cartRepo = cartRepo;
         this.catalogRepo = catalogRepo;
         this.cartItemRepo = cartItemRepo;
-        this.userRepo = userRepo;
     }
 
     public Integer getTotalNumOfItems (UUID cartId) {
@@ -51,11 +50,24 @@ public class CartService {
     }
 
     @Transactional
-    public void createCartForUser (User user) {
+    public void createCartForUser (User user, SignUpRequest request) {
+        if (cartRepo.existsByUserId(user.getId())) {
+            throw new ConflictException("User already has a cart");
+        }
+
+        //there is an existing cart for newly signed up user
+        if (request.cartId() != null) {
+            Cart cart = cartRepo.findById(request.cartId()).orElseThrow(() -> new IllegalArgumentException("Cart cannot be found"));
+            cart.setUser(user);
+            user.setCart(cart);
+            return;
+        }
+
         Cart cart = new Cart();
         cart.setUser(user);
-        cart.setSubtotal(BigDecimal.valueOf(0));
-        cart.setTotal(BigDecimal.valueOf(0));
+        user.setCart(cart);
+        cart.setSubtotal(BigDecimal.ZERO);
+        cart.setTotal(BigDecimal.ZERO);
         cart.setTax((BigDecimal.valueOf(0.13)));
         cart.setCreatedAt(Instant.now());
         cart.setUpdatedAt(Instant.now());
@@ -253,6 +265,5 @@ public class CartService {
         cart.setTotal(BigDecimal.ZERO);
         return CartResponse.from(cartRepo.save(cart));
     }
-
 
 }

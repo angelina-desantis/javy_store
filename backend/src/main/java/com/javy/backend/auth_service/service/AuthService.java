@@ -76,7 +76,7 @@ public class AuthService {
         user = userRepository.save(user);
 
         wishlistService.createWishlist(user.getEmail());
-        cartService.createCartForUser(user);
+        cartService.createCartForUser(user, request);
 
         String token = jwtGenerator.generateToken(user.getEmail());
 

@@ -28,7 +28,8 @@ public class CartController {
     }
 
     @Operation (
-            summary = "Get the users or guests cart"
+            summary = "Retrieves carts or create empty carts",
+            description = "Retrieves an existing cart assigned to a user or guest. If no cart exists for the user or guest, an empty cart is created"
     )
     @GetMapping
     public ResponseEntity<ApiResult<CartResponse>> getCart (
@@ -37,12 +38,6 @@ public class CartController {
     ) {
         return ResponseEntity.ok(ApiResult.success("Cart successfully retrieved", service.getCartDTO(userId, cartId)));
     }
-
-    /**
-    @Operation (
-            summary = "Assign existing cart to new uesr"
-    )**/
-
 
     @Operation(
             summary = "Add a catalog item to the users cart"
@@ -69,7 +64,7 @@ public class CartController {
     }
 
     @Operation(
-            summary = "Update item from cart",
+            summary = "Update item quantities from cart",
             description = "User updates the quantity of an item in their cart"
     )
     @PostMapping("/update")
@@ -91,8 +86,5 @@ public class CartController {
     ) {
         return ResponseEntity.ok(ApiResult.success("Cart cleared successfully", service.clearCart(userId, cartId)));
     }
-
-
-
 
 }
