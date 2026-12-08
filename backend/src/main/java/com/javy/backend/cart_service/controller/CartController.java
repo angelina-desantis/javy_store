@@ -53,19 +53,20 @@ public class CartController {
     }
 
     @Operation(
-            summary = "Remove item from cart"
+            summary = "Remove item from cart",
+            description = "Remove all instances an catalog item from a cart."
     )
     @DeleteMapping("/remove/{catalogId}")
     public ResponseEntity<ApiResult<CartResponse>> removeCatalogItemFromCart (
             @RequestParam(required = true) UUID cartId,
             @PathVariable UUID catalogId
     ) {
-        return ResponseEntity.ok(ApiResult.success("Catalog successfully removed from cart", service.removeFromCartDTO(cartId, catalogId)));
+        return ResponseEntity.ok(ApiResult.success("Catalog successfully removed from cart", service.removeFromCart(cartId, catalogId)));
     }
 
     @Operation(
             summary = "Update item quantities from cart",
-            description = "User updates the quantity of an item in their cart"
+            description = "User updates the quantity of an item in their cart. Catalog item must exist in their cart already"
     )
     @PostMapping("/update")
     public ResponseEntity<ApiResult<CartResponse>> updateCatalogItemInCart (
@@ -81,10 +82,9 @@ public class CartController {
     )
     @DeleteMapping("/remove")
     public ResponseEntity<ApiResult<CartResponse>> clearCart(
-            @RequestParam(required = false) UUID userId,
             @RequestParam(required = true) UUID cartId
     ) {
-        return ResponseEntity.ok(ApiResult.success("Cart cleared successfully", service.clearCart(userId, cartId)));
+        return ResponseEntity.ok(ApiResult.success("Cart cleared successfully", service.clearCart(cartId)));
     }
 
 }
