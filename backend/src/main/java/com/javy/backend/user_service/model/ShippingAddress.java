@@ -1,5 +1,6 @@
 package com.javy.backend.user_service.model;
 
+import com.javy.backend.order_service.model.Order;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
 
@@ -10,6 +11,8 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -65,5 +68,8 @@ public class ShippingAddress {
     @Column(name = "updated_at")
     @Schema(description = "The timestamp when the shipping address was last updated.")
     private Instant updatedAt;
+
+    @OneToMany(mappedBy = "shippingAddress")
+    private Set<Order> orders = new HashSet<>();
 
 }

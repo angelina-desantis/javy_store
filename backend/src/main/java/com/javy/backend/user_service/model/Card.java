@@ -1,5 +1,6 @@
 package com.javy.backend.user_service.model;
 
+import com.javy.backend.order_service.model.Order;
 import com.javy.backend.user_service.model.enums.CardType;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -12,6 +13,8 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -72,4 +75,10 @@ public class Card {
     @Column(nullable = false, name = "user_id")
     @Schema(description = "The ID of the user who owns this card.")
     private UUID userId;
+
+    @OneToMany(mappedBy = "card")
+    private Set<Order> orders = new HashSet<>();
+
+
+
 }
