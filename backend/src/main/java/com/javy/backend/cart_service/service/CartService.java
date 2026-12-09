@@ -74,7 +74,7 @@ public class CartService {
 
     /**
      * Initialize a new cart for a guest who adds an catalog item to their cart
-     * @return a new cart object
+     * @return a new c1art object
      */
     @Transactional
     public Cart createCartForGuest () {

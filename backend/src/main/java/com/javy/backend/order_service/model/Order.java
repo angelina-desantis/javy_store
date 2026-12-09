@@ -12,6 +12,7 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -26,7 +27,7 @@ public class Order {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @Schema(description = "Unique identifier for an order.", accessMode = Schema.AccessMode.READ_ONLY)
-    private UUID id;
+    private UUID orderId;
 
     @Column(nullable = false, name = "date")
     @Schema(description = "Time and date the order was placed on")
@@ -38,7 +39,7 @@ public class Order {
 
     @Column(nullable = false, name = "subtotal")
     @Schema(description = "Total amount due before tax cost", example = "17.99")
-    private BigDecimal subTotal;
+    private BigDecimal subtotal;
 
     @Column(nullable = false, name = "tax")
     @Schema(description = "Tax percentage applied to the subtotal represented in decimal format", example = "0.13")
@@ -67,5 +68,18 @@ public class Order {
     @ManyToOne(optional = false)
     @JoinColumn(name = "billing_id", nullable = false)
     private BillingAddress billingAddress;
+
+    @PrePersist
+    protected void onCreate() {
+        date = Instant.now();
+    }
+
+
+
+    public Set<OrderItem> getOrderItems() {
+        return Collections.unmodifiableSet(orderItems);
+    }
+
+
 
 }
