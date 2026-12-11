@@ -16,30 +16,41 @@ function UserProfileBilling() {
     const [cardName, setCardName] = useState("");
     const [cardCode, setCardCode] = useState("");
 
-    function processForm() {
-        if (cardNum === "" || !cardExpiryM || cardExpiryY === "" 
-            || cardName === "" || cardCode === "") {
-            alert("One or more fields are missing. Please try again.");
-            return;
-            }
-        if (!cardNum.matches("[0-9]*")) {
-            alert("The card number is in the incorrect format.");
-            return;
-        }
-        if (!Number.isInteger((Number(cardExpiryM)))) {
-            alert("The month entered is invalid.")
-            return;
-        }
-        if (!Number.isInteger((Number(cardExpiryY)))) {
-            alert("The year is in the incorrect format.");
-            return;
-        }
-        if (!cardCode.matches("[0-9]*")) {
-            alert("The security code is in the incorrect format.");
-            return;
-        }
+function processForm(){
+    if(cardNum==="" || cardExpiryM==="" || cardExpiryY==="" ||
+        cardName==="" || cardCode===""){
+        alert("One or more fields are missing. Please try again.");
+        return;
+    }
 
-        alert("Card information updated!");
+    // CHANGE: Use JavaScript test() instead of Java matches().
+    if(!/^[0-9]+$/.test(cardNum)){
+        alert("The card number is in the incorrect format.");
+        return;
+    }
+
+    // CHANGE: Check that the month is between 1 and 12.
+    if(!/^[0-9]+$/.test(cardExpiryM) ||
+        Number(cardExpiryM)<1 || Number(cardExpiryM)>12){
+        alert("The month entered is invalid.");
+        return;
+    }
+
+    // CHANGE: Check that the year has four digits.
+    if(!/^[0-9]{4}$/.test(cardExpiryY)){
+        alert("The year is in the incorrect format.");
+        return;
+    }
+
+    // CHANGE: Check that the security code contains only digits.
+    if(!/^[0-9]{3,4}$/.test(cardCode)){
+        alert("The security code is in the incorrect format.");
+        return;
+    }
+
+    // CHANGE: Mock success message without saving payment information.
+    alert("Card information updated! (Mock Test)");
+}
         /*
         validateBillingCard({
             cardNum: Number(cardNum),
@@ -48,7 +59,6 @@ function UserProfileBilling() {
             cardName: cardName.trim(),
             cardCode: Number(cardCode)
         });*/
-    }
 
      /* If billing card is validated, send an update request */
     return (

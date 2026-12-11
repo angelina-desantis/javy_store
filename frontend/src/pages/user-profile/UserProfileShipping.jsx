@@ -23,12 +23,12 @@ function UserProfileShipping() {
             return;
         }
 
-        if (!postalCode.matches("[A-Z][0-9][A-Z] [0-9][A-Z][0-9]")) {
+        if (!/^[A-Z][0-9][A-Z] [0-9][A-Z][0-9]$/.test(postalCode.toUpperCase())) {
             alert("The postal code is in the incorrect format. (E.g. A1A 1A1)");
             return;
         }
 
-        alert("Shipping information updated!");
+        alert("Shipping information updated! (Mock Test)");
         /*
         validateShipping({
             address:address.trim(),
@@ -52,7 +52,7 @@ function UserProfileShipping() {
                         <input type="text" value={address} onChange={(e)=>setAddress(e.target.value)}/>
                         
                         <label>City</label>
-                        <input type="password" value={city} onChange={(e)=>setCity(e.target.value)}/>
+                        <input type="text" value={city} onChange={(e)=>setCity(e.target.value)}/>
 
                         <label>Province</label>
                         <input type="text" value={province} onChange={(e)=>setProvince(e.target.value)}/>

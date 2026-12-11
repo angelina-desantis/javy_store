@@ -26,15 +26,15 @@ function UserProfileWishlist({wishlist, setWishlist}) {
                         <p>Your wishlist is empty.</p>
                     ):(
                         <>
-                        {wishlist.map(game)=>(
+                        {wishlist.map((game)=>(
                             <div className="wishlist-item" key={game.id}>
                                 <h2>{game.name}</h2>
-                                <p>Genre: ${game.genre}</p>
+                                <p>Genre: {game.genre}</p>
                                 <p>Price: ${game.price.toFixed(2)}</p>
                                 <button onClick={()=>removeGame(game.id)}>Remove</button>
 
                             </div>
-                        )}
+                        ))}
                         </>
                     )}
                 </section>

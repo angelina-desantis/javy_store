@@ -16,8 +16,13 @@ import Product from "./pages/product/Product";
 import CheckoutBilling from "./pages/checkout/CheckoutBilling";
 import CheckoutShipping from "./pages/checkout/CheckoutShipping";
 import CheckoutConfirm from "./pages/checkout/CheckoutConfirm";
-
+import UserProfileBilling from "./pages/user-profile/UserProfileBilling";
 import UserProfileHome from "./pages/user-profile/UserProfileHome";
+import UserProfileShipping from "./pages/user-profile/UserProfileShipping";
+import UserProfilePurchaseHistory from "./pages/user-profile/UserProfilePurchaseHistory";
+import UserProfileWishlist from "./pages/user-profile/UserProfileWishlist";
+
+import UserProfileReviews from "./pages/user-profile/UserProfileReviews";
 const mockGames=[
     {id:1,name:"Minecraft",genre:"Sandbox",price:29.99},
     {id:2,name:"Stardew Valley",genre:"Simulation",price:14.99},
@@ -26,8 +31,37 @@ const mockGames=[
     {id:5,name:"Terraria",genre:"Sandbox",price:9.99}
 ];
 function App() {
+
+    const [wishlist,setWishlist]=useState([]);
     const [cart,setCart]=useState([]);
     const [order,setOrder]=useState([]);
+    const review_list=[
+    {
+        id:1,
+        game:{name:"Minecraft"},
+        title:"Great Game",
+        rating:5,
+        desc:"Really fun to play.",
+        date:"2026-11-20"
+    },
+    {
+        id:2,
+        game:{name:"Stardew Valley"},
+        title:"Relaxing",
+        rating:4,
+        desc:"I enjoy the farming and exploring.",
+        date:"2026-12-01"
+    }
+];
+    const [orderHistory,setOrderHistory]=useState([
+    {id:1,date:"2026-11-20",total:29.99},
+    {id:2,date:"2026-12-01",total:44.98}
+    ]);
+    function addToWishlist(game){
+        if(!wishlist.some((item)=>item.id===game.id)){
+            setWishlist([...wishlist,game]);
+        }
+    }
     function addToCart(game){
         const existing=cart.find((item)=>item.id===game.id);
         if(existing){
@@ -61,6 +95,13 @@ function submitOrder(){
             <Route path="/product/:id" element={<Product games={mockGames} addToCart={addToCart}/>}/>
             <Route path="/checkout/confirmation" element={<CheckoutConfirm cart={order}/>}/>
             <Route path="/profile" element={<UserProfileHome/>}/>
+            <Route path="/profile_home" element={<UserProfileHome/>}/>
+            <Route path="/profile_billing" element={<UserProfileBilling/>}/>
+            <Route path="/profile_shipping" element={<UserProfileShipping/>}/>
+            <Route path="/profile_purchase_history" element={<UserProfilePurchaseHistory orderHistory={orderHistory}/>}/>
+            <Route path="/profile_wishlist" element={<UserProfileWishlist wishlist={wishlist} setWishlist={setWishlist}/>}/>
+            <Route path="/product/:id"element={<Product games={mockGames} addToCart={addToCart} addToWishlist={addToWishlist}/>}/>
+            <Route path="/profile_reviews" element={<UserProfileReviews review_list={review_list}/>}/>
         </Routes>
     );
 
