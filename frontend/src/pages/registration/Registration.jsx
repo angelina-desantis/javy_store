@@ -6,7 +6,6 @@ import "../../index.css";
 import "../../UserLayout.css";
 import "./Registration.css";
 import "../login/Login.css";
-
 import CustTopbar from "../../components/topbar/CustTopbar";
 
 function Registration() {
@@ -17,7 +16,7 @@ function Registration() {
     const [lastName, setLastName] = useState("");
     const [email, setEmail] = useState("");
 
-    function processForm() {
+    async function processForm() {
         
         /* Check if at least one field is empty */
         if (username.trim()===""||password===""||firstName.trim()===""||lastName.trim()===""||email.trim()===""){
@@ -29,13 +28,19 @@ function Registration() {
             alert("Email address is in the incorrect format.");
             return;
         }
-
-        alert("Registration information is valid! (Mock Test)");
+        
+        validateUserInfo({
+            username: username.trim(),
+            password: password.trim(),
+            firstName: firstName.trim(),
+            lastName: lastName.trim(),
+            email: email.trim()
+        });
+        
         navigate("/registration/card");
     }
 
-    /* TODO: If all fields are validated, proceed to filling out billing card information */
-    //added onchange event
+    /* If all fields are validated, proceed to filling out billing card information */
     return (
         <main className="login">
             <CustTopbar />

@@ -5,7 +5,6 @@ import {useNavigate} from "react-router-dom";
 import "../../index.css";
 import "../../UserLayout.css";
 import "./Registration.css";
-
 import CustTopbar from "../../components/topbar/CustTopbar";
 
 function RegistrationBillingCard() {
@@ -16,7 +15,7 @@ function RegistrationBillingCard() {
     const [cardName, setCardName] = useState("");
     const [cardCode, setCardCode] = useState("");
 
-    function processForm() {
+    async function processForm() {
         
         if (cardNum === "" || !cardExpiryM || cardExpiryY === "" 
             || cardName === "" || cardCode === "") {
@@ -39,21 +38,21 @@ function RegistrationBillingCard() {
             alert("Invalid security code.");
             return;
         }
-        alert("Billing card information is valid!");
-        navigate("/registration/billing");
-        /*validateBillingCard({
+
+        validateBillingCard({
             cardNum: Number(cardNum),
             cardExpiryM,
             cardExpiryY: Number(cardExpiryY),
             cardName: cardName.trim(),
             cardCode: Number(cardCode)
         });
-        Not gonna use them with mock data*/
+
+        navigate("/registration/billing");
     }
 
-     /* TODO: If billing card is validated, proceed to billing address information */
+     /* If billing card is validated, proceed to billing address information */
     return (
-        <main className="checkout">
+        <main className="register">
             <div className="">
                 <CustTopbar/>
                     
@@ -74,7 +73,7 @@ function RegistrationBillingCard() {
                     <label>Security Code</label>
                     <input type="text" value={cardCode} onChange={(e)=>setCardCode(e.target.value)}/>
 
-                    <button type="button" onClick={processForm}>Next</button>                
+                    <button type="button" onClick={processForm}>Next</button>
                 </div>
             </div>
         </main>

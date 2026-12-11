@@ -5,18 +5,17 @@ import {useNavigate} from "react-router-dom";
 import "../../index.css";
 import "../../UserLayout.css";
 import "./Registration.css";
-
 import CustTopbar from "../../components/topbar/CustTopbar";
 
 function RegistrationBillingInfo() {
-    const navigate=useNavigate();
     const [address, setAddress] = useState("");
     const [city, setCity] = useState("");
     const [province, setProvince] = useState("");
     const [country, setCountry] = useState("");
     const [postalCode, setPostalCode] = useState("");
+    const navigate=useNavigate();
 
-    function processForm() {
+    async function processForm() {
         if (address === "" || city === "" || province === ""
             || country === "" || postalCode === "") {
             alert("One or more fields are missing. Please try again.");
@@ -27,9 +26,7 @@ function RegistrationBillingInfo() {
             alert("The postal code is in the incorrect format. (E.g. A1A 1A1)");
             return;
         }
-        alert("Billing address information is valid!");
-        navigate("/registration/shipping");
-        /*
+ 
         validateBillingAddress({
             address:address.trim(),
             city:city.trim()
@@ -37,12 +34,13 @@ function RegistrationBillingInfo() {
             country:country.trim(),
             postalCode
         });
-        not gonna use them with mock data*/
+
+        navigate("/registration/shipping");
     }
 
-    /* TODO: If billing address information is validated, proceed to adding shipping information */
+    /* If billing address information is validated, proceed to adding shipping information */
     return (
-        <main className="checkout">
+        <main className="register">
             <div className="">
                 <CustTopbar/>
                 
@@ -52,7 +50,7 @@ function RegistrationBillingInfo() {
                     <input type="text" value={address} onChange={(e)=>setAddress(e.target.value)}/>
                     
                     <label>City</label>
-                    <input type="password" value={city} onChange={(e)=>setCity(e.target.value)}/>
+                    <input type="text" value={city} onChange={(e)=>setCity(e.target.value)}/>
 
                     <label>Province</label>
                     <input type="text" value={province} onChange={(e)=>setProvince(e.target.value)}/>
