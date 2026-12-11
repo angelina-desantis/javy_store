@@ -25,7 +25,9 @@ function UserProfileReviews(review_list) {
                         {review_list.map(review)=>(
                             <div className="review-item" key={review.id}>
                                 <h2>{review.game.name}</h2>
-                                <p>Rating: ${review.rating}</p>
+                                {review.title != "" && <p>Title: ${review.title}</p>}   
+                                <p>Rating: ${review.rating}</p>                             
+                                {review.desc != "" && <p>Description: ${review.desc}</p>}
                                 <p>Review Date: ${review.date}</p>
                             </div>
                         )}
