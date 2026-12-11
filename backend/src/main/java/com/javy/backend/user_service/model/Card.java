@@ -76,9 +76,11 @@ public class Card {
     @Schema(description = "The ID of the user who owns this card.")
     private UUID userId;
 
+    @Column(nullable = false, name = "is_default")
+    @Schema(description = "Whether this is the user's default billing address.")
+    private boolean isDefault;
+
     @OneToMany(mappedBy = "card")
     private Set<Order> orders = new HashSet<>();
-
-
 
 }

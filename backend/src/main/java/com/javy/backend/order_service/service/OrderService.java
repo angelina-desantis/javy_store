@@ -110,12 +110,15 @@ public class OrderService {
     }
 
     public Card useDefaultCard(UUID userId) {
-        List<Card> cardList = cardRepo.findAllByUserId(userId).orElseThrow(() -> new NotFoundException("User has no cards saved"));
-            /*
+        List<Card> cardList = cardRepo.findAllByUserIdAndIsDefaultTrue(userId);
+
+            if (cardList.isEmpty()) {
+                throw new IllegalArgumentException("User does not have any default payment methods");
+            }
             if (cardList.size() != 1) {
                 throw new IllegalArgumentException("User has multiple default payment methods");
             }
-             */
+
         return cardList.getFirst();
     }
 
