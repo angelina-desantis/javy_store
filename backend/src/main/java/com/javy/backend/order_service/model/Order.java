@@ -20,7 +20,7 @@ import java.util.UUID;
 @Entity
 @Getter
 @Setter
-@Table(name = "Order")
+@Table(name = "\"order\"")
 @Schema(description = "Represents an order confirmation.")
 public class Order {
 
@@ -74,11 +74,6 @@ public class Order {
         date = Instant.now();
     }
 
-
-
-    public Set<OrderItem> getOrderItems() {
-        return Collections.unmodifiableSet(orderItems);
-    }
 
 
 

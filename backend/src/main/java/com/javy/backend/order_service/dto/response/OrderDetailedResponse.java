@@ -1,6 +1,9 @@
 package com.javy.backend.order_service.dto.response;
 
 import com.javy.backend.order_service.model.Order;
+import com.javy.backend.user_service.dto.response.BillingAddressResponse;
+import com.javy.backend.user_service.dto.response.CardResponse;
+import com.javy.backend.user_service.dto.response.ShippingAddressResponse;
 import com.javy.backend.user_service.model.BillingAddress;
 import com.javy.backend.user_service.model.Card;
 import com.javy.backend.user_service.model.ShippingAddress;
@@ -34,13 +37,13 @@ public record OrderDetailedResponse(
         BigDecimal total,
 
         @Schema (description = "The payment method used")
-        Card card,
+        CardResponse card,
 
         @Schema (description = "Address this order is being delivered to")
-        ShippingAddress shippingAddress,
+        ShippingAddressResponse shippingAddress,
 
         @Schema (description = "Billing address this order is being billed to")
-        BillingAddress billingAddress
+        BillingAddressResponse billingAddress
 
 ) {
     public static OrderDetailedResponse from(Order order) {
@@ -53,9 +56,9 @@ public record OrderDetailedResponse(
                 order.getSubtotal(),
                 order.getTax(),
                 order.getTotal(),
-                order.getCard(),
-                order.getShippingAddress(),
-                order.getBillingAddress()
+                CardResponse.from(order.getCard()),
+                ShippingAddressResponse.from(order.getShippingAddress()),
+                BillingAddressResponse.from(order.getBillingAddress())
         );
     }
 }

@@ -2,11 +2,18 @@ package com.javy.backend.order_service.controller;
 
 import com.javy.backend.order_service.dto.request.CheckoutRequest;
 import com.javy.backend.order_service.dto.response.CheckoutResponse;
+import com.javy.backend.order_service.dto.response.OrderDetailedResponse;
 import com.javy.backend.order_service.dto.response.OrderResponse;
 import com.javy.backend.order_service.service.OrderService;
 import com.javy.backend.shared.dto.ApiResult;
+import com.javy.backend.user_service.dto.request.BillingAddressRequest;
+import com.javy.backend.user_service.dto.request.CardRequest;
+import com.javy.backend.user_service.dto.request.ShippingAddressRequest;
 import com.javy.backend.user_service.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +24,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.UUID;
 
+@SecurityRequirement(name = "bearerAuth")
 @RestController
 @Tag(
         name = "Order",
@@ -46,16 +54,21 @@ public class OrderController {
 
     @Operation(
             summary = "Converts a cart into an order",
-            description = "Displays the users entire cart information. Users cart information is converted into an order"
+            description = "Users cart information is converted into an order. If a request DTO is null, then use default info stored in the users account"
     )
+    @ApiResponses({
+            @ApiResponse(responseCode = "500", description = "Cart is empty")
+    })
+
     @PostMapping("/checkout")
     public ResponseEntity<ApiResult<CheckoutResponse>> getCheckout(
             @AuthenticationPrincipal UserDetails userDetails,
             @RequestParam (required = true) UUID cartId,
-            @Valid @RequestBody (required = true) CheckoutRequest request
-    ) {
+            @Valid @RequestBody (required = false) CheckoutRequest checkoutRequest
+            ) {
         UUID userId = userService.getUserId(userDetails.getUsername());
-        return ResponseEntity.ok(ApiResult.success("Checkout page successfully created", orderService.getCheckout(userId, cartId, request)));
+        return ResponseEntity.ok(ApiResult.success("Order successfully placed",
+                orderService.getCheckout(userId, cartId, checkoutRequest)));
     }
 
 
@@ -63,12 +76,13 @@ public class OrderController {
             summary = "Retrieve an order by orderId"
     )
     @GetMapping("/{orderId}")
-    public ResponseEntity<ApiResult<OrderResponse>> getOrderById (
+    public ResponseEntity<ApiResult<OrderDetailedResponse>> getOrderById (
             @AuthenticationPrincipal UserDetails userDetails,
             @PathVariable UUID orderId
     ) {
         UUID userId = userService.getUserId(userDetails.getUsername());
-        return ResponseEntity.ok(ApiResult.success("Order successfully retrieved by order Id", orderService.getOrderById(userId, orderId)));
+        return ResponseEntity.ok(ApiResult.success(
+                "Order successfully retrieved by order Id", orderService.getOrderById(userId, orderId)));
     }
 
 

@@ -10,6 +10,7 @@ public record CheckoutResponse(
     UUID userId,
     List<OrderItemResponse> items,
     BigDecimal subtotal,
+    BigDecimal taxRate,
     BigDecimal total
 ) {
 
@@ -21,6 +22,7 @@ public record CheckoutResponse(
                         .map(OrderItemResponse::from)
                         .toList(),
                 order.getSubtotal(),
+                order.getTax(),
                 order.getTotal()
         );
     }
