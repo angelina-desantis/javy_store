@@ -1,57 +1,56 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { useState } from "react";
-
+import {useNavigate,Link} from "react-router-dom";
+import {useState,useContext} from "react";
+import {AuthContext} from "../../context/auth/AuthContext.jsx";
 import "../../index.css";
 import "../../UserLayout.css";
 import "./Login.css";
 
 import CustTopbar from "../../components/topbar/CustTopbar";
 
-function Login(user_list) {
+function Login() {
 
-    const [username, setUsername] = useState("");
-    const [password, setPassword] = useState("");
-    const [auth, setAuth] = useState("guest");
+    const [email,setEmail]=useState("");
+    const [password,setPassword]=useState("");
+    const [message,setMessage]=useState("");
 
-    function processForm() {
+    const navigate=useNavigate();
+    const {userLogin}=useContext(AuthContext);
+
+    async function processForm() {
 
 
         /* Check if at least one field is empty */
-        if (username===""||password==="") {
+        if (email===""||password==="") {
             alert("One or more fields are missing. Please try again.");
             return;
         }
-
-        /* TODO: connect to AuthProvider and AuthContext */
-        if(username==="demo" && password==="1234"){
-            setMessage("Login successful! (Mock Test)");
-
-            /* Navigate user back to home page if login is successful, set authentication flag to true */
-            setAuth("auth");
-            navigate("/home");
-
-        } else {
-            setMessage("Incorrect username or password.");
+        const result=await userLogin(email,password);
+        //changed from mock data to actual backend response.
+        if(result.success){
+            navigate("/profile");
+        }else{
+            setMessage(result.message||"Login failed.");
         }
-
     }
 
     return (
         <main className="login">
         <CustTopbar/>
         <div className="form">
-            <label>Username</label>
-            {/* Update username  */}
-            <input type="text" value={username}onChange={(e)=>setUsername(e.target.value)}/>
+            <label>Email</label>
+            {/* Update email  */}
+            <input type="email" value={email} onChange={(e)=>setEmail(e.target.value)}/>
 
             <label>Password</label>
             {/* Update password  */}
             <input type="password" value={password} onChange={(e)=>setPassword(e.target.value)}/>
-
+            {/* for display error  */}
+            {message!=="" && <p>{message}</p>}
             <button type="button" onClick={processForm}>Login</button>
-            {/* React Router */}
-            <a href="/registration">Don't have an account? Register now!</a>        
+            {/* React Router , changed to link*/}
+            <Link to="/registration">Don't have an account? Register now!</Link>       
             </div>
     </main>
     );
