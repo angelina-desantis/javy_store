@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { useState } from "react";
+import { useParams } from 'react-router-dom';
+import { useState, useEffect } from "react";
 
 import "../../index.css";
 import "../../UserLayout.css";
@@ -8,13 +9,24 @@ import "./UserProfile.css";
 import ProfileSideBar from "../../components/profile_sidebar/ProfileSidebar";
 import CustTopbar from "../../components/topbar/CustTopbar";
 
-function UserProfileShipping() {
+function UserProfileShipping({user}) {
 
-    const [address, setAddress] = useState("");
-    const [city, setCity] = useState("");
-    const [province, setProvince] = useState("");
-    const [country, setCountry] = useState("");
-    const [postalCode, setPostalCode] = useState("");
+    /* Extract user ID from route path */
+    const [searchParams] = useSearchParams();
+    const userObject = Object.fromEntries(searchParams);
+
+    /* Fetch user shipping information */
+    const { user } = useQuery({
+        queryKey: ['users', userObject],
+        queryFn: () => fetchUser(userObject),
+    });
+
+    const [userID, setUserID]=useState(user.userID);
+    const [address, setAddress] = useState(user.address);
+    const [city, setCity] = useState(user.city);
+    const [province, setProvince] = useState(user.province);
+    const [country, setCountry] = useState(user.country);
+    const [postalCode, setPostalCode] = useState(user.postalCode);
 
     function processForm() {
         if (address === "" || city === "" || province === ""
@@ -28,18 +40,34 @@ function UserProfileShipping() {
             return;
         }
 
-        alert("Shipping information updated! (Mock Test)");
-        /*
         validateShipping({
             address:address.trim(),
-            city:city.trim()
+            city:city.trim(),
             province:province.trim(),
             country:country.trim(),
             postalCode
-        });*/
+        });
+
+        updateUserShippingInfo(userID, address, city, province, country, postalCode);
     }
 
-    /* TODO: If shipping information is validated, send an update request  */
+    /* Query database for user, then update profile details */
+    function updateUserShippingInfo(userID, address, city, province, country, postalCode) {
+        try {
+            const response = await fetch(`/api/users/${userID}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({address, city, province, country, postalCode})
+            });
+            if (!response.ok) throw new Error("Failed to update user shipping information.");
+
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    /* Retrieve user info and auto-fill fields */
+    /* If shipping information is validated, send an update request  */
     return (
         <div className="cust-layout">
             <CustTopbar />

@@ -1,7 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useParams } from 'react-router-dom';
+import { useState, useEffect } from "react";
 
 import "../../index.css";
 import "../../UserLayout.css";
@@ -11,11 +11,21 @@ import CustTopbar from "../../components/topbar/CustTopbar";
 
 function UserProfileHome() {
 
-    const [firstName,setFirstName]=useState("John");
-    const [lastName,setLastName]=useState("Smith");
-    const [username,setUsername]=useState("john123");
-    const [email,setEmail]=useState("john@example.com");
-    const navigate = useNavigate();
+    /* Extract user ID from route path */
+    const [searchParams] = useSearchParams();
+    const userObject = Object.fromEntries(searchParams);
+
+    /* Fetch user shipping information */
+    const { user } = useQuery({
+        queryKey: ['users', userObject],
+        queryFn: () => fetchUser(userObject),
+    });
+
+    const [userID, setUserID]=useState(user.userID);
+    const [firstName,setFirstName]=useState(user.firstName);
+    const [lastName,setLastName]=useState(user.lastName);
+    const [username,setUsername]=useState(user.username);
+    const [email,setEmail]=useState(user.email);
 
     function processForm() {
         if (firstName === "" || lastName === "" || username === "" 
@@ -27,18 +37,34 @@ function UserProfileHome() {
             alert("Email address is in the incorrect format.");
             return;
         }
-        alert("Profile updated successfully! (Mock Test)");
-        /* validateUserInformation({
+
         validateUserInformation({
             firstName: firstName.trim(),
             lastName: lastName.trim(),
             username: username.trim(),
             email: email.trim()
-        });Not using for now*/ 
+        });
+
+        updateUserProfile(userID, firstName, lastName, username, email);
     }
 
-    /* TODO: Retrieve user info and auto-fill fields */
-    /* TODO: If user info is validated, send an update request */
+    /* Query database for user, then update profile details */
+    function updateUserProfile(userID, firstName, lastName, username, email) {
+        try {
+            const response = await fetch(`/api/users/${userID}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({firstName, lastName, username, email})
+            });
+            if (!response.ok) throw new Error("Failed to update user profile.");
+
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    /* Retrieve user info and auto-fill fields */
+    /* If user info is validated, send an update request */
     return (
         <div className="cust-layout">
             <CustTopbar />            
