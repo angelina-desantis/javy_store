@@ -79,7 +79,8 @@ public class SecurityConfig {
                                 "/api/catalog",
                                 "/api/catalog/**",
                                 "/api/games/search",
-                                "/api/games/filter"
+                                "/api/games/filter",
+                                "/api/cart/**"
                         ).permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()

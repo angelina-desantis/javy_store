@@ -2,8 +2,11 @@ package com.javy.backend.catalog_service.model;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
+import com.javy.backend.cart_service.model.CartItem;
 import com.javy.backend.game_service.model.Game;
 
 import jakarta.persistence.*;
@@ -37,6 +40,9 @@ public class Catalog {
             unique = true
     )
     private Game game;
+
+    @OneToMany(mappedBy = "catalog", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<CartItem> cartItems = new HashSet<>();
 
     @Column(precision = 6, scale = 2)
     private BigDecimal price;

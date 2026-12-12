@@ -2,6 +2,8 @@ package com.javy.backend.user_service.dto.response;
 
 import java.util.UUID;
 
+import com.javy.backend.cart_service.dto.response.CartResponse;
+import com.javy.backend.cart_service.model.Cart;
 import com.javy.backend.user_service.model.User;
 import com.javy.backend.user_service.model.enums.Role;
 
@@ -26,7 +28,10 @@ public record UserResponse(
         String lastName,
 
         @Schema(description = "The user's application role.")
-        Role role
+        Role role,
+
+        @Schema(description = "The user's cart id")
+        CartResponse cart
 ) {
 
     /**
@@ -41,7 +46,8 @@ public record UserResponse(
                 user.getEmail(),
                 user.getFirstName(),
                 user.getLastName(),
-                user.getRole()
+                user.getRole(),
+                CartResponse.from(user.getCart())
         );
     }
 }

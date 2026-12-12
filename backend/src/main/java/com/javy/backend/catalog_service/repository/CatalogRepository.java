@@ -3,6 +3,7 @@ package com.javy.backend.catalog_service.repository;
 import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.domain.Page;
@@ -137,4 +138,16 @@ public interface CatalogRepository extends JpaRepository<Catalog, UUID> {
             @Param("theme") String theme,
             Pageable pageable
     );
+
+    /**
+     * Retrieves a catalog entry by its ID only if it is active and has stock.
+     *
+     * @param catalogId the catalog entry UUID
+     * @return an optional containing the available catalog entry, if found
+     */
+    Optional<Catalog> findByCatalogIdAndIsActiveTrueAndQuantityGreaterThan(
+            UUID catalogId,
+            Integer quantity
+    );
+
 }
