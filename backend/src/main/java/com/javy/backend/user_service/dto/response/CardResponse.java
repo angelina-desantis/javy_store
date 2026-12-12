@@ -13,7 +13,8 @@ public record CardResponse(
         String cardNo,
         String nameOnCard,
         CardType cardType,
-        String expiryDate
+        String expiryDate,
+        Boolean isDefault
 ) {
 
     public static CardResponse from(Card card) {
@@ -22,7 +23,8 @@ public record CardResponse(
                 card.getCardNo(),
                 card.getNameOnCard(),
                 card.getCardType(),
-                card.getExpiryDate()
+                card.getExpiryDate(),
+                card.getIsDefault()
         );
     }
 }

@@ -64,5 +64,13 @@ public record CardRequest(
                 regexp = "^\\d{3,4}$",
                 message = "Security code must contain 3 or 4 digits."
         )
-        String securityCode
+        String securityCode,
+
+        @Schema(
+                description = "Whether this card should become the default. "
+                        + "Setting this to true unsets the user's current default card. "
+                        + "A user's first card always becomes the default.",
+                example = "true"
+        )
+        Boolean isDefault
 ) {}

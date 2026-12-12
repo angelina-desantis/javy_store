@@ -59,6 +59,10 @@ public class Card {
     @Schema(description = "The card's security code (mock payment functionality only).")
     private String securityCode;
 
+    @Column(nullable = false, name = "is_default")
+    @Schema(description = "Whether the card is the customer's default.")
+    private Boolean isDefault;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     @Schema(description = "The timestamp when the card was added.")
