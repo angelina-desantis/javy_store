@@ -1,8 +1,6 @@
 package com.javy.backend.order_service.dto.response;
 import com.javy.backend.order_service.model.Order;
 import com.javy.backend.order_service.model.ShippingStatus;
-import com.javy.backend.user_service.dto.response.ShippingAddressResponse;
-import com.javy.backend.user_service.model.ShippingAddress;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.math.BigDecimal;
@@ -27,7 +25,7 @@ public record OrderResponse(
         BigDecimal total,
 
         @Schema (description = "the address the order is being shipped too")
-        ShippingAddressResponse shippingAddress,
+        OrderAddressResponse shippingAddress,
 
         @Schema (description = "the shipment status of this order" )
         ShippingStatus shippingStatus
@@ -39,7 +37,7 @@ public record OrderResponse(
                 order.getOrderId(),
                 order.getDate(),
                 order.getTotal(),
-                ShippingAddressResponse.from(order.getShippingAddress()),
+                OrderAddressResponse.from(order.getShippingDetails()),
                 order.getShippingStatus()
         );
     }

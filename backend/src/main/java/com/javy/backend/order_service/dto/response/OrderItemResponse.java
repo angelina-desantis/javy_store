@@ -1,8 +1,5 @@
 package com.javy.backend.order_service.dto.response;
 
-import com.javy.backend.cart_service.dto.response.CartItemResponse;
-import com.javy.backend.cart_service.model.CartItem;
-import com.javy.backend.catalog_service.model.Catalog;
 import com.javy.backend.order_service.model.OrderItem;
 
 import java.math.BigDecimal;
@@ -17,14 +14,14 @@ public record OrderItemResponse(
         BigDecimal lineTotal
 ) {
 
+    //Uses the snapshot saved at checkout, not the live catalog listing
     public static OrderItemResponse from(OrderItem orderItem) {
-        Catalog catalog = orderItem.getCatalog();
-        BigDecimal unitPrice = catalog.getPrice();
+        BigDecimal unitPrice = orderItem.getUnitPrice();
 
         return new OrderItemResponse (
-                catalog.getCatalogId(),
-                catalog.getGame().getName(),
-                catalog.getGame().getImageUrl(),
+                orderItem.getId().getCatalogId(),
+                orderItem.getGameName(),
+                orderItem.getImageUrl(),
                 unitPrice,
                 orderItem.getQuantity(),
                 unitPrice.multiply(BigDecimal.valueOf(orderItem.getQuantity()))

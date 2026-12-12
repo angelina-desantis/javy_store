@@ -8,6 +8,8 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.math.BigDecimal;
+
 @Entity
 @Getter
 @Setter
@@ -21,6 +23,23 @@ public class OrderItem {
     @Column(nullable = false, name = "quantity")
     @Schema(description = "Number of copies of a game added to the order")
     private Integer quantity;
+
+    /*
+     * Snapshot of the catalog listing at the time of purchase.
+     * Purchase history reads these instead of the live catalog, so later price
+     * changes or catalog edits never change what a past order shows.
+     */
+    @Column(name = "unit_price")
+    @Schema(description = "Price of one copy at the time of purchase", example = "59.99")
+    private BigDecimal unitPrice;
+
+    @Column(name = "game_name")
+    @Schema(description = "Name of the game at the time of purchase", example = "Minecraft")
+    private String gameName;
+
+    @Column(name = "image_url")
+    @Schema(description = "Cover image of the game at the time of purchase")
+    private String imageUrl;
 
     @ManyToOne
     @MapsId("orderId")

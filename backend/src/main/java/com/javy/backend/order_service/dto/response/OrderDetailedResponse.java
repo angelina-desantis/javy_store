@@ -1,16 +1,11 @@
 package com.javy.backend.order_service.dto.response;
 
 import com.javy.backend.order_service.model.Order;
-import com.javy.backend.user_service.dto.response.BillingAddressResponse;
-import com.javy.backend.user_service.dto.response.CardResponse;
-import com.javy.backend.user_service.dto.response.ShippingAddressResponse;
-import com.javy.backend.user_service.model.BillingAddress;
-import com.javy.backend.user_service.model.Card;
-import com.javy.backend.user_service.model.ShippingAddress;
+import com.javy.backend.order_service.model.ShippingStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.math.BigDecimal;
-import java.time.format.DecimalStyle;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -23,6 +18,12 @@ public record OrderDetailedResponse(
 
         @Schema (description = "The orders identifier")
         UUID orderId,
+
+        @Schema (description = "The date the order was placed on")
+        Instant date,
+
+        @Schema (description = "The shipment status of this order")
+        ShippingStatus shippingStatus,
 
         @Schema (description = "List of catalog items in this order")
         List<OrderItemResponse> orderItems,
@@ -37,28 +38,32 @@ public record OrderDetailedResponse(
         BigDecimal total,
 
         @Schema (description = "The payment method used")
-        CardResponse card,
+        OrderPaymentResponse card,
 
         @Schema (description = "Address this order is being delivered to")
-        ShippingAddressResponse shippingAddress,
+        OrderAddressResponse shippingAddress,
 
         @Schema (description = "Billing address this order is being billed to")
-        BillingAddressResponse billingAddress
+        OrderAddressResponse billingAddress
 
 ) {
+    //Card and addresses come from the snapshot saved at checkout, so they stay
+    //correct even if the user later edits or deletes their saved card or addresses
     public static OrderDetailedResponse from(Order order) {
         return new OrderDetailedResponse(
                 order.getUser().getId(),
                 order.getOrderId(),
+                order.getDate(),
+                order.getShippingStatus(),
                 order.getOrderItems().stream()
                         .map(OrderItemResponse::from)
                         .toList(),
                 order.getSubtotal(),
                 order.getTax(),
                 order.getTotal(),
-                CardResponse.from(order.getCard()),
-                ShippingAddressResponse.from(order.getShippingAddress()),
-                BillingAddressResponse.from(order.getBillingAddress())
+                OrderPaymentResponse.from(order),
+                OrderAddressResponse.from(order.getShippingDetails()),
+                OrderAddressResponse.from(order.getBillingDetails())
         );
     }
 }

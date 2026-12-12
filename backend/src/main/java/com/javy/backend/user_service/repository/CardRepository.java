@@ -15,6 +15,8 @@ public interface CardRepository extends JpaRepository<Card, UUID> {
 
     boolean existsByUserIdAndCardNo(UUID userId, String cardNo);
 
+    Optional<Card> findByUserIdAndCardNo(UUID userId, String cardNo);
+
     Optional<Card> findByCardIdAndUserId(UUID cardId, UUID userId);
 
     List<Card> findAllByUserIdAndIsDefaultTrue(UUID userId);

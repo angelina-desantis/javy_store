@@ -132,7 +132,18 @@ public class BillingAddressService {
     }
 
     /**
+     * Checks whether a user has room to save another billing address.
+     */
+    @Transactional(readOnly = true)
+    public boolean canSaveAddress(UUID userId) {
+        return billingAddressRepository.countByUserId(userId) < MAX_ADDRESSES_PER_USER;
+    }
+
+    /**
      * Deletes a billing address belonging to a user.
+     *<p>
+     * Orders placed with this address keep their own copy of it,
+     * so deleting it does not change any purchase history.
      */
     public void deleteAddress(UUID userId, UUID addressId) {
 

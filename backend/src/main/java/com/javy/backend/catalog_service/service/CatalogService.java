@@ -182,9 +182,18 @@ public class CatalogService {
      *
      * @param catalogId identifier of the catalog entry to delete
      * @throws NotFoundException if the catalog entry does not exist
+     * @throws ConflictException if the catalog entry appears in any order
      */
     public void deleteProduct(UUID catalogId) {
         Catalog catalog = getCatalog(catalogId);
+
+        // Order history references purchased catalog entries, so they must be deactivated instead.
+        if (!catalog.getOrderItems().isEmpty()) {
+            throw new ConflictException(
+                    "This product has been purchased and cannot be deleted. Deactivate it instead."
+            );
+        }
+
         catalogRepository.delete(catalog);
     }
 

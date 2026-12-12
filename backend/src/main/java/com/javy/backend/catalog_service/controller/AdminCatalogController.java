@@ -223,13 +223,15 @@ public class AdminCatalogController {
     @DeleteMapping("/{catalogId}")
     @Operation(
             summary = "Delete a catalog product",
-            description = "Deletes a catalog entry without deleting its associated game."
+            description = "Deletes a catalog entry without deleting its associated game. "
+                    + "Products that appear in any order cannot be deleted; deactivate them instead."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Catalog product deleted successfully."),
             @ApiResponse(responseCode = "401", description = "Authentication required."),
             @ApiResponse(responseCode = "403", description = "Administrative access required."),
-            @ApiResponse(responseCode = "404", description = "Catalog product not found.")
+            @ApiResponse(responseCode = "404", description = "Catalog product not found."),
+            @ApiResponse(responseCode = "409", description = "Product has been purchased; deactivate it instead.")
     })
     public ResponseEntity<ApiResult<Void>> deleteProduct(
             @PathVariable UUID catalogId

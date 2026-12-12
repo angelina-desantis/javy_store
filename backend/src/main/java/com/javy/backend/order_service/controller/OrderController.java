@@ -53,22 +53,26 @@ public class OrderController {
 
 
     @Operation(
-            summary = "Converts a cart into an order",
-            description = "Users cart information is converted into an order. If a request DTO is null, then use default info stored in the users account"
+            summary = "Converts the users cart into an order",
+            description = "The signed-in users cart is converted into an order. For each of card, shipping, and billing, "
+                    + "send either the id of a saved record or new details; if neither is sent, the default saved in the users account is used"
     )
     @ApiResponses({
-            @ApiResponse(responseCode = "500", description = "Cart is empty")
+            @ApiResponse(responseCode = "200", description = "Order successfully placed"),
+            @ApiResponse(responseCode = "400", description = "Cart is empty, an item is unavailable or out of stock, "
+                    + "the card or an address is invalid, or no default is saved"),
+            @ApiResponse(responseCode = "401", description = "Authentication required"),
+            @ApiResponse(responseCode = "404", description = "A selected card or address cannot be found")
     })
 
     @PostMapping("/checkout")
     public ResponseEntity<ApiResult<CheckoutResponse>> getCheckout(
             @AuthenticationPrincipal UserDetails userDetails,
-            @RequestParam (required = true) UUID cartId,
             @Valid @RequestBody (required = false) CheckoutRequest checkoutRequest
             ) {
         UUID userId = userService.getUserId(userDetails.getUsername());
         return ResponseEntity.ok(ApiResult.success("Order successfully placed",
-                orderService.getCheckout(userId, cartId, checkoutRequest)));
+                orderService.getCheckout(userId, checkoutRequest)));
     }
 
 
