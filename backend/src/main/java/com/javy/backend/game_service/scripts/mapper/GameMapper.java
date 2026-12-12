@@ -91,6 +91,7 @@ public class GameMapper {
                 game.getName(),
                 game.getSlug(),
                 game.getImageUrl(),
+                game.getFirstReleaseDate(),
                 game.getPlatforms().stream().map(Platform::getName).toList(),
                 game.getGenres().stream().map(Genre::getName).toList(),
                 game.getThemes().stream().map(Theme::getName).toList());

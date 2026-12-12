@@ -21,7 +21,8 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Handles creation, retrieval, and deletion of user payment cards.
+ * Handles creation, retrieval, and deletion of user payment cards,
+ * keeping exactly one default card per user who has any cards.
  */
 @Service
 @RequiredArgsConstructor
@@ -65,11 +66,17 @@ public class CardService {
 
     /**
      * Adds a new card to a user's wallet.
+     *<p>
+     * If the card is marked as default, every other card belonging to the
+     * user is unset as default. A user's first card always becomes the
+     * default so that a user with cards always has one.
      */
     public CardResponse addCard(UUID userId, CardRequest request) {
 
+        long existingCards = cardRepository.countByUserId(userId);
+
         // Check maximum number of saved cards.
-        if (cardRepository.countByUserId(userId) >= MAX_CARDS_PER_USER) {
+        if (existingCards >= MAX_CARDS_PER_USER) {
             throw new BadRequestException(
                     "You may only save up to 3 cards."
             );
@@ -89,6 +96,15 @@ public class CardService {
             );
         }
 
+        // The first card is always the default.
+        // isDefault is optional in the request, so null is treated as false.
+        boolean makeDefault = Boolean.TRUE.equals(request.isDefault()) || existingCards == 0;
+
+        // Only one card may be the default.
+        if (makeDefault) {
+            clearDefaultCard(userId);
+        }
+
         Card card = new Card();
 
         card.setUserId(userId);
@@ -97,12 +113,16 @@ public class CardService {
         card.setCardType(request.cardType());
         card.setExpiryDate(request.expiryDate());
         card.setSecurityCode(request.securityCode());
+        card.setIsDefault(makeDefault);
 
         return CardResponse.from(cardRepository.save(card));
     }
 
     /**
      * Removes a card belonging to a user.
+     *<p>
+     * If the removed card was the default, the most recently added
+     * remaining card becomes the new default.
      */
     public void deleteCard(UUID userId, UUID cardId) {
 
@@ -111,7 +131,31 @@ public class CardService {
                         "Card not found."
                 ));
 
+        boolean wasDefault = card.getIsDefault();
+
         cardRepository.delete(card);
+
+        if (wasDefault) {
+            // Flush the delete so the query below cannot return the removed card.
+            cardRepository.flush();
+
+            cardRepository.findFirstByUserIdOrderByCreatedAtDesc(userId)
+                    .ifPresent(newDefault -> {
+                        newDefault.setIsDefault(true);
+                        cardRepository.save(newDefault);
+                    });
+        }
+    }
+
+    /**
+     * Removes the default status from a user's existing cards.
+     */
+    private void clearDefaultCard(UUID userId) {
+        List<Card> cards = cardRepository.findAllByUserIdAndIsDefaultTrue(userId);
+
+        cards.forEach(card -> card.setIsDefault(false));
+
+        cardRepository.saveAll(cards);
     }
 
     /**

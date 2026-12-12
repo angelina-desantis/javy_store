@@ -1,5 +1,6 @@
 package com.javy.backend.game_service.dto;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -12,9 +13,9 @@ public record GameSearchResponse(
         String name,
         String slug,
         String imageUrl,
+        Instant firstReleaseDate,
         List<String> platform,
         List<String> genres,
         List<String> themes
-        //float price --> implement in the future when we get an api for prices
 ) {
 }

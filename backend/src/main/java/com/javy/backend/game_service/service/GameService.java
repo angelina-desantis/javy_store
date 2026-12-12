@@ -5,10 +5,15 @@ import com.javy.backend.game_service.repository.GameRepository;
 import com.javy.backend.game_service.dto.GameSearchResponse;
 import com.javy.backend.game_service.scripts.mapper.GameMapper;
 import com.javy.backend.shared.dto.PaginatedResponse;
+import com.javy.backend.shared.exceptions.BadRequestException;
 import com.javy.backend.shared.service.ServiceUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 
 @Service
 public class GameService {
@@ -20,32 +25,55 @@ public class GameService {
         this.mapper = mapper;
     }
 
-    public PaginatedResponse<GameSearchResponse> searchGame(String game, Pageable pageable) {
-        String slug = ServiceUtils.slugify(game);
-
-        //return empty page if nothing is searched
-        if (slug == null || slug.isBlank()) {
-            return PaginatedResponse.from(Page.<GameSearchResponse>empty(pageable));
+    /**
+     * Filters games using optional search criteria.
+     *<p>
+     * The name is slugified and matched partially against the game's slug.
+     * Blank strings are treated as "no filter". Release dates are inclusive
+     * on both ends and interpreted in UTC.
+     *
+     * @param name optional game name search term
+     * @param genre optional genre name
+     * @param platform optional platform name
+     * @param theme optional theme name
+     * @param releasedAfter optional earliest first release date (inclusive)
+     * @param releasedBefore optional latest first release date (inclusive)
+     * @param minPopularity optional minimum popularity score
+     * @param pageable pagination and sorting information
+     * @return a paginated response of matching games
+     * @throws BadRequestException if releasedAfter is later than releasedBefore
+     */
+    public PaginatedResponse<GameSearchResponse> filter(
+            String name,
+            String genre,
+            String platform,
+            String theme,
+            LocalDate releasedAfter,
+            LocalDate releasedBefore,
+            Double minPopularity,
+            Pageable pageable
+    ) {
+        if (releasedAfter != null && releasedBefore != null && releasedAfter.isAfter(releasedBefore)) {
+            throw new BadRequestException("releasedAfter must be on or before releasedBefore.");
         }
-        //search by title/name
-        Page<Game> result = repository.findBySlug(slug, pageable);
-        //format the page into game DTO
-        Page<GameSearchResponse> formattedPage = result.map(mapper::toSearchDTO);
-        //convert Page into PaginatedResponse
-        return PaginatedResponse.from(formattedPage);
-    }
-
-    public PaginatedResponse<GameSearchResponse> filter(String theme, String platform, String genre, Pageable pageable) {
-        //null strings are used by filterGames query in GameRepository
 
         Page<Game> result = repository.filterGames(
-                ServiceUtils.blankToNull(theme),
-                ServiceUtils.blankToNull(platform),
+                ServiceUtils.slugify(name),
                 ServiceUtils.blankToNull(genre),
-                pageable);
-        
-        Page<GameSearchResponse> formattedPage = result.map(mapper::toSearchDTO);
-        return PaginatedResponse.from(formattedPage);
+                ServiceUtils.blankToNull(platform),
+                ServiceUtils.blankToNull(theme),
+                startOfDay(releasedAfter),
+                // exclusive upper bound: start of the day after releasedBefore
+                releasedBefore == null ? null : startOfDay(releasedBefore.plusDays(1)),
+                minPopularity,
+                pageable
+        );
+
+        return PaginatedResponse.from(result.map(mapper::toSearchDTO));
+    }
+
+    private static Instant startOfDay(LocalDate date) {
+        return date == null ? null : date.atStartOfDay(ZoneOffset.UTC).toInstant();
     }
 
 }

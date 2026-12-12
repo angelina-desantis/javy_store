@@ -19,4 +19,5 @@ public interface CardRepository extends JpaRepository<Card, UUID> {
 
     List<Card> findAllByUserIdAndIsDefaultTrue(UUID userId);
 
+    Optional<Card> findFirstByUserIdOrderByCreatedAtDesc(UUID userId);
 }

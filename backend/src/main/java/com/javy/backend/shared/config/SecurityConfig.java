@@ -78,7 +78,6 @@ public class SecurityConfig {
                                 //search and filter endpoints
                                 "/api/catalog",
                                 "/api/catalog/**",
-                                "/api/games/search",
                                 "/api/games/filter",
                                 "/api/cart/**"
                         ).permitAll()
