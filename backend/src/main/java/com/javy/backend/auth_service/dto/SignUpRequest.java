@@ -3,7 +3,6 @@ package com.javy.backend.auth_service.dto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.*;
 
-import java.util.UUID;
 
 /**
  * Request DTO used when signing up for an account.
@@ -50,13 +49,5 @@ public record SignUpRequest(
                 requiredMode = Schema.RequiredMode.REQUIRED
         )
         @NotBlank(message = "Last name is required.")
-        String lastName,
-
-        @Schema(
-                description = "Existing cart the user had before signup",
-                example = "077ff014-1dc0-4c25-a340-ea69ce83b90c",
-                nullable = true
-        )
-        UUID cartId
-
+        String lastName
 ) {}

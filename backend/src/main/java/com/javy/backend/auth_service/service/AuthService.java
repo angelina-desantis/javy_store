@@ -2,7 +2,6 @@ package com.javy.backend.auth_service.service;
 
 import com.javy.backend.auth_service.dto.AuthResponse;
 import com.javy.backend.auth_service.dto.UpdatePasswordRequest;
-import com.javy.backend.cart_service.service.CartService;
 import com.javy.backend.shared.exceptions.BadRequestException;
 import com.javy.backend.shared.exceptions.ConflictException;
 import com.javy.backend.shared.exceptions.NotFoundException;
@@ -32,7 +31,6 @@ public class AuthService {
     private final JWTGenerator jwtGenerator;
     private final TokenRevocationService tokenRevocationService;
     private final WishlistService wishlistService;
-    private final CartService cartService;
 
     public AuthService(
             UserRepository userRepository,
@@ -40,8 +38,7 @@ public class AuthService {
             AuthenticationManager authenticationManager,
             JWTGenerator jwtGenerator,
             TokenRevocationService tokenRevocationService,
-            WishlistService wishlistService,
-            CartService cartService) {
+            WishlistService wishlistService) {
 
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
@@ -49,7 +46,6 @@ public class AuthService {
         this.jwtGenerator = jwtGenerator;
         this.tokenRevocationService = tokenRevocationService;
         this.wishlistService = wishlistService;
-        this.cartService = cartService;
     }
 
     /**
@@ -76,7 +72,6 @@ public class AuthService {
         user = userRepository.save(user);
 
         wishlistService.createWishlist(user.getEmail());
-        cartService.createCartForUser(user, request);
 
         String token = jwtGenerator.generateToken(user.getEmail());
 
