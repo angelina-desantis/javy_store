@@ -74,7 +74,6 @@ public interface CatalogRepository extends JpaRepository<Catalog, UUID> {
                SELECT 1 FROM g.themes t
                WHERE t.name = CAST(:theme AS string)))
           AND (:isActive IS NULL OR c.isActive = :isActive)
-        ORDER BY g.name
         """)
     Page<Catalog> filterInventory(
             @Param("gameName") String gameName,
@@ -125,7 +124,6 @@ public interface CatalogRepository extends JpaRepository<Catalog, UUID> {
           AND (CAST(:theme AS string) IS NULL OR EXISTS (
                SELECT 1 FROM g.themes t
                WHERE t.name = CAST(:theme AS string)))
-        ORDER BY g.name
         """)
     Page<Catalog> filterActiveCatalog(
             @Param("gameName") String gameName,
