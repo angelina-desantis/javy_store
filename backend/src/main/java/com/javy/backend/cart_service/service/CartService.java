@@ -136,7 +136,7 @@ public class CartService {
         return resolveCart(userId, cartId)
                 .map(CartResponse::from)
                 .orElseGet(() -> new CartResponse(
-                        null, userId, List.of(), 0, BigDecimal.ZERO, BigDecimal.ZERO));
+                        null, userId, List.of(), 0, BigDecimal.ZERO, TAX_RATE, BigDecimal.ZERO));
     }
 
     /**
