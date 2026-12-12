@@ -80,7 +80,7 @@ public class CatalogController {
             @RequestParam(required = false) String platform,
             @RequestParam(required = false) String theme,
             @ParameterObject
-            @PageableDefault(size = 20, sort = "game.popularityScore", direction = Sort.Direction.DESC)
+            @PageableDefault(size = 20, sort = "game.name", direction = Sort.Direction.ASC)
             Pageable pageable
     ) {
         Page<CatalogResponse> response =

@@ -126,7 +126,7 @@ public class AdminCatalogController {
             @RequestParam(required = false) String theme,
             @RequestParam(required = false) Boolean isActive,
             @ParameterObject
-            @PageableDefault(size = 20, sort = "game.popularityScore", direction = Sort.Direction.DESC)
+            @PageableDefault(size = 20, sort = "game.name", direction = Sort.Direction.ASC)
             Pageable pageable
     ) {
         Page<CatalogResponse> response = catalogService.filterInventory(
