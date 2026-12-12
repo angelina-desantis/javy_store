@@ -40,4 +40,13 @@ public interface ShippingAddressRepository
     );
 
     List<ShippingAddress> findAllByUserIdAndIsDefaultTrue(UUID userId);
+
+    Optional<ShippingAddress> findByUserIdAndStreetAndCityAndProvinceAndCountryAndPostalCode(
+            UUID userId,
+            String street,
+            String city,
+            String province,
+            String country,
+            String postalCode
+    );
 }

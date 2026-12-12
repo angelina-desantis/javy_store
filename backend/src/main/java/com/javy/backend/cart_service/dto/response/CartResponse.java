@@ -12,6 +12,7 @@ public record CartResponse(
         List<CartItemResponse> items,
         Integer numOfDistinctItemsInCart,
         BigDecimal subtotal,
+        BigDecimal taxRate,
         BigDecimal total
 ) {
 
@@ -25,6 +26,7 @@ public record CartResponse(
                         .toList(),
                 cart.getCartItems().size(),
                 cart.getSubtotal(),
+                cart.getTax(),
                 cart.getTotal()
         );
     }

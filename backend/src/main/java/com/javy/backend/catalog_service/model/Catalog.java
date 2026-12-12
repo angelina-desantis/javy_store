@@ -9,6 +9,7 @@ import java.util.UUID;
 import com.javy.backend.cart_service.model.CartItem;
 import com.javy.backend.game_service.model.Game;
 
+import com.javy.backend.order_service.model.OrderItem;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -43,6 +44,9 @@ public class Catalog {
 
     @OneToMany(mappedBy = "catalog", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<CartItem> cartItems = new HashSet<>();
+
+    @OneToMany(mappedBy = "catalog")
+    private Set<OrderItem> orderItems = new HashSet<>();
 
     @Column(precision = 6, scale = 2)
     private BigDecimal price;

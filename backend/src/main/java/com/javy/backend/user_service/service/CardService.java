@@ -83,9 +83,7 @@ public class CardService {
         }
 
         // Validate business rules.
-        validateCardNumber(request.cardNo(), request.cardType());
-        validateSecurityCode(request.securityCode(), request.cardType());
-        validateExpiryDate(request.expiryDate());
+        validateCard(request);
 
         // Prevent duplicate cards for the same user.
         if (cardRepository.existsByUserIdAndCardNo(
@@ -119,10 +117,31 @@ public class CardService {
     }
 
     /**
+     * Checks whether a user has room to save another card.
+     */
+    @Transactional(readOnly = true)
+    public boolean canSaveCard(UUID userId) {
+        return cardRepository.countByUserId(userId) < MAX_CARDS_PER_USER;
+    }
+
+    /**
+     * Validates a card's number, security code, and expiry date
+     * against its card type, without saving it.
+     *
+     * @throws BadRequestException if any part of the card is invalid
+     */
+    public void validateCard(CardRequest request) {
+        validateCardNumber(request.cardNo(), request.cardType());
+        validateSecurityCode(request.securityCode(), request.cardType());
+        validateExpiryDate(request.expiryDate());
+    }
+
+    /**
      * Removes a card belonging to a user.
      *<p>
      * If the removed card was the default, the most recently added
-     * remaining card becomes the new default.
+     * remaining card becomes the new default. Orders paid with this card
+     * keep their own copy of its details, so purchase history is unaffected.
      */
     public void deleteCard(UUID userId, UUID cardId) {
 

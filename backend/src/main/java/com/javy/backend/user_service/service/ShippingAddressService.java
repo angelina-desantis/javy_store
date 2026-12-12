@@ -129,7 +129,18 @@ public class ShippingAddressService {
     }
 
     /**
+     * Checks whether a user has room to save another shipping address.
+     */
+    @Transactional(readOnly = true)
+    public boolean canSaveAddress(UUID userId) {
+        return shippingAddressRepository.countByUserId(userId) < MAX_ADDRESSES_PER_USER;
+    }
+
+    /**
      * Deletes a shipping address belonging to a user.
+     *<p>
+     * Orders placed with this address keep their own copy of it,
+     * so deleting it does not change any purchase history.
      */
     public void deleteAddress(UUID userId, UUID addressId) {
         ShippingAddress address = findAddress(userId, addressId);

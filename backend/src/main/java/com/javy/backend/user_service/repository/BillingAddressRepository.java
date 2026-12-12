@@ -40,4 +40,13 @@ public interface BillingAddressRepository
     );
 
     List<BillingAddress> findAllByUserIdAndIsDefaultTrue(UUID userId);
+
+    Optional<BillingAddress> findByUserIdAndStreetAndCityAndProvinceAndCountryAndPostalCode(
+            UUID userId,
+            String street,
+            String city,
+            String province,
+            String country,
+            String postalCode
+    );
 }
