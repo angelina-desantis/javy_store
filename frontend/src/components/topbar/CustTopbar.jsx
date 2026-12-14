@@ -1,43 +1,38 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { useAuth } from "../../hooks/auth/useAuth.js";
-
+import {useNavigate} from "react-router-dom";
+import {useAuth} from "../../hooks/auth/useAuth.js";
 import "./CustTopbar.css";
 
 function CustTopbar() {
-    //page does not have AuthProvider yet. if keeping useAuth it will throw error.
-    //const { logout } = useAuth();
-    const navigate = useNavigate();
-    //added a deafalt state for auth or its gonna be error.
-    const [auth,setAuth]=useState("guest");
-    /* Change page to product catalog page */
+    const navigate=useNavigate();
+    const {isAuthenticated,userLogout}=useAuth();
+
     function catalog() {
         navigate("/catalog");
     }
 
-    /* Change page to shopping cart page */
     function shopping_cart() {
         navigate("/shopping_cart");
     }
 
-    /* Change page to login page */
     function login() {
         navigate("/login");
     }
 
-    /* Change page to user profile */
-    /* Should only be visible if user is logged in */
+  
     function profile() {
         navigate("/profile");
     }
 
-    /* Log out user, then redirect to home page */
-    /* Should only be visible if user is logged in */
-    //changes from logout() to handleLogout() 
-    // because already declared logout() function from useAuth() hook
 
-    function handleLogout(){
-        navigate("/home");
+
+    async function handleLogout(){
+        const result=await userLogout();
+
+        if(result.success){
+            navigate("/home");
+        }else{
+            alert(result.message || "Logout failed.");
+        }
     }
     
     /* Check if the user is logged in; change top bar depending on login state */
@@ -53,8 +48,9 @@ function CustTopbar() {
 
                 {/* also changed the login condition.
                     Logged-in users see Profile and Logout.
-                    guests see login and register, you wrote it opposite*/}
-                {auth==="auth" ? (
+                    guests see login and register, you wrote it opposite
+                    Show Profile and Logout only when logged in. */}
+                {isAuthenticated ? (
                     <>
                         <a onClick={profile}>Profile</a>
                         <a onClick={handleLogout}>Logout</a>

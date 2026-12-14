@@ -73,7 +73,7 @@ function UserProfileBilling() {
     }
 
     /* Query database for user, then update profile details */
-    function updateUserProfile(userID, cardNum, cardExpiryM, cardExpiryY, cardName, cardCode) {
+    async function updateUserProfile(userID, cardNum, cardExpiryM, cardExpiryY, cardName, cardCode) {
         try {
             const response = await fetch(`/api/users/${userID}`, {
                 method: 'PUT',

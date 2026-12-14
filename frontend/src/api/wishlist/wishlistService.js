@@ -1,16 +1,18 @@
-import wishlistClient from "../wishlistClient";
+import wishlistClient from "./wishlistClient.js";
 
-/* Fetch user's game wishlist */
-export function getWishlist(wishlistId) {
-    return wishlistClient.get("/wishlist/${wishlistId}");
+
+export function getWishlist(){
+    return wishlistClient.get("wishlists/me");
 }
 
-/* Add an entry to user's game wishlist */
-export function addEntry(game_id) {
-    return wishlistClient.post(`/wishlist/${wishlistId}/games/${game_id}`, { game_id });
+export function createWishlist(){
+    return wishlistClient.post("wishlists");
 }
 
-/* Remove an entry from user's game wishlist */
-export function removeEntry(game_id) {
-    return wishlistClient.delete(`/wishlist/${wishlistId}/games/${game_id}`, { game_id });
+export function addEntry(catalogId){
+    return wishlistClient.post("wishlists/items",{catalogId});
+}
+
+export function removeEntry(wishlistItemId){
+    return wishlistClient.delete("wishlists/items/"+wishlistItemId);
 }

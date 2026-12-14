@@ -1,41 +1,48 @@
-import { useState, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
-import { gameSearch } from "../../hooks/games/gameSearch";
+import {useState,useEffect} from "react";
+import {useSearchParams} from "react-router-dom";
+import {getGames} from "../../api/games/gameService.js";
 import SearchBar from "../../components/search/SearchBar";
 import SearchResult from "../../components/search/SearchResult";
 import CustTopbar from "../../components/topbar/CustTopbar";
-
 import "./Catalog.css";
-const mockGames=[
-    {id:1,name:"Minecraft",genre:"Sandbox",price:29.99},
-    {id:2,name:"Stardew Valley",genre:"Simulation",price:14.99},
-    {id:3,name:"Hollow Knight",genre:"Adventure",price:14.99},
-    {id:4,name:"Celeste",genre:"Platformer",price:19.99},
-    {id:5,name:"Terraria",genre:"Sandbox",price:9.99}
-];
-export function Catalog({games,addToCart}){
-    const [searchParams] = useSearchParams();
-    const initialQuery = searchParams.get("query") || "";
-    const [query, setQuery] = useState(initialQuery);
-    const results=games.filter((game)=>game.name.toLowerCase().includes(query.toLowerCase()));
 
-    //we will use this later after we connect backedn. 
-    // const { results, loading, error } = useBookSearch(query, "all");
+export function Catalog({addToCart}){
+    const [searchParams]=useSearchParams();
+    const initialQuery=searchParams.get("query") || "";
+    const [query,setQuery]=useState(initialQuery);
+    const [games,setGames]=useState([]);
 
-    useEffect(() => {
-        setQuery(initialQuery);
-    }, [initialQuery]);
+    // Fetch games when the page loads.
+    useEffect(()=>{async function loadGames(){
+            try{
+                const data=await getGames();
+                const gameList=data.map((game)=>({
+                    id:game.catalogId,
+                    name:game.gameName,
+                    genre:"N/A",
+                    price:Number(game.price)
+                }));
+                setGames(gameList);
+            }catch(err){
+                console.log(err);
+            }
+        }
+        loadGames();
+    },[]);
 
-    /* Display results from game search */
+    const results=games.filter((game)=> game.name.toLowerCase().includes(query.toLowerCase()));
+
+    useEffect(()=>{setQuery(initialQuery);
+    },[initialQuery]);
+
     return (
         <div className="cust-layout">
             <CustTopbar/>
             <main className="catalog-page">
-            <h1>Game Catalog</h1>
-            <SearchBar query={query} setQuery={setQuery}/>
-            <SearchResult results={results} addToCart={addToCart}/>
+                <h1>Game Catalog</h1>
+                <SearchBar query={query} setQuery={setQuery}/>
+                <SearchResult results={results} addToCart={addToCart}/>
             </main>
         </div>
     );
-
 }

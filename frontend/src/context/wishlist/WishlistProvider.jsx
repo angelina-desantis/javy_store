@@ -1,63 +1,101 @@
-import { useCallback, useEffect, useState } from "react";
-import { CollectionContext } from "./CollectionContext";
-import { useAuth } from "../../hooks/auth/useAuth";
-import wishlistClient from "../../api/wishlist/wishlistClient";
-import { getWishlist, addEntry, removeEntry } from "../../api/wishlist/wishlistService";
+import {useCallback,useEffect,useState} from "react";
 
-export default function WishlistProvider({ children }) {
-    const { token } = useAuth();
-    const [ wishlist, setWishlist ] = useState([]);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState(null);
+import {WishlistContext} from "./WishlistContext.jsx";
+import {useAuth} from "../../hooks/auth/useAuth.js";
+import wishlistClient from "../../api/wishlist/wishlistClient.js";
 
-    const getWishlist = useCallback(async () => {
-        setLoading(true);
-        setError(null);
-        try {
-            const res = await getWishlist();
-            setWishlist(res.data);
-            return res.data;
-        } catch (err) {
-            setError(err.response?.data?.detail || "Failed to load wishlist");
-            return null;
-        } finally {
-            setLoading(false);
+import {
+    getWishlist as fetchWishlist,
+    createWishlist,
+    addEntry as addWishlistItem,
+    removeEntry as removeWishlistItem
+} from "../../api/wishlist/wishlistService.js";
+
+export default function WishlistProvider({children}){
+    const {token}=useAuth();
+
+    const [wishlist,setWishlist]=useState([]);
+    const [loading,setLoading]=useState(false);
+    const [error,setError]=useState(null);
+
+    const getWishlist=useCallback(async()=>{if(!token){setWishlist([]); return null;}
+    wishlistClient.defaults.headers.common["Authorization"]=`Bearer ${token}`;
+
+    setLoading(true);
+    setError(null);
+
+    try{
+        const res=await fetchWishlist();
+        setWishlist(res.data.data.items||[]);
+        return res.data.data;
+    }catch(err){
+        if(err.response?.status===404 &&
+            err.response?.data?.message==="Wishlist not found."){
+            try{
+                //Create a wishlist for a new user.
+                await createWishlist();
+                const res=await fetchWishlist();
+                setWishlist(res.data.data.items || []);
+                return res.data.data;
+            }catch(createErr){
+                setError("Failed to create wishlist.");
+                return null;
+            }
         }
-    }, []);
-    
-    const addEntry = async (collectionId, gameId) => {
-        try {
-            const res = await addBookToCollection(collectionId, gameId);
+        setError("Failed to load wishlist.");
+        return null;
+    }finally{
+        setLoading(false);
+        }
+    },[token]);
+
+    const addEntry=async(catalogId)=>{
+        try{
+            const res=await addWishlistItem(catalogId);
+            await getWishlist();
             return res.data;
-        } catch (err) {
-            setError(err.response?.data?.detail || "Failed to add game to wishlist");
+        }catch(err){
+            setError("Failed to add game to wishlist");
             return null;
         }
     };
-    const removeEntry = async (collectionId, gameId) => {
-        try {
-            const res = await removeBookFromCollection(collectionId, bookId);
+
+    //Remove an item using its wishlistItemId.
+    const removeEntry=async(wishlistItemId)=>{
+        try{
+            const res=await removeWishlistItem(wishlistItemId);
+            await getWishlist();
             return res.data;
-        } catch (err) {
-            setError(err.response?.data?.detail || "Failed to remove game from wishlist");
+        }catch(err){
+            setError(err.response?.data?.message || "Failed to remove game from wishlist");
             return null;
         }
     };
 
-    useEffect(() => {
-        if (!token) {
+    //Load wishlist after login and clear it after logout.
+    useEffect(()=>{
+        if(!token){
+            delete wishlistClient.defaults.headers.common["Authorization"];
             setWishlist([]);
             setError(null);
             return;
         }
 
-        wishlistClient.defaults.headers.common["Authorization"] = `Bearer ${token}`;
         getWishlist();
-    }, [token, getWishlist]);
+    },[token,getWishlist]);
 
+    //Provide wishlist data and functions to other pages.
     return (
-        <CollectionContext.Provider value={{ loading, error, setError, getWishlist, addEntry, removeEntry }}>
+        <WishlistContext.Provider value={{
+            wishlist,
+            loading,
+            error,
+            setError,
+            getWishlist,
+            addEntry,
+            removeEntry
+        }}>
             {children}
-        </CollectionContext.Provider>
+        </WishlistContext.Provider>
     );
 }

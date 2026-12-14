@@ -1,17 +1,42 @@
-import { useState } from "react";
+import {useAuth} from "../../hooks/auth/useAuth.js";
 import {useParams,useNavigate} from "react-router-dom";
 import CustTopbar from "../../components/topbar/CustTopbar";
 import "./Product.css";
+import {useState,useEffect} from "react";
+import {getGameById} from "../../api/games/gameService.js";
 
 function Product({games,addToCart,addToWishlist}){
     const {id}=useParams();
     const navigate=useNavigate();
-    const [auth,setAuth]=useState("guest");
+    const {isAuthenticated,token}=useAuth();
 
-    // Find the selected game using the URL ID.
-    const game=games.find((g)=>g.id===Number(id));
+    // Find the game using the URL ID.
+    const [game,setGame]=useState(null);
+    const [loading,setLoading]=useState(true);
 
-    //Show a message if the game does not exist.
+    useEffect(()=>{async function loadGame(){
+        setLoading(true);
+
+        try{
+            const data=await getGameById(id,token);
+            setGame({
+                id:data.catalogId,
+                name:data.gameName,
+                price:Number(data.price)
+            });
+        }catch(err){
+            console.log(err);
+            setGame(null);
+        }
+        setLoading(false);
+    }
+    loadGame();
+},[id,token]);
+    // Show loading msg;
+    if(loading){
+        return <p>Loading game...</p>;
+    }
+    // Show error if game not found
     if(!game){
         return (
             <div className="cust-layout">
@@ -23,27 +48,25 @@ function Product({games,addToCart,addToWishlist}){
             </div>
         );
     }
-
     return (
     <div className="cust-layout">
         <CustTopbar/>
 
         <main className="product-page">
             <h1>{game.name}</h1>
-            <p>Genre: {game.genre}</p>
             <p>Price: ${game.price.toFixed(2)}</p>
 
-            {/* CHANGE: Keep Add a Review for logged-in users. */}
-            {auth==="auth" && (
+            {isAuthenticated &&(
+                <>
                 <button onClick={()=>navigate("/product_review")}>
                     Add a Review
                 </button>
-            )}
+                 <button onClick={()=>{addToWishlist(game);navigate("/profile_wishlist");}}>
+                    Add to Wishlist
+                </button>
+                </>
+        )}
 
-            {/* CHANGE: Allow Add to Wishlist during mock testing. */}
-            <button onClick={()=>{addToWishlist(game);navigate("/profile_wishlist");}}>
-                Add to Wishlist
-            </button>
 
             <button onClick={()=>{addToCart(game);navigate("/shopping_cart");}}>
                 Add to Cart

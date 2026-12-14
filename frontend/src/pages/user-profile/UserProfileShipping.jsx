@@ -9,25 +9,20 @@ import "./UserProfile.css";
 import ProfileSideBar from "../../components/profile_sidebar/ProfileSidebar";
 import CustTopbar from "../../components/topbar/CustTopbar";
 
-function UserProfileShipping({user}) {
+import {useContext} from "react";
+import {AuthContext} from "../../context/auth/AuthContext.jsx";
 
-    /* Extract user ID from route path */
-    const [searchParams] = useSearchParams();
-    const userObject = Object.fromEntries(searchParams);
+function UserProfileShipping(){
 
-    /* Fetch user shipping information */
-    const { user } = useQuery({
-        queryKey: ['users', userObject],
-        queryFn: () => fetchUser(userObject),
-    });
+    const {user}=useContext(AuthContext);
 
-    const [userID, setUserID]=useState(user.userID);
-    const [address, setAddress] = useState(user.address);
-    const [city, setCity] = useState(user.city);
-    const [province, setProvince] = useState(user.province);
-    const [country, setCountry] = useState(user.country);
-    const [postalCode, setPostalCode] = useState(user.postalCode);
+    const [address,setAddress]=useState(user?.address || "");
+    const [city,setCity]=useState(user?.city || "");
+    const [province,setProvince]=useState(user?.province || "");
+    const [country,setCountry]=useState(user?.country || "");
+    const [postalCode,setPostalCode]=useState(user?.postalCode || "");
 
+    
     function processForm() {
         if (address === "" || city === "" || province === ""
             || country === "" || postalCode === "") {
@@ -52,7 +47,7 @@ function UserProfileShipping({user}) {
     }
 
     /* Query database for user, then update profile details */
-    function updateUserShippingInfo(userID, address, city, province, country, postalCode) {
+    async function updateUserShippingInfo(userID, address, city, province, country, postalCode) {
         try {
             const response = await fetch(`/api/users/${userID}`, {
                 method: 'PUT',

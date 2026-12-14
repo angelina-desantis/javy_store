@@ -30,7 +30,7 @@ function RegistrationShippingInfo() {
         
         validateShipping({
             address:address.trim(),
-            city:city.trim()
+            city:city.trim(),
             province:province.trim(),
             country:country.trim(),
             postalCode

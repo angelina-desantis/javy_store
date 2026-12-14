@@ -4,7 +4,10 @@ import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
 import './App.css'
 import HomePage from "./pages/homepage/HomePage";
-import {Routes,Route} from "react-router-dom";
+
+import {Routes,Route,Navigate} from "react-router-dom";
+import {useAuth} from "./hooks/auth/useAuth.js";
+
 import {Catalog} from "./pages/product-catalog/Catalog";
 import Login from "./pages/login/Login";
 import Registration from "./pages/registration/Registration";
@@ -32,6 +35,7 @@ const mockGames=[
 ];
 function App() {
 
+    const {isAuthenticated}=useAuth();
     const [wishlist,setWishlist]=useState([]);
     const [cart,setCart]=useState([]);
     const [order,setOrder]=useState([]);
@@ -92,16 +96,16 @@ function submitOrder(){
             <Route path="/registration/shipping" element={<RegistrationShippingInfo/>}/>
             <Route path="/checkout/billing" element={<CheckoutBilling/>}/>
             <Route path="/checkout/shipping" element={<CheckoutShipping submitOrder={submitOrder}/>}/>
-            <Route path="/product/:id" element={<Product games={mockGames} addToCart={addToCart}/>}/>
+            <Route path="/product/:id" element={<Product games={mockGames} addToCart={addToCart} addToWishlist={addToWishlist}/>}/>
             <Route path="/checkout/confirmation" element={<CheckoutConfirm cart={order}/>}/>
-            <Route path="/profile" element={<UserProfileHome/>}/>
-            <Route path="/profile_home" element={<UserProfileHome/>}/>
-            <Route path="/profile_billing" element={<UserProfileBilling/>}/>
-            <Route path="/profile_shipping" element={<UserProfileShipping/>}/>
-            <Route path="/profile_purchase_history" element={<UserProfilePurchaseHistory orderHistory={orderHistory}/>}/>
-            <Route path="/profile_wishlist" element={<UserProfileWishlist wishlist={wishlist} setWishlist={setWishlist}/>}/>
-            <Route path="/product/:id"element={<Product games={mockGames} addToCart={addToCart} addToWishlist={addToWishlist}/>}/>
-            <Route path="/profile_reviews" element={<UserProfileReviews review_list={review_list}/>}/>
+
+            <Route path="/profile" element={isAuthenticated ? <UserProfileHome/>:<Navigate to="/login" replace/>}/>
+            <Route path="/profile_home" element={isAuthenticated ? <UserProfileHome/> : <Navigate to="/login" replace/>}/>
+            <Route path="/profile_billing" element={isAuthenticated ? <UserProfileBilling/> : <Navigate to="/login" replace/>}/>
+            <Route path="/profile_shipping" element={isAuthenticated ? <UserProfileShipping/> : <Navigate to="/login" replace/>}/>
+            <Route path="/profile_purchase_history" element={isAuthenticated ? <UserProfilePurchaseHistory orderHistory={orderHistory}/> : <Navigate to="/login" replace/>}/>
+            <Route path="/profile_wishlist" element={isAuthenticated ? <UserProfileWishlist/> : <Navigate to="/login" replace/>}/>
+            <Route path="/profile_reviews" element={isAuthenticated ? <UserProfileReviews review_list={review_list}/> : <Navigate to="/login" replace/>}/>
         </Routes>
     );
 
