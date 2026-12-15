@@ -1,8 +1,11 @@
 const GAME_SERVICE_URL=import.meta.env.VITE_GAME_SERVICE_URL;
 import authClient from "../auth/authClient.js";
 
-export async function getGames(){
-    const response=await authClient.get("catalog/filter");
+export async function getGames(token){
+    const response=await authClient.get("catalog/filter",{
+        headers:token ? {Authorization:`Bearer ${token}`} : {}
+    });
+
     return response.data.data.content;
 }
 

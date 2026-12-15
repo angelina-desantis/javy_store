@@ -4,9 +4,12 @@ import {getGames} from "../../api/games/gameService.js";
 import SearchBar from "../../components/search/SearchBar";
 import SearchResult from "../../components/search/SearchResult";
 import CustTopbar from "../../components/topbar/CustTopbar";
+import {useAuth} from "../../hooks/auth/useAuth.js";
 import "./Catalog.css";
 
 export function Catalog({addToCart}){
+    const {token}=useAuth();
+    console.log("Catalog token exists:",!!token);
     const [searchParams]=useSearchParams();
     const initialQuery=searchParams.get("query") || "";
     const [query,setQuery]=useState(initialQuery);
@@ -15,7 +18,7 @@ export function Catalog({addToCart}){
     // Fetch games when the page loads.
     useEffect(()=>{async function loadGames(){
             try{
-                const data=await getGames();
+                const data=await getGames(token);
                 const gameList=data.map((game)=>({
                     id:game.catalogId,
                     name:game.gameName,
@@ -28,7 +31,7 @@ export function Catalog({addToCart}){
             }
         }
         loadGames();
-    },[]);
+    },[token]);
 
     const results=games.filter((game)=> game.name.toLowerCase().includes(query.toLowerCase()));
 
