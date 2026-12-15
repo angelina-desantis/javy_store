@@ -83,7 +83,8 @@ public class SecurityConfig {
                         ).permitAll()
                         .requestMatchers(
                                 "/api/admin/**",
-                                "/api/users/admin/**"
+                                "/api/users/admin/**",
+                                "/api/orders/admin/**"
                         ).hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )

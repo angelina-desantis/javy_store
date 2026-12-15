@@ -4,6 +4,7 @@ import com.javy.backend.cart_service.model.Cart;
 import com.javy.backend.cart_service.model.CartItem;
 import com.javy.backend.cart_service.repository.CartRepository;
 import com.javy.backend.catalog_service.model.Catalog;
+import com.javy.backend.catalog_service.repository.CatalogRepository;
 import com.javy.backend.order_service.dto.request.CheckoutRequest;
 import com.javy.backend.order_service.dto.response.CheckoutResponse;
 import com.javy.backend.order_service.dto.response.OrderDetailedResponse;
@@ -35,6 +36,10 @@ import com.javy.backend.user_service.service.CardService;
 import com.javy.backend.user_service.service.ShippingAddressService;
 import jakarta.transaction.Transactional;
 import org.jspecify.annotations.NonNull;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -59,6 +64,7 @@ public class OrderService {
     private final ShippingAddressService shippingService;
     private final BillingAddressService billingService;
     private final CardService cardService;
+    private final CatalogRepository catalogRepo;
 
     public OrderService(OrderRepository orderRepo,
                         OrderItemRepository orderItemRepo,
@@ -69,7 +75,8 @@ public class OrderService {
                         CardRepository cardRepo,
                         ShippingAddressService shippingService,
                         BillingAddressService billingService,
-                        CardService cardService
+                        CardService cardService,
+                        CatalogRepository catalogRepo
     ) {
         this.orderRepo = orderRepo;
         this.orderItemRepo = orderItemRepo;
@@ -81,6 +88,7 @@ public class OrderService {
         this.shippingService = shippingService;
         this.billingService = billingService;
         this.cardService = cardService;
+        this.catalogRepo = catalogRepo;
     }
 
 
@@ -426,6 +434,74 @@ public class OrderService {
 
         Order order = orderRepo.findByUserIdAndOrderId(userId, orderId).orElseThrow(() -> new NotFoundException("Order cannot be found"));
         return OrderDetailedResponse.from(order);
+    }
+
+    /**
+     * Retrieves any order by its identifier, regardless of who placed it. Admin use only.
+     *
+     * @param orderId the order identifier
+     * @return the order's full details
+     * @throws NotFoundException if the order does not exist
+     */
+    @Transactional
+    public OrderDetailedResponse getOrderByIdForAdmin(UUID orderId) {
+        Order order = orderRepo.findById(orderId).orElseThrow(() -> new NotFoundException("Order cannot be found"));
+        return OrderDetailedResponse.from(order);
+    }
+
+    /**
+     * Retrieves a page of all orders, newest first. Admin use only.
+     *
+     * @param pageable the requested page number and size; any sort is ignored
+     * @return a page of orders
+     */
+    @Transactional
+    public Page<OrderResponse> getAllOrders(Pageable pageable) {
+        return orderRepo.findAll(newestFirst(pageable)).map(OrderResponse::from);
+    }
+
+    /**
+     * Retrieves a page of the given user's orders, newest first. Admin use only.
+     *
+     * @param userId the user whose orders to retrieve
+     * @param pageable the requested page number and size; any sort is ignored
+     * @return a page of the user's orders
+     * @throws NotFoundException if the user does not exist
+     */
+    @Transactional
+    public Page<OrderResponse> getOrdersByUserId(UUID userId, Pageable pageable) {
+        if (!userRepo.existsById(userId)) {
+            throw new NotFoundException("User cannot be found");
+        }
+        return orderRepo.findByUserId(userId, newestFirst(pageable)).map(OrderResponse::from);
+    }
+
+    /**
+     * Retrieves a page of orders that contain the given catalog listing, newest first. Admin use only.
+     *
+     * @param catalogId the catalog listing to look for
+     * @param pageable the requested page number and size; any sort is ignored
+     * @return a page of orders containing the catalog listing
+     * @throws NotFoundException if the catalog listing does not exist
+     */
+    @Transactional
+    public Page<OrderResponse> getOrdersByCatalogId(UUID catalogId, Pageable pageable) {
+        if (!catalogRepo.existsById(catalogId)) {
+            throw new NotFoundException("Catalog listing cannot be found");
+        }
+        return orderRepo.findByCatalogId(catalogId, newestFirst(pageable)).map(OrderResponse::from);
+    }
+
+    /**
+     * Keeps the requested page number and size but always sorts by order date, newest first,
+     * with the order id as a tie-breaker so pages stay stable.
+     */
+    private Pageable newestFirst(Pageable pageable) {
+        return PageRequest.of(
+                pageable.getPageNumber(),
+                pageable.getPageSize(),
+                Sort.by(Sort.Order.desc("date"), Sort.Order.asc("orderId"))
+        );
     }
 
 
