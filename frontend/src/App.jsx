@@ -1,4 +1,4 @@
-import {useState} from "react";
+import {useState,useEffect} from "react";
 import heroImg from './assets/hero.png'
 import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
@@ -24,8 +24,10 @@ import UserProfileHome from "./pages/user-profile/UserProfileHome";
 import UserProfileShipping from "./pages/user-profile/UserProfileShipping";
 import UserProfilePurchaseHistory from "./pages/user-profile/UserProfilePurchaseHistory";
 import UserProfileWishlist from "./pages/user-profile/UserProfileWishlist";
-
 import UserProfileReviews from "./pages/user-profile/UserProfileReviews";
+
+import {getCart,addToCart as addCartItem} from "./api/cart/cartService.js";
+import {useLocalStorage} from "./hooks/useLocalStorage.js";
 const mockGames=[
     {id:1,name:"Minecraft",genre:"Sandbox",price:29.99},
     {id:2,name:"Stardew Valley",genre:"Simulation",price:14.99},
@@ -35,10 +37,12 @@ const mockGames=[
 ];
 function App() {
 
-    const {isAuthenticated}=useAuth();
+    const {isAuthenticated,token}=useAuth();
     const [wishlist,setWishlist]=useState([]);
     const [cart,setCart]=useState([]);
+
     const [order,setOrder]=useState([]);
+    const [guestCartId,setGuestCartId]=useLocalStorage("guest_cart_id",null);
     const review_list=[
     {
         id:1,
@@ -66,14 +70,47 @@ function App() {
             setWishlist([...wishlist,game]);
         }
     }
-    function addToCart(game){
-        const existing=cart.find((item)=>item.id===game.id);
-        if(existing){
-            const updated=cart.map((item)=>item.id===game.id ? {...item,quantity:item.quantity+1} : item);
-            setCart(updated);
-        }else{
-            setCart([...cart,{...game,quantity:1}]);
+    function updateCartList(data){
+    const games=data.items.map((item)=>({
+        id:item.catalogId,
+        name:item.gameName,
+        price:Number(item.unitPrice),
+        quantity:item.quantity
+    }));
+
+    setCart(games);
+}
+    useEffect(()=>{async function loadCart(){
+        try{
+            const res=await getCart(isAuthenticated ?null:guestCartId,token);
+            updateCartList(res.data.data);
+        }catch(err){
+            console.log(err);
         }
+    }
+    loadCart();
+},[token,guestCartId]);
+
+
+async function addToCart(game){
+    try{
+        const res=await addCartItem(
+            game.id,
+            1,
+            isAuthenticated?null:guestCartId
+        );
+
+        const data=res.data.data;
+
+        if(!isAuthenticated){
+            setGuestCartId(data.cartId);
+        }
+
+        updateCartList(data);
+    }catch(err){
+        console.log(err);
+        alert("Failed to add game to cart.");
+    }
 }
 function submitOrder(){
     setOrder([...cart]);

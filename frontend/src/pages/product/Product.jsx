@@ -4,11 +4,13 @@ import CustTopbar from "../../components/topbar/CustTopbar";
 import "./Product.css";
 import {useState,useEffect} from "react";
 import {getGameById} from "../../api/games/gameService.js";
+import {useWishlist} from "../../hooks/wishlist/useWishlist.js";
 
 function Product({games,addToCart,addToWishlist}){
     const {id}=useParams();
     const navigate=useNavigate();
     const {isAuthenticated,token}=useAuth();
+    const {addEntry}=useWishlist();
 
     // Find the game using the URL ID.
     const [game,setGame]=useState(null);
@@ -22,7 +24,8 @@ function Product({games,addToCart,addToWishlist}){
             setGame({
                 id:data.catalogId,
                 name:data.gameName,
-                price:Number(data.price)
+                price:Number(data.price),
+                genre:data.genres.map((g)=>g.name).join(", ")
             });
         }catch(err){
             console.log(err);
@@ -32,6 +35,18 @@ function Product({games,addToCart,addToWishlist}){
     }
     loadGame();
 },[id,token]);
+
+    async function handleWishlist(){
+        if(!game){
+            return;
+        }
+    const result=await addEntry(game.id);
+    if(result){
+        navigate("/profile_wishlist");
+    }else{
+        alert("Failed to add game to wishlist.");
+    }
+}
     // Show loading msg;
     if(loading){
         return <p>Loading game...</p>;
@@ -48,12 +63,14 @@ function Product({games,addToCart,addToWishlist}){
             </div>
         );
     }
+    
     return (
     <div className="cust-layout">
         <CustTopbar/>
 
         <main className="product-page">
             <h1>{game.name}</h1>
+            <p>Genre: {game.genre}</p>
             <p>Price: ${game.price.toFixed(2)}</p>
 
             {isAuthenticated &&(
@@ -61,7 +78,7 @@ function Product({games,addToCart,addToWishlist}){
                 <button onClick={()=>navigate("/product_review")}>
                     Add a Review
                 </button>
-                 <button onClick={()=>{addToWishlist(game);navigate("/profile_wishlist");}}>
+                <button onClick={handleWishlist}>
                     Add to Wishlist
                 </button>
                 </>

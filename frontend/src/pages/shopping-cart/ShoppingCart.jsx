@@ -2,23 +2,54 @@ import {useState} from "react";
 import {useNavigate} from "react-router-dom";
 import CustTopbar from "../../components/topbar/CustTopbar";
 import "./ShoppingCart.css";
-
+import {updateCart,removeFromCart} from "../../api/cart/cartService.js";
+import {useAuth} from "../../hooks/auth/useAuth.js";
+import {useLocalStorage} from "../../hooks/useLocalStorage.js";
 function ShoppingCart({cart,setCart}){
     const navigate=useNavigate();
+    const {isAuthenticated}=useAuth();
+    const [guestCartId]=useLocalStorage("guest_cart_id",null);
 
-    function updateQuantity(id,quantity){
+    function updateCartList(data){
+        const updated=data.items.map((item)=>({
+            id:item.catalogId,
+            name:item.gameName,
+            price:Number(item.unitPrice),
+            quantity:item.quantity}));
+
+        setCart(updated);
+    }
+    async function updateQuantity(id,quantity){
         if(quantity<1){
             return;
         }
-        const updated=cart.map((game)=>game.id===id ? {...game,quantity:quantity} : game);
-        setCart(updated);
-    }
 
-    function removeGame(id){
-        const updated=cart.filter((game)=>game.id!==id);
-        setCart(updated);
-    }
+        const game=cart.find((item)=>item.id===id);
+        if(!game || quantity===game.quantity){
+            return;
+        }
 
+        const difference=quantity-game.quantity;
+        const operation=difference>0 ? "ADD" : "SUBTRACT";
+
+        try{
+            const res=await updateCart(id,Math.abs(difference),operation,isAuthenticated ? null : guestCartId);
+
+            updateCartList(res.data.data);
+        }catch(err){
+            console.log(err);
+            alert("Failed to update quantity.");
+        }
+    }
+    async function removeGame(id){
+        try{
+            const res=await removeFromCart(id,isAuthenticated ? null : guestCartId);
+            updateCartList(res.data.data);
+        }catch(err){
+            console.log(err);
+            alert("Failed to remove game.");
+        }
+    }
     let total=0;
     for(let game of cart){
         total+=game.price*game.quantity;
