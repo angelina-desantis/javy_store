@@ -260,8 +260,16 @@ public class CatalogService {
         if (igdbId == null) {
             return CatalogDetailResponse.from(catalog, averageRating);
         }
-
-        List<IGDBGameDetailResponse> details = igdbClient.fetchGameDetails(igdbId);
+        
+        // List<IGDBGameDetailResponse> details = igdbClient.fetchGameDetails(igdbId);
+        // There is a bug in frontend that causes the entire page to crash if the IGDB API fails. 
+        // So I commented the oringal line and added a try-catch block to handle the exception gracefully.
+        List<IGDBGameDetailResponse> details;
+        try {
+            details = igdbClient.fetchGameDetails(igdbId);
+        } catch (org.springframework.web.client.RestClientException e) {
+            return CatalogDetailResponse.from(catalog, averageRating);
+        }
 
         if (details == null || details.isEmpty()) {
             return CatalogDetailResponse.from(catalog, averageRating);
