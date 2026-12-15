@@ -1,0 +1,43 @@
+.admin-sidebar {
+  width: 280px;
+  min-height: 100vh;
+  flex-shrink: 0;
+  background: var(--bg-sidebar);
+  padding: 40px 20px;
+  box-sizing: border-box;
+}
+
+.admin-logo {
+  color: var(--text-h);
+  font-size: 28px;
+  margin: 0 0 60px 15px;
+}
+
+.admin-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.admin-nav button{
+  display:block;
+  width:100%;
+  text-align:left;
+  color:var(--text);
+  background:none;
+  border:none;
+  font-size:20px;
+  font-family:inherit;
+  padding:14px 15px;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+.admin-nav button:hover{
+  background:var(--button-secondary);
+}
+
+.admin-nav button.active{
+  background:var(--accent);
+  color:var(--bg);
+}
