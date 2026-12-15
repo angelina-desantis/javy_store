@@ -75,7 +75,7 @@ function ShoppingCart({cart,setCart}){
                         </div>
                         ))}
                         <h2>Total: ${total.toFixed(2)}</h2>
-                        <button onClick={()=>navigate("/checkout/shipping")}>Checkout</button>
+                        <button onClick={()=>navigate("/checkout/billing")}>Checkout</button>
                     </>
                 )}
             </main>

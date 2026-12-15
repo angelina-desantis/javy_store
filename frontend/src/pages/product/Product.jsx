@@ -75,7 +75,7 @@ function Product({games,addToCart,addToWishlist}){
 
             {isAuthenticated &&(
                 <>
-                <button onClick={()=>navigate("/product_review")}>
+                <button onClick={()=>navigate("/product_review",{state:{catalogId:game.id}})}>
                     Add a Review
                 </button>
                 <button onClick={handleWishlist}>

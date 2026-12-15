@@ -1,7 +1,6 @@
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import { useParams } from 'react-router-dom';
-import { useState, useEffect } from "react";
+import {useState,useEffect} from "react";
+import {useAuth} from "../../hooks/auth/useAuth.js";
+import {getCards,addCard,removeCard} from "../../api/cards/cardService.js";
 
 import "../../index.css";
 import "../../UserLayout.css";
@@ -9,116 +8,186 @@ import "./UserProfile.css";
 import ProfileSideBar from "../../components/profile_sidebar/ProfileSidebar";
 import CustTopbar from "../../components/topbar/CustTopbar";
 
-function UserProfileBilling() {
-    
-    /* Extract user ID from route path */
-    const [searchParams] = useSearchParams();
-    const userObject = Object.fromEntries(searchParams);
+function UserProfileBilling(){
+    const {token}=useAuth();
 
-    /* Fetch user shipping information */
-    const { user } = useQuery({
-        queryKey: ['users', userObject],
-        queryFn: () => fetchUser(userObject),
-    });
+    const [cards,setCards]=useState([]);
+    const [cardNum,setCardNum]=useState("");
+    const [cardExpiryM,setCardExpiryM]=useState("");
+    const [cardExpiryY,setCardExpiryY]=useState("");
+    const [cardName,setCardName]=useState("");
+    const [cardCode,setCardCode]=useState("");
+    const [cardType,setCardType]=useState("");
 
-    const [userID, setUserID]=useState(user.userID);
-    const [cardNum, setCardNum] = useState(user.cardNum);
-    const [cardExpiryM, setCardExpiryM] = useState(user.cardExpiryM);
-    const [cardExpiryY, setCardExpiryY] = useState(user.cardExpiryY);
-    const [cardName, setCardName] = useState(user.cardName);
-    const [cardCode, setCardCode] = useState(user.cardCode);
+    // Load saved cards from backend.
+    useEffect(()=>{
+        async function loadCards(){
+            if(!token){
+                return;
+            }
 
-    function processForm(){
+            try{
+                const res=await getCards(token);
+                setCards(res.data.data);
+            }catch(err){
+                console.log(err.response?.status);
+            }
+        }
+
+        loadCards();
+    },[token]);
+
+    // Add a new card to the account.
+    async function processForm(){
         if(cardNum==="" || cardExpiryM==="" || cardExpiryY==="" ||
-            cardName==="" || cardCode===""){
-            alert("One or more fields are missing. Please try again.");
+            cardName.trim()==="" || cardCode==="" || cardType===""){
+            alert("One or more fields are missing.");
             return;
         }
 
-        // CHANGE: Use JavaScript test() instead of Java matches().
-        if(!/^[0-9]+$/.test(cardNum)){
-            alert("The card number is in the incorrect format.");
-            return;
+        //Validate card number based on card type
+        if(cardType==="VISA"){
+            if(!/^4[0-9]{15}$/.test(cardNum)){
+                alert("Invalid Visa card number.");
+                return;
+            }
+        }else if(cardType==="MASTERCARD"){
+            const prefix=Number(cardNum.slice(0,4));
+            const firstTwo=Number(cardNum.slice(0,2));
+
+            if(!/^[0-9]{16}$/.test(cardNum) ||
+                !((firstTwo>=51 && firstTwo<=55) ||
+                (prefix>=2221 && prefix<=2720))){
+                alert("Invalid Mastercard number.");
+                return;
+            }
+        }else if(cardType==="AMERICAN_EXPRESS"){
+            if(!/^3[47][0-9]{13}$/.test(cardNum)){
+                alert("Invalid American Express card number.");
+                return;
+            }
         }
 
-        // CHANGE: Check that the month is between 1 and 12.
-        if(!/^[0-9]+$/.test(cardExpiryM) ||
+        if(!/^[0-9]{1,2}$/.test(cardExpiryM) ||
             Number(cardExpiryM)<1 || Number(cardExpiryM)>12){
-            alert("The month entered is invalid.");
+            alert("Invalid expiry month.");
             return;
         }
 
-        // CHANGE: Check that the year has four digits.
-        if(!/^[0-9]{4}$/.test(cardExpiryY)){
-            alert("The year is in the incorrect format.");
+        if(!/^[0-9]{4}$/.test(cardExpiryY) ||
+            Number(cardExpiryY)<2000 || Number(cardExpiryY)>2035){
+            alert("Invalid expiry year.");
             return;
         }
 
-        // CHANGE: Check that the security code contains only digits.
-        if(!/^[0-9]{3,4}$/.test(cardCode)){
-            alert("The security code is in the incorrect format.");
+        //Check if the card is expired
+        const now=new Date();
+        const year=Number(cardExpiryY);
+        const month=Number(cardExpiryM);
+
+        if(year<now.getFullYear() ||
+            (year===now.getFullYear() && month<now.getMonth()+1)){
+            alert("This card has expired.");
             return;
         }
 
-        validateBillingCard({
-            cardNum: Number(cardNum),
-            cardExpiryM: Number(cardExpiryM),
-            cardExpiryY: Number(cardExpiryY),
-            cardName: cardName.trim(),
-            cardCode: Number(cardCode)
-        });
-
-        updateUserBillingCard(userID, cardNum, cardExpiryM, cardExpiryY, cardName, cardCode);
-
+        //Validate security code based on card type
+        if(cardType==="AMERICAN_EXPRESS"){
+            if(!/^[0-9]{4}$/.test(cardCode)){
+                alert("American Express security code must be 4 digits.");
+                return;
+            }
+        }else{
+            if(!/^[0-9]{3}$/.test(cardCode)){
+                alert("Security code must be 3 digits.");
+                return;
+            }
+        }
+        const data={
+            cardNo:cardNum,
+            nameOnCard:cardName.trim(),
+            cardType:cardType,
+            expiryDate:cardExpiryM.padStart(2,"0")+"/"+cardExpiryY,
+            securityCode:cardCode,
+            isDefault:false
+        };
+        try{
+            await addCard(data,token);
+            // Refresh saved cards
+            const res=await getCards(token);
+            setCards(res.data.data);
+            setCardNum("");
+            setCardExpiryM("");
+            setCardExpiryY("");
+            setCardName("");
+            setCardCode("");
+            setCardType("");
+            alert("Card added successfully.");
+        }catch(err){
+            alert("Failed to add card.");
+        }
     }
 
-    /* Query database for user, then update profile details */
-    async function updateUserProfile(userID, cardNum, cardExpiryM, cardExpiryY, cardName, cardCode) {
-        try {
-            const response = await fetch(`/api/users/${userID}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({cardNum, cardExpiryM, cardExpiryY, cardName, cardCode})
-            });
-            if (!response.ok) throw new Error("Failed to update user billing information.");
-
-        } catch (err) {
-            console.error(err);
+    //Remove a saved card
+    async function deleteCard(id){
+        try{
+            await removeCard(id,token);
+            const res=await getCards(token);
+            setCards(res.data.data);
+        }catch(err){
+            alert(err.response?.data?.message || "Failed to remove card.");
         }
     }
-
-    /* Retrieve user info and auto-fill fields */
-    /* If billing card is validated, send an update request */
     return (
         <div className="cust-layout">
-            <CustTopbar />
+            <CustTopbar/>
             <main className="profile-layout">
-                <ProfileSideBar />
+                <ProfileSideBar/>
                 <section className="profile">
                     <div className="form">
                         <h1>Billing Card Information</h1>
+                        <h2>Saved Cards</h2>
 
+                        {cards.length===0 ? (
+                            <p>No saved cards.</p>
+                        ):(
+                            cards.map((card)=>(
+                                <div key={card.id}>
+                                    <p>{card.cardType} ****{card.cardNo?.slice(-4)}</p>
+                                    <p>{card.nameOnCard}</p>
+                                    <p>Expiry: {card.expiryDate}</p>
+                                    {card.isDefault && <p>Default Card</p>}
+                                    <button type="button" onClick={()=>deleteCard(card.id)}>
+                                        Remove
+                                    </button>
+                                </div>
+                            ))
+                        )}
+                        <h2>Add New Card</h2>
                         <label>Card Number</label>
                         <input type="text" value={cardNum} onChange={(e)=>setCardNum(e.target.value)}/>
-                        
+                        <label>Card Type</label>
+                        <select value={cardType} onChange={(e)=>setCardType(e.target.value)}>
+                            <option value="">Select Card Type</option>
+                            <option value="VISA">Visa</option>
+                            <option value="MASTERCARD">Mastercard</option>
+                            <option value="AMERICAN_EXPRESS">American Express</option>
+                        </select>
                         <label>Expiry Month (MM)</label>
                         <input type="text" value={cardExpiryM} onChange={(e)=>setCardExpiryM(e.target.value)}/>
-
                         <label>Expiry Year (YYYY)</label>
                         <input type="text" value={cardExpiryY} onChange={(e)=>setCardExpiryY(e.target.value)}/>
-
                         <label>Name on Card</label>
                         <input type="text" value={cardName} onChange={(e)=>setCardName(e.target.value)}/>
-
                         <label>Security Code</label>
-                        <input type="text" value={cardCode} onChange={(e)=>setCardCode(e.target.value)}/>
-
-                        <button type="button" onClick={processForm}>Update</button>
+                        <input type="password" value={cardCode} onChange={(e)=>setCardCode(e.target.value)}/>
+                        <button type="button" onClick={processForm}>
+                            Add Card
+                        </button>
                     </div>
                 </section>
             </main>
         </div>
-    )
+    );
 }
-
 export default UserProfileBilling;

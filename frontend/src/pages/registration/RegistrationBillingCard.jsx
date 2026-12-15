@@ -1,83 +1,140 @@
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import { useState } from "react";
+import {useState} from "react";
 import {useNavigate} from "react-router-dom";
+import {useAuth} from "../../hooks/auth/useAuth.js";
+import {addCard} from "../../api/cards/cardService.js";
+
 import "../../index.css";
 import "../../UserLayout.css";
 import "./Registration.css";
 import CustTopbar from "../../components/topbar/CustTopbar";
 
-function RegistrationBillingCard() {
+function RegistrationBillingCard(){
     const navigate=useNavigate();
-    const [cardNum, setCardNum] = useState("");
-    const [cardExpiryM, setCardExpiryM] = useState("");
-    const [cardExpiryY, setCardExpiryY] = useState("");
-    const [cardName, setCardName] = useState("");
-    const [cardCode, setCardCode] = useState("");
+    const {token}=useAuth();
 
-    async function processForm() {
-        
-        if (cardNum === "" || !cardExpiryM || cardExpiryY === "" 
-            || cardName === "" || cardCode === "") {
+    const [cardNum,setCardNum]=useState("");
+    const [cardExpiryM,setCardExpiryM]=useState("");
+    const [cardExpiryY,setCardExpiryY]=useState("");
+    const [cardName,setCardName]=useState("");
+    const [cardCode,setCardCode]=useState("");
+    const [cardType,setCardType]=useState("");
+
+    async function processForm(){
+        if(cardNum==="" || cardExpiryM==="" || cardExpiryY==="" ||
+            cardName.trim()==="" || cardCode==="" || cardType===""){
             alert("One or more fields are missing. Please try again.");
             return;
+        }
+
+        //Validate card number based on card type
+        if(cardType==="VISA"){
+            if(!/^4[0-9]{15}$/.test(cardNum)){
+                alert("Invalid Visa card number.");
+                return;
             }
-        if (isNaN(Number(cardExpiryM))||Number(cardExpiryM)<1||Number(cardExpiryM)>12) {
+        }else if(cardType==="MASTERCARD"){
+            const prefix=Number(cardNum.slice(0,4));
+            const firstTwo=Number(cardNum.slice(0,2));
+
+            if(!/^[0-9]{16}$/.test(cardNum) ||
+                !((firstTwo>=51 && firstTwo<=55) ||
+                (prefix>=2221 && prefix<=2720))){
+                alert("Invalid Mastercard number.");
+                return;
+            }
+        }else if(cardType==="AMERICAN_EXPRESS"){
+            if(!/^3[47][0-9]{13}$/.test(cardNum)){
+                alert("Invalid American Express card number.");
+                return;
+            }
+        }
+
+        if(!/^[0-9]{1,2}$/.test(cardExpiryM) ||
+            Number(cardExpiryM)<1 || Number(cardExpiryM)>12){
             alert("Invalid expiry month.");
             return;
         }
-        if (isNaN(Number(cardExpiryY))||cardExpiryY.length!==4) {
-            alert("Invalid expiry year.")
-            return;
-        }
-        if (isNaN(Number(cardNum))||cardNum.length!==16) {
-            alert("Invalid card number.");
-            return;
-        }
-        if (isNaN(Number(cardCode))||(cardCode.length!==3&&cardCode.length!==4)) {
-            alert("Invalid security code.");
+
+        if(!/^[0-9]{4}$/.test(cardExpiryY) ||
+            Number(cardExpiryY)<2000 || Number(cardExpiryY)>2035){
+            alert("Invalid expiry year.");
             return;
         }
 
-        validateBillingCard({
-            cardNum: Number(cardNum),
-            cardExpiryM,
-            cardExpiryY: Number(cardExpiryY),
-            cardName: cardName.trim(),
-            cardCode: Number(cardCode)
-        });
+        //Reject expired cards
+        const now=new Date();
+        const year=Number(cardExpiryY);
+        const month=Number(cardExpiryM);
 
-        navigate("/registration/billing");
+        if(year<now.getFullYear() ||
+            (year===now.getFullYear() && month<now.getMonth()+1)){
+            alert("This card has expired.");
+            return;
+        }
+
+        //Validate security code based on card type
+        if(cardType==="AMERICAN_EXPRESS"){
+            if(!/^[0-9]{4}$/.test(cardCode)){
+                alert("American Express security code must be 4 digits.");
+                return;
+            }
+        }else{
+            if(!/^[0-9]{3}$/.test(cardCode)){
+                alert("Security code must be 3 digits.");
+                return;
+            }
+        }
+
+        if(!token){
+            alert("Please log in before saving your card.");
+            return;
+        }
+
+        const data={
+            cardNo:cardNum,
+            nameOnCard:cardName.trim(),
+            cardType:cardType,
+            expiryDate:cardExpiryM.padStart(2,"0")+"/"+cardExpiryY,
+            securityCode:cardCode,
+            isDefault:true
+        };
+
+        try{
+            await addCard(data,token);
+            navigate("/registration/billing");
+        }catch(err){
+            console.log(err.response?.status);
+            alert(err.response?.data?.message || "Failed to save card.");
+        }
     }
 
-     /* If billing card is validated, proceed to billing address information */
     return (
         <main className="register">
             <div className="">
                 <CustTopbar/>
-                    
-                    <div className="form">
+                <div className="form">
                     <h1>Billing Card Information</h1>
                     <label>Card Number</label>
                     <input type="text" value={cardNum} onChange={(e)=>setCardNum(e.target.value)}/>
-                    
+                    <label>Card Type</label>
+                    <select value={cardType} onChange={(e)=>setCardType(e.target.value)}>
+                        <option value="">Select Card Type</option>
+                        <option value="VISA">Visa</option>
+                        <option value="MASTERCARD">Mastercard</option>
+                        <option value="AMERICAN_EXPRESS">American Express</option>
+                    </select>
                     <label>Expiry Month (MM)</label>
                     <input type="text" value={cardExpiryM} onChange={(e)=>setCardExpiryM(e.target.value)}/>
-
                     <label>Expiry Year (YYYY)</label>
                     <input type="text" value={cardExpiryY} onChange={(e)=>setCardExpiryY(e.target.value)}/>
-
                     <label>Name on Card</label>
                     <input type="text" value={cardName} onChange={(e)=>setCardName(e.target.value)}/>
-
                     <label>Security Code</label>
-                    <input type="text" value={cardCode} onChange={(e)=>setCardCode(e.target.value)}/>
-
+                    <input type="password" value={cardCode} onChange={(e)=>setCardCode(e.target.value)}/>
                     <button type="button" onClick={processForm}>Next</button>
                 </div>
             </div>
         </main>
-    )
+    );
 }
-
 export default RegistrationBillingCard;

@@ -1,54 +1,75 @@
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import { useState } from "react";
+import {useState} from "react";
 import {useNavigate} from "react-router-dom";
+import {useAuth} from "../../hooks/auth/useAuth.js";
+import authClient from "../../api/auth/authClient.js";
+
 import "../../index.css";
 import "../../UserLayout.css";
 import "./Registration.css";
 import CustTopbar from "../../components/topbar/CustTopbar";
 
-function RegistrationShippingInfo() {
-    const [address, setAddress] = useState("");
-    const [city, setCity] = useState("");
-    const [province, setProvince] = useState("");
-    const [country, setCountry] = useState("");
-    const [postalCode, setPostalCode] = useState("");
+function RegistrationShippingInfo(){
+    const [address,setAddress]=useState("");
+    const [city,setCity]=useState("");
+    const [province,setProvince]=useState("");
+    const [country,setCountry]=useState("");
+    const [postalCode,setPostalCode]=useState("");
+
     const navigate=useNavigate();
-    
-    async function processForm() {
-       
-        if (address === "" || city === "" || province === ""
-            || country === "" || postalCode === "") {
+    const {token}=useAuth();
+
+    async function processForm(){
+        if(address.trim()==="" || city.trim()==="" || province.trim()===""
+            || country.trim()==="" || postalCode.trim()===""){
             alert("One or more fields are missing. Please try again.");
             return;
         }
 
-        if (postalCode.length!==7 || postalCode[3]!==" ") {
+        if(!/^[A-Z][0-9][A-Z] [0-9][A-Z][0-9]$/.test(postalCode.trim().toUpperCase())){
             alert("The postal code is in the incorrect format. (E.g. A1A 1A1)");
             return;
         }
-        
-        validateShipping({
-            address:address.trim(),
+
+        if(!token){
+            alert("Please log in before saving your shipping address.");
+            return;
+        }
+
+        //Save the shipping address to backend.
+        const data={
+            street:address.trim(),
             city:city.trim(),
             province:province.trim(),
             country:country.trim(),
-            postalCode
-        });
+            postalCode:postalCode.trim().toUpperCase(),
+            isDefault:true
+        };
 
-        navigate("/home");
+        try{
+            await authClient.post("shipping-addresses",data,{
+                headers:{
+                    Authorization:`Bearer ${token}`
+                }
+            });
+
+            //Navigate only after saving successfully
+            navigate("/home");
+        }catch(err){
+            console.log(err);
+            alert(err.response?.data?.message || "Failed to save shipping address.");
+        }
     }
 
-    /* If shipping information is validated, proceed to homepage */
     return (
         <main className="register">
             <div className="">
                 <CustTopbar/>
                 <div className="form">
                     <h1>Shipping Address</h1>
+
                     <label>Street Address</label>
                     <input type="text" value={address} onChange={(e)=>setAddress(e.target.value)}/>
-                    
+
                     <label>City</label>
                     <input type="text" value={city} onChange={(e)=>setCity(e.target.value)}/>
 
@@ -57,15 +78,15 @@ function RegistrationShippingInfo() {
 
                     <label>Country</label>
                     <input type="text" value={country} onChange={(e)=>setCountry(e.target.value)}/>
-                    
+
                     <label>Postal Code</label>
                     <input type="text" value={postalCode} onChange={(e)=>setPostalCode(e.target.value)}/>
 
-                    <button type="button" onClick={processForm}>Register</button>                
+                    <button type="button" onClick={processForm}>Register</button>
                 </div>
             </div>
         </main>
-    )
+    );
 }
 
 export default RegistrationShippingInfo;

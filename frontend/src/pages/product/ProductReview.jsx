@@ -1,57 +1,81 @@
-import { useState } from "react";
-import {useParams,useNavigate} from "react-router-dom";
+import {useState} from "react";
+import {useLocation,useNavigate} from "react-router-dom";
+import {useAuth} from "../../hooks/auth/useAuth.js";
+import authClient from "../../api/auth/authClient.js";
 import CustTopbar from "../../components/topbar/CustTopbar";
 import "./Product.css";
 
-function ProductReview({games,addToReviews}) {
-
-    const {id}=useParams();
+function ProductReview(){
     const navigate=useNavigate();
-    const [rating, setRating] = useState("");
-    const [desc, setDesc] = useState("");
-    const [title, setTitle] = useState("");
-    const game = games.find((g)=>g.id===Number(id));
+    const location=useLocation();
+    const {token}=useAuth();
 
-    function processForm() {
-        if (rating === "") {
-            alert("Please enter a rating.");
-            return;
-        }
-        if (!rating.matches("[1-5]")) {
-            alert("Rating is in the incorrect format. Please enter a number.");
-            return;
-        }
-        if (Number(rating) > 5 || Number(rating) < 1) {
-            alert("Rating is outside the valid range. Please enter a number between 1 and 5.");
+    //Get the selected catalog ID from Product
+    const catalogId=location.state?.catalogId;
+
+    const [rating,setRating]=useState("");
+    const [desc,setDesc]=useState("");
+    const [title,setTitle]=useState("");
+
+    //Submit review to backend
+    async function processForm(){
+        if(!catalogId){
+            alert("Game information not found.");
             return;
         }
 
-        addToReviews(game, title, rating, desc);
-        alert("Review created!");
-        navigate("/product");
+        if(!/^[1-5]$/.test(rating)){
+            alert("Please enter a rating between 1 and 5.");
+            return;
+        }
+
+        if(title.length>255){
+            alert("Review title cannot exceed 255 characters.");
+            return;
+        }
+
+        if(desc.length>500){
+            alert("Description cannot exceed 500 characters.");
+            return;
+        }
+
+        const data={
+            title:title.trim(),
+            rating:Number(rating),
+            description:desc.trim(),
+            catalogId:catalogId
+        };
+
+        try{
+            await authClient.post("reviews",data,{
+                headers:{
+                    Authorization:`Bearer ${token}`
+                }
+            });
+            alert("Review created!");
+            navigate("/product/"+catalogId);
+        }catch(err){
+            alert("Failed to create review.");
+        }
     }
 
     return (
         <div className="cust-layout">
             <CustTopbar/>
-
             <main className="product-page">
                 <div className="form">
-
-                    <h1>{game.name}</h1>
-                    <label>Title (optional)</label>                    
+                    <h1>Write a Review</h1>
+                    <label>Title (optional)</label>
                     <input type="text" value={title} onChange={(e)=>setTitle(e.target.value)}/>
                     <label>Rating</label>
                     <input type="text" value={rating} onChange={(e)=>setRating(e.target.value)}/>
-                    <label>Description (optional)</label>                    
+                    <label>Description (optional)</label>
                     <input type="text" value={desc} onChange={(e)=>setDesc(e.target.value)}/>
-
-                    {/* Submit review, and return to the Product page.*/}
-                    <button onClick={()=>processForm()}>Submit</button>
-                    {/* Return to the Product page.*/}
-                    <button onClick={()=>navigate("/product")}>Cancel</button>
+                    <button type="button" onClick={processForm}>Submit</button>
+                    <button type="button" onClick={()=>navigate(catalogId?"/product/"+catalogId:"/catalog")}>
+                        Cancel
+                    </button>
                 </div>
-
             </main>
         </div>
     );
