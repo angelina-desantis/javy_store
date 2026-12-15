@@ -3,31 +3,38 @@ import {useState} from "react";
 import "./AddGame.css";
 
 function AddGame({onBack,onSave}){
-  const [name,setName]=useState("");
-  const [platform,setPlatform]=useState("");
-  const [genre,setGenre]=useState("");
+  const [gameId,setGameId]=useState("");
   const [price,setPrice]=useState("");
   const [stock,setStock]=useState("");
-  const [description,setDescription]=useState("");
+  const [isActive,setIsActive]=useState(true);
 
   function handleSave(){
-    if(!name.trim() || !platform || price==="" || stock===""){
+    if(gameId.trim()==="" || price==="" || stock===""){
       alert("Please fill in the required fields.");
       return;
     }
-
-    if(Number(price)<0 || Number(stock)<0 || !Number.isInteger(Number(stock))){
-      alert("Please enter a valid price and stock quantity.");
+    if(!/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(gameId.trim())){
+      alert("Please enter a valid Game ID.");
       return;
     }
 
+    if(!/^\d{1,4}(\.\d{1,2})?$/.test(String(price)) ||
+      Number(price)<=0){
+      alert("Please enter a valid price.");
+      return;
+    }
+
+    if(!/^\d+$/.test(String(stock))){
+      alert("Please enter a valid stock quantity.");
+      return;
+    }
+
+    //Send only fields supported by backend.
     onSave({
-      name:name.trim(),
-      platform,
-      genre,
+      gameId:gameId.trim(),
       price:Number(price),
-      stock:Number(stock),
-      description
+      quantity:Number(stock),
+      isActive:isActive
     });
   }
 
@@ -36,7 +43,7 @@ function AddGame({onBack,onSave}){
       <div className="add-game-header">
         <div>
           <h1>Add New Game</h1>
-          <p>Enter game details to add to your store.</p>
+          <p>Add an existing game to your store catalog.</p>
         </div>
         <button type="button" onClick={onBack}>← Back</button>
       </div>
@@ -44,38 +51,21 @@ function AddGame({onBack,onSave}){
       <div className="add-game-form">
         <h2>Game Information</h2>
 
-        <label>Game Title</label>
+        {/*Select a game already in the database. */}
+        <label>Game ID</label>
         <input
           type="text"
-          placeholder="Enter game title"
-          value={name}
-          onChange={(e)=>setName(e.target.value)}
+          placeholder="Enter existing Game UUID"
+          value={gameId}
+          onChange={(e)=>setGameId(e.target.value)}
         />
-
-        <label>Platform</label>
-        <select value={platform} onChange={(e)=>setPlatform(e.target.value)}>
-          <option value="">Select Platform</option>
-          <option value="PC">PC</option>
-          <option value="PS5">PS5</option>
-          <option value="Xbox">Xbox</option>
-          <option value="Switch">Switch</option>
-        </select>
-
-        <label>Genre</label>
-        <select value={genre} onChange={(e)=>setGenre(e.target.value)}>
-          <option value="">Select Genre</option>
-          <option value="Action">Action</option>
-          <option value="Adventure">Adventure</option>
-          <option value="RPG">RPG</option>
-          <option value="Strategy">Strategy</option>
-          <option value="Sports">Sports</option>
-        </select>
 
         <label>Price ($)</label>
         <input
           type="number"
           placeholder="0.00"
-          min="0"
+          min="0.01"
+          max="9999.99"
           step="0.01"
           value={price}
           onChange={(e)=>setPrice(e.target.value)}
@@ -91,16 +81,12 @@ function AddGame({onBack,onSave}){
           onChange={(e)=>setStock(e.target.value)}
         />
 
-        <label>Description</label>
-        <textarea
-          placeholder="Enter game description"
-          rows="5"
-          value={description}
-          onChange={(e)=>setDescription(e.target.value)}
-        />
-
-        <label>Game Cover</label>
-        <input type="file" accept="image/png, image/jpeg" />
+        {/*Choose whether the game is available for purchase. */}
+        <label>Status</label>
+        <select value={String(isActive)} onChange={(e)=>setIsActive(e.target.value==="true")}>
+          <option value="true">Active</option>
+          <option value="false">Inactive</option>
+        </select>
 
         <div className="add-game-buttons">
           <button type="button" onClick={onBack}>Cancel</button>

@@ -1,31 +1,34 @@
 import {useState} from "react";
 import "./EditGame.css";
+
 function EditGame({game,onBack,onSave}){
-  const [name,setName]=useState(game.name);
-  const [platform,setPlatform]=useState(game.platform);
-  const [genre,setGenre]=useState(game.genre || "");
   const [price,setPrice]=useState(game.price);
   const [stock,setStock]=useState(game.stock);
-  const [description,setDescription]=useState(game.description || "");
+  const [isActive,setIsActive]=useState(game.isActive);
 
   function handleSave(){
-    if(!name.trim() || !platform.trim() || price==="" || stock===""){
+    if(price==="" || stock===""){
       alert("Please fill in the required fields.");
       return;
     }
 
-    if(Number(price)<0 || Number(stock)<0 || !Number.isInteger(Number(stock))){
-      alert("Please enter a valid price and stock quantity.");
+    if(!/^\d{1,4}(\.\d{1,2})?$/.test(String(price)) ||
+      Number(price)<=0){
+      alert("Please enter a valid price.");
       return;
     }
 
-    onSave({...game,
-      name:name.trim(),
-      platform,
-      genre,
+    if(!/^\d+$/.test(String(stock))){
+      alert("Please enter a valid stock quantity.");
+      return;
+    }
+
+    // CHANGE: Save only fields supported by backend.
+    onSave({
+      ...game,
       price:Number(price),
       stock:Number(stock),
-      description
+      isActive:isActive
     });
   }
 
@@ -34,42 +37,19 @@ function EditGame({game,onBack,onSave}){
       <div className="edit-game-header">
         <div>
           <h1>Edit Game</h1>
-          <p>Update game information and stock.</p>
+          <p>Update game price, stock and status.</p>
         </div>
         <button type="button" onClick={onBack}>← Back</button>
       </div>
 
       <div className="edit-game-form">
-        <h2>Game Information</h2>
-
-        <label>Game Title</label>
-        <input
-          type="text"
-          value={name}
-          onChange={(e)=>setName(e.target.value)}
-        />
-
-        <label>Platform</label>
-        <input
-          type="text"
-          value={platform}
-          onChange={(e)=>setPlatform(e.target.value)}
-        />
-
-        <label>Genre</label>
-        <select value={genre} onChange={(e)=>setGenre(e.target.value)}>
-          <option value="">Select Genre</option>
-          <option value="Action">Action</option>
-          <option value="Adventure">Adventure</option>
-          <option value="RPG">RPG</option>
-          <option value="Strategy">Strategy</option>
-          <option value="Sports">Sports</option>
-        </select>
+        <h2>{game.name}</h2>
 
         <label>Price ($)</label>
         <input
           type="number"
-          min="0"
+          min="0.01"
+          max="9999.99"
           step="0.01"
           value={price}
           onChange={(e)=>setPrice(e.target.value)}
@@ -84,12 +64,12 @@ function EditGame({game,onBack,onSave}){
           onChange={(e)=>setStock(e.target.value)}
         />
 
-        <label>Description</label>
-        <textarea
-          rows="5"
-          value={description}
-          onChange={(e)=>setDescription(e.target.value)}
-        />
+        {/* CHANGE: Add product active status. */}
+        <label>Status</label>
+        <select value={String(isActive)} onChange={(e)=>setIsActive(e.target.value==="true")}>
+          <option value="true">Active</option>
+          <option value="false">Inactive</option>
+        </select>
 
         <div className="edit-game-buttons">
           <button type="button" onClick={onBack}>Cancel</button>
