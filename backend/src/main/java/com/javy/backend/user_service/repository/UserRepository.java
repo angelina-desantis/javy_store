@@ -19,11 +19,11 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     Optional<User> findByEmail(String email);
 
     /**
-     * Finds a page of users, excluding the user with the given email address.
+     * Finds all users except the one with the given email.
      *
-     * @param email the email address of the user to exclude
-     * @param pageable pagination and sorting information
-     * @return a page of users other than the excluded one
+     * @param email the email of the user to leave out
+     * @param pageable the page number, size and sort
+     * @return a page of users
      */
     Page<User> findByEmailNot(String email, Pageable pageable);
 

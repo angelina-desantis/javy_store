@@ -73,13 +73,11 @@ public class UserService {
     }
 
     /**
-     * Retrieves a page of all users except the requesting admin, sorted by
-     * last name, then first name. Any sort supplied in the pageable is ignored
-     * so the ordering stays consistent.
+     * Retrieves all users except the admin making the request, sorted by last name, then first name.
      *
-     * @param requesterEmail the email of the admin making the request, who is excluded
-     * @param pageable the requested page number and size
-     * @return a page of user profiles
+     * @param requesterEmail the email of the admin making the request
+     * @param pageable the page number and size
+     * @return a page of users
      */
     @Transactional(readOnly = true)
     public Page<UserResponse> getAllUsers(String requesterEmail, Pageable pageable) {
@@ -96,7 +94,7 @@ public class UserService {
     /**
      * Retrieves a user's profile by their id.
      *
-     * @param userId the user's unique identifier
+     * @param userId the user's id
      * @return the user's profile
      * @throws NotFoundException if the user does not exist
      */

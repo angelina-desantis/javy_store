@@ -125,17 +125,16 @@ public class UserController {
     }
 
     /**
-     * Retrieves a paginated list of all users other than the requesting admin,
-     * sorted by last name, then first name. Restricted to administrators.
+     * Retrieves all users except the admin making the request, sorted by name. Admin only.
      *
      * @param userDetails the authenticated admin's details
-     * @param pageable the requested page number and size
-     * @return a standardized response containing a page of users
+     * @param pageable the page number and size
+     * @return a page of users
      */
     @GetMapping("/admin")
     @Operation(
             summary = "List all users (admin)",
-            description = "Retrieves a paginated list of all users except the requesting admin, sorted by last name, then first name. Only page and size are used; any sort parameter is ignored."
+            description = "Retrieves all users except the admin making the request, sorted by last name, then first name."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Users successfully retrieved."),
@@ -162,10 +161,10 @@ public class UserController {
     }
 
     /**
-     * Retrieves a specific user's profile by their id. Restricted to administrators.
+     * Retrieves a user's profile by their id. Admin only.
      *
-     * @param userId the user's unique identifier
-     * @return a standardized response containing the user's profile
+     * @param userId the user's id
+     * @return the user's profile
      */
     @GetMapping("/admin/{userId}")
     @Operation(

@@ -9,6 +9,7 @@ import com.javy.backend.shared.dto.ApiResult;
 import com.javy.backend.shared.dto.PaginatedResponse;
 import com.javy.backend.user_service.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -18,11 +19,13 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -92,41 +95,45 @@ public class OrderController {
     }
 
     /**
-     * Retrieves a paginated list of all orders, newest first. Restricted to administrators.
+     * Gets all orders, newest first. Admin only.
      *
-     * @param pageable the requested page number and size
-     * @return a standardized response containing a page of orders
+     * @param from the start date
+     * @param to the end date
+     * @param pageable the page number and size
+     * @return a page of orders
      */
     @Operation(
             summary = "List all orders (admin)",
-            description = "Retrieves a paginated list of every order, sorted by order date, newest first. "
-                    + "Only page and size are used; any sort parameter is ignored."
+            description = "Gets all orders, newest first. Can be filtered by date with from and to."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Orders successfully retrieved"),
+            @ApiResponse(responseCode = "400", description = "Invalid date range"),
             @ApiResponse(responseCode = "401", description = "Authentication required"),
             @ApiResponse(responseCode = "403", description = "Administrative access required")
     })
     @GetMapping("/admin")
     public ResponseEntity<ApiResult<PaginatedResponse<OrderResponse>>> getAllOrders(
+            @Parameter(description = "Start date", example = "2026-12-01")
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @Parameter(description = "End date", example = "2026-12-15")
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
             @ParameterObject @PageableDefault(size = 20) Pageable pageable
     ) {
-        Page<OrderResponse> response = orderService.getAllOrders(pageable);
+        Page<OrderResponse> response = orderService.getAllOrders(from, to, pageable);
         return ResponseEntity.ok(ApiResult.success(
                 "Orders successfully retrieved", PaginatedResponse.from(response)));
     }
 
     /**
-     * Retrieves any order's full details by its id, regardless of who placed it.
-     * Restricted to administrators.
+     * Gets any order by its id, no matter which user placed it. Admin only.
      *
-     * @param orderId the order identifier
-     * @return a standardized response containing the order's details
+     * @param orderId the order's id
+     * @return the order's details
      */
     @Operation(
             summary = "Retrieve any order by orderId (admin)",
-            description = "Retrieves the full details of an order, including its items, payment, and addresses, "
-                    + "regardless of which user placed it."
+            description = "Gets an order's details, including its items, payment and addresses."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Order successfully retrieved"),
@@ -143,19 +150,21 @@ public class OrderController {
     }
 
     /**
-     * Retrieves a paginated list of a user's orders, newest first. Restricted to administrators.
+     * Gets a user's orders, newest first. Admin only.
      *
-     * @param userId the user whose orders to retrieve
-     * @param pageable the requested page number and size
-     * @return a standardized response containing a page of the user's orders
+     * @param userId the user's id
+     * @param from the start date
+     * @param to the end date
+     * @param pageable the page number and size
+     * @return a page of the user's orders
      */
     @Operation(
             summary = "List a user's orders (admin)",
-            description = "Retrieves a paginated list of the given user's orders, sorted by order date, newest first. "
-                    + "Only page and size are used; any sort parameter is ignored."
+            description = "Gets a user's orders, newest first. Can be filtered by date with from and to."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Orders successfully retrieved"),
+            @ApiResponse(responseCode = "400", description = "Invalid date range"),
             @ApiResponse(responseCode = "401", description = "Authentication required"),
             @ApiResponse(responseCode = "403", description = "Administrative access required"),
             @ApiResponse(responseCode = "404", description = "User cannot be found")
@@ -163,28 +172,33 @@ public class OrderController {
     @GetMapping("/admin/user/{userId}")
     public ResponseEntity<ApiResult<PaginatedResponse<OrderResponse>>> getOrdersByUserId(
             @PathVariable UUID userId,
+            @Parameter(description = "Start date", example = "2026-12-01")
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @Parameter(description = "End date", example = "2026-12-15")
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
             @ParameterObject @PageableDefault(size = 20) Pageable pageable
     ) {
-        Page<OrderResponse> response = orderService.getOrdersByUserId(userId, pageable);
+        Page<OrderResponse> response = orderService.getOrdersByUserId(userId, from, to, pageable);
         return ResponseEntity.ok(ApiResult.success(
                 "Orders successfully retrieved for user", PaginatedResponse.from(response)));
     }
 
     /**
-     * Retrieves a paginated list of orders containing a catalog listing, newest first.
-     * Restricted to administrators.
+     * Gets the orders that include a catalog listing, newest first. Admin only.
      *
-     * @param catalogId the catalog listing to look for
-     * @param pageable the requested page number and size
-     * @return a standardized response containing a page of orders
+     * @param catalogId the catalog listing's id
+     * @param from the start date
+     * @param to the end date
+     * @param pageable the page number and size
+     * @return a page of orders
      */
     @Operation(
             summary = "List orders containing a catalog listing (admin)",
-            description = "Retrieves a paginated list of orders that include the given catalog listing, sorted by order date, "
-                    + "newest first. Only page and size are used; any sort parameter is ignored."
+            description = "Gets the orders that include a catalog listing, newest first. Can be filtered by date with from and to."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Orders successfully retrieved"),
+            @ApiResponse(responseCode = "400", description = "Invalid date range"),
             @ApiResponse(responseCode = "401", description = "Authentication required"),
             @ApiResponse(responseCode = "403", description = "Administrative access required"),
             @ApiResponse(responseCode = "404", description = "Catalog listing cannot be found")
@@ -192,9 +206,13 @@ public class OrderController {
     @GetMapping("/admin/catalog/{catalogId}")
     public ResponseEntity<ApiResult<PaginatedResponse<OrderResponse>>> getOrdersByCatalogId(
             @PathVariable UUID catalogId,
+            @Parameter(description = "Start date", example = "2026-12-01")
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @Parameter(description = "End date", example = "2026-12-15")
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
             @ParameterObject @PageableDefault(size = 20) Pageable pageable
     ) {
-        Page<OrderResponse> response = orderService.getOrdersByCatalogId(catalogId, pageable);
+        Page<OrderResponse> response = orderService.getOrdersByCatalogId(catalogId, from, to, pageable);
         return ResponseEntity.ok(ApiResult.success(
                 "Orders successfully retrieved for catalog listing", PaginatedResponse.from(response)));
     }

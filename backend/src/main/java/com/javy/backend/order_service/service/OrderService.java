@@ -15,6 +15,7 @@ import com.javy.backend.order_service.model.OrderItem;
 import com.javy.backend.order_service.model.OrderItemId;
 import com.javy.backend.order_service.repository.OrderItemRepository;
 import com.javy.backend.order_service.repository.OrderRepository;
+import com.javy.backend.shared.config.StoreTimeZone;
 import com.javy.backend.shared.exceptions.BadRequestException;
 import com.javy.backend.shared.exceptions.NotFoundException;
 import com.javy.backend.user_service.dto.request.BillingAddressRequest;
@@ -44,6 +45,8 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Instant;
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -65,6 +68,7 @@ public class OrderService {
     private final BillingAddressService billingService;
     private final CardService cardService;
     private final CatalogRepository catalogRepo;
+    private final StoreTimeZone storeTimeZone;
 
     public OrderService(OrderRepository orderRepo,
                         OrderItemRepository orderItemRepo,
@@ -76,7 +80,8 @@ public class OrderService {
                         ShippingAddressService shippingService,
                         BillingAddressService billingService,
                         CardService cardService,
-                        CatalogRepository catalogRepo
+                        CatalogRepository catalogRepo,
+                        StoreTimeZone storeTimeZone
     ) {
         this.orderRepo = orderRepo;
         this.orderItemRepo = orderItemRepo;
@@ -89,6 +94,7 @@ public class OrderService {
         this.billingService = billingService;
         this.cardService = cardService;
         this.catalogRepo = catalogRepo;
+        this.storeTimeZone = storeTimeZone;
     }
 
 
@@ -437,10 +443,10 @@ public class OrderService {
     }
 
     /**
-     * Retrieves any order by its identifier, regardless of who placed it. Admin use only.
+     * Gets any order by its id, no matter which user placed it. Admin only.
      *
-     * @param orderId the order identifier
-     * @return the order's full details
+     * @param orderId the order's id
+     * @return the order's details
      * @throws NotFoundException if the order does not exist
      */
     @Transactional
@@ -450,51 +456,89 @@ public class OrderService {
     }
 
     /**
-     * Retrieves a page of all orders, newest first. Admin use only.
+     * Gets all orders, newest first. Admin only.
      *
-     * @param pageable the requested page number and size; any sort is ignored
+     * @param from the start date, or null for no start date
+     * @param to the end date, or null for no end date
+     * @param pageable the page number and size
      * @return a page of orders
      */
     @Transactional
-    public Page<OrderResponse> getAllOrders(Pageable pageable) {
-        return orderRepo.findAll(newestFirst(pageable)).map(OrderResponse::from);
+    public Page<OrderResponse> getAllOrders(LocalDate from, LocalDate to, Pageable pageable) {
+        DateBounds bounds = resolveDateBounds(from, to);
+        return orderRepo.findByDateGreaterThanEqualAndDateLessThan(bounds.start(), bounds.end(), newestFirst(pageable))
+                .map(OrderResponse::from);
     }
 
     /**
-     * Retrieves a page of the given user's orders, newest first. Admin use only.
+     * Gets a user's orders, newest first. Admin only.
      *
-     * @param userId the user whose orders to retrieve
-     * @param pageable the requested page number and size; any sort is ignored
+     * @param userId the user's id
+     * @param from the start date, or null for no start date
+     * @param to the end date, or null for no end date
+     * @param pageable the page number and size
      * @return a page of the user's orders
      * @throws NotFoundException if the user does not exist
      */
     @Transactional
-    public Page<OrderResponse> getOrdersByUserId(UUID userId, Pageable pageable) {
+    public Page<OrderResponse> getOrdersByUserId(UUID userId, LocalDate from, LocalDate to, Pageable pageable) {
+        DateBounds bounds = resolveDateBounds(from, to);
         if (!userRepo.existsById(userId)) {
             throw new NotFoundException("User cannot be found");
         }
-        return orderRepo.findByUserId(userId, newestFirst(pageable)).map(OrderResponse::from);
+        return orderRepo.findByUserIdAndDateGreaterThanEqualAndDateLessThan(
+                        userId, bounds.start(), bounds.end(), newestFirst(pageable))
+                .map(OrderResponse::from);
     }
 
     /**
-     * Retrieves a page of orders that contain the given catalog listing, newest first. Admin use only.
+     * Gets the orders that include a catalog listing, newest first. Admin only.
      *
-     * @param catalogId the catalog listing to look for
-     * @param pageable the requested page number and size; any sort is ignored
-     * @return a page of orders containing the catalog listing
+     * @param catalogId the catalog listing's id
+     * @param from the start date, or null for no start date
+     * @param to the end date, or null for no end date
+     * @param pageable the page number and size
+     * @return a page of orders
      * @throws NotFoundException if the catalog listing does not exist
      */
     @Transactional
-    public Page<OrderResponse> getOrdersByCatalogId(UUID catalogId, Pageable pageable) {
+    public Page<OrderResponse> getOrdersByCatalogId(UUID catalogId, LocalDate from, LocalDate to, Pageable pageable) {
+        DateBounds bounds = resolveDateBounds(from, to);
         if (!catalogRepo.existsById(catalogId)) {
             throw new NotFoundException("Catalog listing cannot be found");
         }
-        return orderRepo.findByCatalogId(catalogId, newestFirst(pageable)).map(OrderResponse::from);
+        return orderRepo.findByCatalogId(catalogId, bounds.start(), bounds.end(), newestFirst(pageable))
+                .map(OrderResponse::from);
+    }
+
+    /** Used when no start date is given. */
+    private static final Instant OPEN_START = Instant.parse("1970-01-01T00:00:00Z");
+
+    /** Used when no end date is given. */
+    private static final Instant OPEN_END = Instant.parse("9999-01-01T00:00:00Z");
+
+    /**
+     * Turns the from and to dates into start and end times in the store's time zone.
+     *
+     * @throws BadRequestException if from is after to
+     */
+    private DateBounds resolveDateBounds(LocalDate from, LocalDate to) {
+        if (from != null && to != null && from.isAfter(to)) {
+            throw new BadRequestException("from must be on or before to");
+        }
+        return new DateBounds(
+                from == null ? OPEN_START : storeTimeZone.startOf(from),
+                to == null ? OPEN_END : storeTimeZone.endOf(to)
+        );
+    }
+
+    /** The start and end times of a date filter (end not included). */
+    private record DateBounds(Instant start, Instant end) {
     }
 
     /**
-     * Keeps the requested page number and size but always sorts by order date, newest first,
-     * with the order id as a tie-breaker so pages stay stable.
+     * Sorts orders by date, newest first. The order id is used as a tie-breaker
+     * so the pages stay in the same order.
      */
     private Pageable newestFirst(Pageable pageable) {
         return PageRequest.of(
