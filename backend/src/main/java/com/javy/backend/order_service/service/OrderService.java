@@ -69,6 +69,7 @@ public class OrderService {
     private final CardService cardService;
     private final CatalogRepository catalogRepo;
     private final StoreTimeZone storeTimeZone;
+    private final PaymentService paymentService;
 
     public OrderService(OrderRepository orderRepo,
                         OrderItemRepository orderItemRepo,
@@ -81,7 +82,8 @@ public class OrderService {
                         BillingAddressService billingService,
                         CardService cardService,
                         CatalogRepository catalogRepo,
-                        StoreTimeZone storeTimeZone
+                        StoreTimeZone storeTimeZone,
+                        PaymentService paymentService
     ) {
         this.orderRepo = orderRepo;
         this.orderItemRepo = orderItemRepo;
@@ -95,6 +97,7 @@ public class OrderService {
         this.cardService = cardService;
         this.catalogRepo = catalogRepo;
         this.storeTimeZone = storeTimeZone;
+        this.paymentService = paymentService;
     }
 
 
@@ -325,6 +328,10 @@ public class OrderService {
             billingAddress = isDefaultBillingAddress(userId, checkoutRequest.billingAddressId(), checkoutRequest.billingAddressRequest());
             card = isDefaultCard(userId, checkoutRequest.cardId(), checkoutRequest.cardRequest());
         }
+
+        //Charge the card. If it is declined, the whole checkout is rolled back:
+        //no order is made, stock and the cart stay the same, and a new card is not saved
+        paymentService.authorize(card);
 
         //Create a new order
         Order newOrder = new Order();

@@ -67,6 +67,7 @@ public class OrderController {
             @ApiResponse(responseCode = "400", description = "Cart is empty, an item is unavailable or out of stock, "
                     + "the card or an address is invalid, or no default is saved"),
             @ApiResponse(responseCode = "401", description = "Authentication required"),
+            @ApiResponse(responseCode = "402", description = "Credit Card Authorization Failed. Card numbers ending in 0000 are declined"),
             @ApiResponse(responseCode = "404", description = "A selected card or address cannot be found")
     })
 

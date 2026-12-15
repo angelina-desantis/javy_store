@@ -3,6 +3,7 @@ package com.javy.backend.order_service.repository;
 import com.javy.backend.order_service.model.Order;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -25,6 +26,7 @@ public interface OrderRepository extends JpaRepository<Order, UUID> {
      * @param pageable the page number, size and sort
      * @return a page of orders
      */
+    @EntityGraph(attributePaths = "user")
     Page<Order> findByDateGreaterThanEqualAndDateLessThan(Instant start, Instant end, Pageable pageable);
 
     /**
@@ -36,6 +38,7 @@ public interface OrderRepository extends JpaRepository<Order, UUID> {
      * @param pageable the page number, size and sort
      * @return a page of the user's orders
      */
+    @EntityGraph(attributePaths = "user")
     Page<Order> findByUserIdAndDateGreaterThanEqualAndDateLessThan(
             UUID userId, Instant start, Instant end, Pageable pageable);
 
@@ -48,6 +51,7 @@ public interface OrderRepository extends JpaRepository<Order, UUID> {
      * @param pageable the page number, size and sort
      * @return a page of orders
      */
+    @EntityGraph(attributePaths = "user")
     @Query("""
             SELECT o FROM Order o
             WHERE o.date >= :start AND o.date < :end

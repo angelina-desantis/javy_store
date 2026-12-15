@@ -5,6 +5,7 @@ import com.javy.backend.user_service.dto.request.UpdateProfileRequest;
 import com.javy.backend.user_service.dto.response.PublicUserResponse;
 import com.javy.backend.user_service.dto.response.UserResponse;
 import com.javy.backend.user_service.model.User;
+import com.javy.backend.user_service.model.enums.Role;
 import com.javy.backend.user_service.repository.UserRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -59,6 +60,40 @@ public class UserService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new NotFoundException("User not found."));
 
+        return applyProfileUpdate(user, request);
+    }
+
+    /**
+     * Updates the non-null profile fields of a customer. Used by admins.
+     *
+     * @param userId the customer's id
+     * @param request the profile update request
+     * @return the updated customer's profile
+     * @throws NotFoundException if the customer does not exist
+     */
+    public UserResponse updateCustomerProfile(UUID userId, UpdateProfileRequest request) {
+        return applyProfileUpdate(findCustomer(userId), request);
+    }
+
+    /**
+     * Checks that a customer with the given id exists. Used by admins before
+     * they view or change a customer's account.
+     *
+     * @param userId the customer's id
+     * @throws NotFoundException if there is no customer with this id
+     */
+    @Transactional(readOnly = true)
+    public void requireCustomer(UUID userId) {
+        findCustomer(userId);
+    }
+
+    private User findCustomer(UUID userId) {
+        return userRepository.findById(userId)
+                .filter(user -> user.getRole() == Role.CUSTOMER)
+                .orElseThrow(() -> new NotFoundException("Customer not found."));
+    }
+
+    private UserResponse applyProfileUpdate(User user, UpdateProfileRequest request) {
         if (request.firstName() != null) {
             user.setFirstName(request.firstName().trim());
         }

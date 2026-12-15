@@ -15,6 +15,15 @@ public record OrderResponse(
         @Schema (description = "the users identifier")
         UUID userId,
 
+        @Schema (description = "the customers first name")
+        String customerFirstName,
+
+        @Schema (description = "the customers last name")
+        String customerLastName,
+
+        @Schema (description = "the customers email")
+        String customerEmail,
+
         @Schema (description = "the orders identifier")
         UUID orderId,
 
@@ -34,6 +43,9 @@ public record OrderResponse(
     public static OrderResponse from(Order order) {
         return new OrderResponse (
                 order.getUser().getId(),
+                order.getUser().getFirstName(),
+                order.getUser().getLastName(),
+                order.getUser().getEmail(),
                 order.getOrderId(),
                 order.getDate(),
                 order.getTotal(),
