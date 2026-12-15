@@ -81,7 +81,10 @@ public class SecurityConfig {
                                 "/api/games/filter",
                                 "/api/cart/**"
                         ).permitAll()
-                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        .requestMatchers(
+                                "/api/admin/**",
+                                "/api/users/admin/**"
+                        ).hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(
@@ -149,8 +152,7 @@ public class SecurityConfig {
      * @return the disabled servlet filter registration
      */
     @Bean
-    public FilterRegistrationBean<JWTAuthenticationFilter>
-    jwtFilterRegistration(JWTAuthenticationFilter filter) {
+    public FilterRegistrationBean<JWTAuthenticationFilter> jwtFilterRegistration(JWTAuthenticationFilter filter) {
         FilterRegistrationBean<JWTAuthenticationFilter> registration = new FilterRegistrationBean<>(filter);
 
         registration.setEnabled(false);

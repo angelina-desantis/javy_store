@@ -1,18 +1,22 @@
 package com.javy.backend.user_service.controller;
 
 import com.javy.backend.shared.dto.ApiResult;
-import com.javy.backend.shared.exceptions.UnauthorizedException;
+import com.javy.backend.shared.dto.PaginatedResponse;
 import com.javy.backend.user_service.dto.request.UpdateProfileRequest;
 import com.javy.backend.user_service.dto.response.UserResponse;
 
 import com.javy.backend.user_service.service.UserService;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -23,6 +27,8 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/users")
@@ -119,20 +125,67 @@ public class UserController {
     }
 
     /**
-     * Extracts the JWT from the request's Authorization header.
+     * Retrieves a paginated list of all users other than the requesting admin,
+     * sorted by last name, then first name. Restricted to administrators.
      *
-     * @param request the HTTP request containing the Authorization header
-     * @return the extracted JWT
-     * @throws UnauthorizedException if the Authorization header is missing or malformed
+     * @param userDetails the authenticated admin's details
+     * @param pageable the requested page number and size
+     * @return a standardized response containing a page of users
      */
-    private String extractToken(HttpServletRequest request) {
-        String authorization = request.getHeader("Authorization");
+    @GetMapping("/admin")
+    @Operation(
+            summary = "List all users (admin)",
+            description = "Retrieves a paginated list of all users except the requesting admin, sorted by last name, then first name. Only page and size are used; any sort parameter is ignored."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Users successfully retrieved."),
+            @ApiResponse(responseCode = "401", description = "Missing, invalid, expired, or revoked JWT."),
+            @ApiResponse(responseCode = "403", description = "Administrative access required.")
+    })
+    public ResponseEntity<ApiResult<PaginatedResponse<UserResponse>>> getAllUsers(
+            @AuthenticationPrincipal UserDetails userDetails,
+            @ParameterObject
+            @PageableDefault(size = 20)
+            Pageable pageable
+    ) {
+        Page<UserResponse> response = userService.getAllUsers(
+                userDetails.getUsername(),
+                pageable
+        );
 
-        if (authorization == null || !authorization.startsWith("Bearer ")
-                || authorization.substring(7).isBlank()) {
-            throw new UnauthorizedException("A valid Bearer token is required.");
-        }
-
-        return authorization.substring(7);
+        return ResponseEntity.ok(
+                ApiResult.success(
+                        "Users successfully retrieved.",
+                        PaginatedResponse.from(response)
+                )
+        );
     }
+
+    /**
+     * Retrieves a specific user's profile by their id. Restricted to administrators.
+     *
+     * @param userId the user's unique identifier
+     * @return a standardized response containing the user's profile
+     */
+    @GetMapping("/admin/{userId}")
+    @Operation(
+            summary = "Get user by id (admin)",
+            description = "Retrieves the profile information of the user with the given id."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "User successfully retrieved."),
+            @ApiResponse(responseCode = "401", description = "Missing, invalid, expired, or revoked JWT."),
+            @ApiResponse(responseCode = "403", description = "Administrative access required."),
+            @ApiResponse(responseCode = "404", description = "User not found.")
+    })
+    public ResponseEntity<ApiResult<UserResponse>> getUserById(
+            @PathVariable UUID userId
+    ) {
+        UserResponse response = userService.getUserById(userId);
+
+        return ResponseEntity.ok(
+                ApiResult.success("User successfully retrieved.", response)
+        );
+    }
+
 }
