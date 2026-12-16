@@ -235,10 +235,6 @@ function CustomerAddresses({customer,onBack}){
                 <input name="province" placeholder="Province" value={form.province} maxLength={50} required onChange={changeField}/>
                 <input name="country" placeholder="Country" value={form.country} maxLength={50} required onChange={changeField}/>
                 <input name="postalCode" placeholder="Postal Code" value={form.postalCode} maxLength={10} required onChange={changeField}/>
-                <label className="address-default">
-                  <input type="checkbox" name="isDefault" checked={form.isDefault} onChange={changeField}/>
-                  Set as Default
-                </label>
 
                 <div>
                   <button type="submit" className="customer-edit-btn" disabled={saving}>
