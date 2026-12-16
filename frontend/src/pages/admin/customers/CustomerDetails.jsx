@@ -4,7 +4,7 @@ import {useState,useEffect} from "react";
 import authClient from "../../../api/auth/authClient.js";
 import {useLocalStorage} from "../../../hooks/useLocalStorage.js";
 
-function CustomerDetails({customer,onBack,onSave}){
+function CustomerDetails({customer,onBack,onSave,onViewAddresses}){
   const [editing,setEditing]=useState(false);
   const [name,setName]=useState(customer.name);
   const [email,setEmail]=useState(customer.email);
@@ -120,9 +120,12 @@ function CustomerDetails({customer,onBack,onSave}){
             <p>Email: {customer.email}</p>
             <p>Customer ID: {customer.id}</p>
             <p>Total Orders: {totalOrders}</p>
-
+            
             <button type="button" className="customer-edit-btn" onClick={()=>setEditing(true)}>
               Edit Customer
+            </button>
+            <button type="button" className="customer-edit-btn" onClick={()=>onViewAddresses(customer)}>
+              Manage Addresses
             </button>
           </div>
         )}

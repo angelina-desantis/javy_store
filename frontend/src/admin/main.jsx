@@ -13,7 +13,8 @@ import CustomerDetails from "../pages/admin/customers/CustomerDetails";
 import AdminSales from "../pages/admin/sales/AdminSales";
 import authClient from "../api/auth/authClient.js";
 import {useLocalStorage} from "../hooks/useLocalStorage.js";
-
+import AdminOrderDetails from "../pages/admin/sales/AdminOrderDetails";
+import CustomerAddresses from "../pages/admin/customers/CustomerAddresses";
 function AdminApp(){
   // Store the current page, selected items and backend data.
   const [page,setPage]=useState("games");
@@ -23,7 +24,7 @@ function AdminApp(){
   const [customers,setCustomers]=useState([]);
   const [games,setGames]=useState([]);
   const [error,setError]=useState("");
-
+  const [selectedOrder,setSelectedOrder]=useState(null);
   //Load all catalog games from the backend
   useEffect(()=>{async function loadGames(){
     if(!token){
@@ -111,10 +112,18 @@ function AdminApp(){
     setSelectedCustomer(customer);
     setPage("customer-details");
   }
+  function viewAddresses(customer){
+    setSelectedCustomer(customer);
+    setPage("customer-addresses");
+  }
   // Open the edit page for the selected game
   function editGame(game){
     setSelectedGame(game);
     setPage("edit");
+  }
+  function viewOrder(order){
+    setSelectedOrder(order);
+    setPage("order-details");
   }
   // Add a new game to the catalog.
   async function addGame(newGame){
@@ -222,9 +231,11 @@ function AdminApp(){
       {page==="edit" &&(<EditGame game={selectedGame} onBack={()=>setPage("games")} onSave={updateGame}/>)}
 
       {page==="customers" &&( <AdminCustomers customers={customers} onViewCustomer={viewCustomer}/>)}
-      {page==="customer-details" &&( <CustomerDetails customer={selectedCustomer} onBack={()=>setPage("customers")} onSave={updateCustomer}/>)}
+      {page==="customer-details"&&(<CustomerDetails customer={selectedCustomer} onBack={()=>setPage("customers")} onSave={updateCustomer} onViewAddresses={viewAddresses}/>)}
+      {page==="customer-addresses"&&( <CustomerAddresses customer={selectedCustomer} onBack={()=>setPage("customer-details")}/>)}
 
-      {page==="sales" &&<AdminSales/>}
+      {page==="sales"&&(<AdminSales games={games} onViewOrder={viewOrder}/>)}
+      {page==="order-details"&&(<AdminOrderDetails order={selectedOrder} token={token} onBack={()=>setPage("sales")}/>)}
       {page==="dashboard" &&(<AdminDashboard games={games} customers={customers}/>)}
     </div>
   );
