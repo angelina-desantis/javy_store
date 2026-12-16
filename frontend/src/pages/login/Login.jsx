@@ -29,7 +29,12 @@ function Login() {
         const result=await userLogin(email,password);
         //changed from mock data to actual backend response.
         if(result.success){
-            navigate("/profile");
+            // Admins go to the admin panel (a separate page, admin.html); customers go to their profile.
+            if(result.user?.role==="ADMIN"){
+                window.location.assign("/admin.html");
+            }else{
+                navigate("/profile");
+            }
         }else{
             setMessage(result.message||"Login failed.");
         }

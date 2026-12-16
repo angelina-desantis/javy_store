@@ -31,7 +31,8 @@ export default function AuthProvider({children}){
 
             return {
                 success:true,
-                message:result.data.message
+                message:result.data.message,
+                user:result.data.data.user
             };
         }catch(err){
             return {

@@ -15,6 +15,7 @@ import authClient from "../api/auth/authClient.js";
 import {useLocalStorage} from "../hooks/useLocalStorage.js";
 import AdminOrderDetails from "../pages/admin/sales/AdminOrderDetails";
 import CustomerAddresses from "../pages/admin/customers/CustomerAddresses";
+import AdminAuthGuard from "../components/admin/AdminAuthGuard.jsx";
 function AdminApp(){
   // Store the current page, selected items and backend data.
   const [page,setPage]=useState("games");
@@ -235,4 +236,8 @@ async function updateGame(updatedGame){
     </div>
   );
 }
-ReactDOM.createRoot(document.getElementById("root")).render(<AdminApp/>);
+ReactDOM.createRoot(document.getElementById("root")).render(
+  <AdminAuthGuard>
+    <AdminApp/>
+  </AdminAuthGuard>
+);
