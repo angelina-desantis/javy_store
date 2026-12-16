@@ -4,16 +4,11 @@ import "./AdminGames.css";
 
 function AdminGames({games,onAddGame,onEditGame}){
   const [search,setSearch]=useState("");
-  const [platform,setPlatform]=useState("All");
-  // Filter games by name and platform
   const filteredGames=[];
 
   for(let i=0;i<games.length;i++){
     const game=games[i];
     if(!game.name.toLowerCase().includes(search.toLowerCase())){
-      continue;
-    }
-    if(platform!=="All" && !game.platform.includes(platform)){
       continue;
     }
     filteredGames.push(game);
@@ -53,14 +48,6 @@ function AdminGames({games,onAddGame,onEditGame}){
 
         <div className="games-filters">
           <input type="text" placeholder="Search games..." value={search} onChange={(e)=>setSearch(e.target.value)}/>
-
-          <select value={platform} onChange={(e)=>setPlatform(e.target.value)}>
-            <option value="All">All Platforms</option>
-            <option value="PC">PC</option>
-            <option value="PS5">PS5</option>
-            <option value="Xbox">Xbox</option>
-            <option value="Switch">Switch</option>
-          </select>
         </div>
 
         <table className="games-table">
@@ -91,6 +78,7 @@ function AdminGames({games,onAddGame,onEditGame}){
             ))}
           </tbody>
         </table>
+        {filteredGames.length===0&&<p>No games found.</p>}
       </div>
     </main>
   );
