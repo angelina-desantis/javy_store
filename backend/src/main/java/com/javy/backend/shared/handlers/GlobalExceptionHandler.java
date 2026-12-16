@@ -193,6 +193,19 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * Handles declined card payments at checkout.
+     */
+    @ExceptionHandler(PaymentDeclinedException.class)
+    public ResponseEntity<ApiResult<Void>> handlePaymentDeclined(PaymentDeclinedException ex) {
+
+        log.warn("PaymentDeclined [{}]: {}", cid(), ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.PAYMENT_REQUIRED).body(
+                new ApiResult<>(false, ex.getMessage(), null, Instant.now())
+        );
+    }
+
+    /**
      * Handles failures caused by external service calls.
      *
      * <p>
