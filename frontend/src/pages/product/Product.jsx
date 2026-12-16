@@ -40,18 +40,18 @@ function Product({games,addToCart,addToWishlist}){
         if(!game){
             return;
         }
-    const result=await addEntry(game.id);
-    if(result){
-        navigate("/profile_wishlist");
-    }else{
-        alert("Failed to add game to wishlist.");
+        const result=await addEntry(game.id);
+        if(result){
+            navigate("/profile_wishlist");
+        }else{
+            alert("Failed to add game to wishlist.");
+        }
     }
-}
-    // Show loading msg;
+    //Show loading msg;
     if(loading){
         return <p>Loading game...</p>;
     }
-    // Show error if game not found
+    //Show error if game not found
     if(!game){
         return (
             <div className="cust-layout">

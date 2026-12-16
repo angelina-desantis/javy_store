@@ -24,7 +24,7 @@ function ProductReview(){
             return;
         }
 
-        if(!/^[1-5]$/.test(rating)){
+        if(rating===""||!Number.isInteger(Number(rating))|| Number(rating)<1||Number(rating)>5){
             alert("Please enter a rating between 1 and 5.");
             return;
         }

@@ -19,6 +19,19 @@ function RegistrationBillingCard(){
     const [cardCode,setCardCode]=useState("");
     const [cardType,setCardType]=useState("");
 
+    function onlyDigits(value){
+        if(value.length===0){
+            return false;
+        }
+
+        for(let i=0;i<value.length;i++){
+            if(value[i]<"0"||value[i]>"9"){
+                return false;
+            }
+        }
+        return true;
+    }
+
     async function processForm(){
         if(cardNum==="" || cardExpiryM==="" || cardExpiryY==="" ||
             cardName.trim()==="" || cardCode==="" || cardType===""){
@@ -28,7 +41,7 @@ function RegistrationBillingCard(){
 
         //Validate card number based on card type
         if(cardType==="VISA"){
-            if(!/^4[0-9]{15}$/.test(cardNum)){
+            if(cardNum.length!==16||cardNum[0]!=="4"||!onlyDigits(cardNum)){
                 alert("Invalid Visa card number.");
                 return;
             }
@@ -36,26 +49,27 @@ function RegistrationBillingCard(){
             const prefix=Number(cardNum.slice(0,4));
             const firstTwo=Number(cardNum.slice(0,2));
 
-            if(!/^[0-9]{16}$/.test(cardNum) ||
+            if(cardNum.length!==16 || !onlyDigits(cardNum)||
                 !((firstTwo>=51 && firstTwo<=55) ||
                 (prefix>=2221 && prefix<=2720))){
                 alert("Invalid Mastercard number.");
                 return;
             }
         }else if(cardType==="AMERICAN_EXPRESS"){
-            if(!/^3[47][0-9]{13}$/.test(cardNum)){
+            if(cardNum.length!==15 || !onlyDigits(cardNum)||
+            !(cardNum.slice(0,2)==="34" || cardNum.slice(0,2)==="37")){
                 alert("Invalid American Express card number.");
                 return;
             }
         }
 
-        if(!/^[0-9]{1,2}$/.test(cardExpiryM) ||
-            Number(cardExpiryM)<1 || Number(cardExpiryM)>12){
+        if(!onlyDigits(cardExpiryM)||cardExpiryM.length>2||
+            Number(cardExpiryM)<1||Number(cardExpiryM)>12){
             alert("Invalid expiry month.");
             return;
         }
 
-        if(!/^[0-9]{4}$/.test(cardExpiryY) ||
+        if(!onlyDigits(cardExpiryY) || cardExpiryY.length!==4 ||
             Number(cardExpiryY)<2000 || Number(cardExpiryY)>2035){
             alert("Invalid expiry year.");
             return;
@@ -74,12 +88,12 @@ function RegistrationBillingCard(){
 
         //Validate security code based on card type
         if(cardType==="AMERICAN_EXPRESS"){
-            if(!/^[0-9]{4}$/.test(cardCode)){
+            if(cardCode.length!==4||!onlyDigits(cardCode)){
                 alert("American Express security code must be 4 digits.");
                 return;
             }
         }else{
-            if(!/^[0-9]{3}$/.test(cardCode)){
+            if(cardCode.length!==3||!onlyDigits(cardCode)){
                 alert("Security code must be 3 digits.");
                 return;
             }
