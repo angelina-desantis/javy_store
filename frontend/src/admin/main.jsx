@@ -23,17 +23,13 @@ function AdminApp(){
   const [selectedCustomer,setSelectedCustomer]=useState(null);
   const [token]=useLocalStorage("token",null);
 
-  const [customers,setCustomers]=useState([
-    {id:1,name:"Eric Chen",email:"eric@example.com",orders:5},
-    {id:2,name:"Sarah Lee",email:"sarah@example.com",orders:3},
-    {id:3,name:"Alex Wong",email:"alex@example.com",orders:2}
-  ]);
+  const [customers,setCustomers]=useState([]);
 
-  // CHANGE: Start with an empty list instead of mock games.
+  //Start with an empty list instead of mock games
   const [games,setGames]=useState([]);
   const [error,setError]=useState("");
 
-  // CHANGE: Load admin inventory from backend.
+  // Load admin inventory from backend
   useEffect(()=>{
   async function loadGames(){
     if(!token){
@@ -42,7 +38,6 @@ function AdminApp(){
     }
 
     try{
-      // CHANGE: Load all pages instead of only the first 100 games.
       let page=0;
       let allGames=[];
       let hasMore=true;
@@ -83,6 +78,46 @@ function AdminApp(){
 
   loadGames();
 },[token]);
+
+  useEffect(()=>{async function loadCustomers(){
+      if(!token){
+        return;
+      }
+
+      try{
+        let page=0;
+        let allUsers=[];
+        let hasMore=true;
+
+        while(hasMore){
+          const res=await authClient.get("users/admin",{
+            params:{page:page,size:100},
+            headers:{Authorization:`Bearer ${token}`}
+          });
+
+          const data=res.data.data;
+          allUsers=[...allUsers,...data.content];
+
+          hasMore=allUsers.length<data.totalElements &&
+            data.content.length>0;
+          page++;
+        }
+
+        const customerList=allUsers.filter((user)=>user.role==="CUSTOMER").map((user)=>({
+            id:user.id,
+            name:user.firstName+" "+user.lastName,
+            email:user.email,
+            orders:"—"
+          }));
+
+        setCustomers(customerList);
+      }catch(err){
+        console.log(err);
+        setError(err.response?.data?.message || "Failed to load customers.");
+      }
+    }
+    loadCustomers();
+  },[token]);
 
   function viewCustomer(customer){
     setSelectedCustomer(customer);
@@ -152,19 +187,44 @@ function AdminApp(){
   }
 }
 
-  function updateCustomer(updatedCustomer){
-    const newCustomers=[];
+    async function updateCustomer(updatedCustomer){
+    const names=updatedCustomer.name.trim().split(/\s+/);
+    const firstName=names[0];
+    const lastName=names.slice(1).join(" ");
 
-    for(let i=0;i<customers.length;i++){
-      if(customers[i].id===updatedCustomer.id){
-        newCustomers.push(updatedCustomer);
-      }else{
-        newCustomers.push(customers[i]);
-      }
+    if(!lastName){
+      alert("Please enter both first and last name.");
+      return false;
     }
 
-    setCustomers(newCustomers);
-    setSelectedCustomer(updatedCustomer);
+    try{
+      const res=await authClient.put(
+        "users/admin/"+updatedCustomer.id,
+        {
+          firstName:firstName,
+          lastName:lastName
+        },
+        {
+          headers:{Authorization:`Bearer ${token}`}
+        }
+      );
+
+      if(res.data.success){
+        setCustomers(customers.map((customer)=>
+          customer.id===updatedCustomer.id?updatedCustomer:customer
+        ));
+
+        setSelectedCustomer(updatedCustomer);
+        alert("Customer updated successfully.");
+        return true;
+      }
+
+      return false;
+    }catch(err){
+      console.log(err);
+      alert(err.response?.data?.message || "Failed to update customer.");
+      return false;
+    }
   }
 
   return (

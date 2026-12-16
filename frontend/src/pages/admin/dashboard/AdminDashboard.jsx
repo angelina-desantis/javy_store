@@ -1,17 +1,78 @@
+import {useState,useEffect} from "react";
 import "./AdminDashboard.css";
+import authClient from "../../../api/auth/authClient.js";
+import {useLocalStorage} from "../../../hooks/useLocalStorage.js";
+
 function AdminDashboard({games,customers}){
+  /*
   const orders=[
     {id:1001,customer:"Eric Chen",total:79.99},
     {id:1002,customer:"Eric Chen",total:39.99},
     {id:1003,customer:"Sarah Lee",total:119.98},
     {id:1004,customer:"Alex Wong",total:19.99}
   ];
+  */
+  const [orders,setOrders]=useState([]);
+  const [loading,setLoading]=useState(true);
+  const [error,setError]=useState("");
+  const [token]=useLocalStorage("token",null);
 
+  useEffect(()=>{
+    async function loadOrders(){
+      if(!token){
+        setError("Please log in with an admin account.");
+        setLoading(false);
+        return;
+      }
+
+      try{
+        let page=0;
+        let allOrders=[];
+        let hasMore=true;
+
+        while(hasMore){
+          const res=await authClient.get("orders/admin",{
+            params:{page:page,size:100},
+            headers:{Authorization:`Bearer ${token}`}
+          });
+
+          const data=res.data.data;
+          allOrders=[...allOrders,...data.content];
+
+          hasMore=allOrders.length<data.totalElements &&
+            data.content.length>0;
+          page++;
+        }
+
+        const orderList=allOrders.map((order)=>({
+          id:order.orderId,
+          customer:order.customerFirstName+" "+order.customerLastName,
+          total:Number(order.total),
+          date:order.date
+        }));
+
+        setOrders(orderList);
+        setError("");
+      }catch(err){
+        console.log(err);
+        setError(err.response?.data?.message || "Failed to load dashboard.");
+      }
+
+      setLoading(false);
+    }
+
+    loadOrders();
+  },[token]);
+
+  //Calculate revenue from real orders.
   let revenue=0;
 
   for(let i=0;i<orders.length;i++){
     revenue=revenue+orders[i].total;
   }
+
+  //Show the five newest orders.
+  const recentOrders=[...orders].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,5);
 
   return (
     <main className="admin-dashboard">
@@ -33,40 +94,48 @@ function AdminDashboard({games,customers}){
 
         <div className="dashboard-card">
           <p>Total Orders</p>
-          <h2>{orders.length}</h2>
+          <h2>{loading?"...":error?"—":orders.length}</h2>
         </div>
 
         <div className="dashboard-card">
           <p>Total Revenue</p>
-          <h2>${revenue.toFixed(2)}</h2>
+          <h2>{loading?"...":error?"—":"$"+revenue.toFixed(2)}</h2>
         </div>
       </div>
 
       <div className="dashboard-orders">
         <h2>Recent Orders</h2>
 
-        <table className="dashboard-table">
-          <thead>
-            <tr>
-              <th>Order ID</th>
-              <th>Customer</th>
-              <th>Total</th>
-            </tr>
-          </thead>
+        {loading && <p>Loading orders...</p>}
+        {error!=="" && <p>{error}</p>}
 
-          <tbody>
-            {orders.slice().reverse().map((order)=>(
-              <tr key={order.id}>
-                <td>#{order.id}</td>
-                <td>{order.customer}</td>
-                <td>${order.total.toFixed(2)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        {!loading && error==="" && (
+          <>
+            <table className="dashboard-table">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Customer</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {recentOrders.map((order)=>(
+                  <tr key={order.id}>
+                    <td>#{order.id}</td>
+                    <td>{order.customer}</td>
+                    <td>${order.total.toFixed(2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            {recentOrders.length===0 && <p>No orders found.</p>}
+          </>
+        )}
       </div>
     </main>
   );
 }
-
 export default AdminDashboard;

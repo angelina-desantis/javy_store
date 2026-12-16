@@ -1,84 +1,161 @@
 import "./AdminCustomers.css";
 import "./CustomerDetails.css";
-import {useState} from "react";
+import {useState,useEffect} from "react";
+import authClient from "../../../api/auth/authClient.js";
+import {useLocalStorage} from "../../../hooks/useLocalStorage.js";
+
 function CustomerDetails({customer,onBack,onSave}){
   const [editing,setEditing]=useState(false);
   const [name,setName]=useState(customer.name);
   const [email,setEmail]=useState(customer.email);
-  const orders=[{id:1001,customerId:1,date:"Nov 10, 2026",total:79.99,status:"Completed"},
-  {id:1002,customerId:1,date:"Nov 12, 2026",total:39.99,status:"Completed"},
-  {id:1003,customerId:2,date:"Nov 15, 2026",total:59.99,status:"Completed"},
-  {id:1004,customerId:3,date:"Nov 18, 2026",total:19.99,status:"Completed"}];
+  const [token]=useLocalStorage("token",null);
 
-    const history=orders.filter((order)=>order.customerId===customer.id);
+  // CHANGE: Store real customer orders.
+  const [history,setHistory]=useState([]);
+  const [loading,setLoading]=useState(true);
+  const [error,setError]=useState("");
 
-    function handleSave(){
-    if(!name.trim() || !email.trim()){
-     alert("Please fill in all fields.");
-    return;
-  }onSave({...customer,name:name.trim(), email:email.trim()});
-  setEditing(false);
-}
+  // CHANGE: Get purchase history from backend.
+  useEffect(()=>{async function loadOrders(){
+      if(!token){
+        setError("Please log in with an admin account.");
+        setLoading(false);
+        return;
+      }
+      setLoading(true);
+      setError("");
+      try{
+        let page=0;
+        let allOrders=[];
+        let hasMore=true;
+
+        while(hasMore){
+          const res=await authClient.get(
+            "orders/admin/user/"+customer.id,
+            {
+              params:{page:page,size:100},
+              headers:{Authorization:`Bearer ${token}`}
+            }
+          );
+
+          const data=res.data.data;
+          allOrders=[...allOrders,...data.content];
+
+          hasMore=allOrders.length<data.totalElements&&data.content.length>0;
+          page++;
+        }
+
+        const orderList=allOrders.map((order)=>({
+          id:order.orderId,
+          date:new Date(order.date).toLocaleDateString(),
+          total:Number(order.total),
+          status:order.shippingStatus
+        }));
+
+        setHistory(orderList);
+      }catch(err){
+        console.log(err);
+        setError(err.response?.data?.message || "Failed to load orders.");
+      }
+
+      setLoading(false);
+    }
+
+    loadOrders();
+  },[customer.id,token]);
+
+    async function handleSave(){
+    if(!name.trim()){
+      alert("Please enter a name.");
+      return;
+    }
+
+    const success=await onSave({...customer,name:name.trim()});
+
+    if(success){
+      setEditing(false);
+    }
+  }
+
   return (
     <main className="customer-details">
-    <div className="customers-header">
+      <div className="customers-header">
         <h1>Customer Details</h1>
         <p>View customer information and purchase history.</p>
         <button type="button" onClick={onBack}>← Back</button>
-    </div>
+      </div>
 
-    <div className="customer-info">
-    <h2>Customer Information</h2>
-        {editing ? (<div className="customer-edit">
-    <label>Name</label>
-    <input type="text" value={name} onChange={(e)=>setName(e.target.value)}/>
-    <label>Email</label>
-    <input type="email" value={email} onChange={(e)=>setEmail(e.target.value)}/>
-    <div className="customer-edit-buttons">
+      <div className="customer-info">
+        <h2>Customer Information</h2>
 
-     <button type="button" onClick={()=>{ setName(customer.name);setEmail(customer.email); setEditing(false);}}>
-          Cancel
-    </button>
+        {editing ? (
+          <div className="customer-edit">
+            <label>Name</label>
+            <input type="text" value={name} onChange={(e)=>setName(e.target.value)}/>
 
-    <button type="button" onClick={handleSave}>
-          Save Changes
-    </button>
-    </div>
-</div>):(<div>
-      <p>Name: {customer.name}</p>
-      <p>Email: {customer.email}</p>
-      <p>Customer ID: {customer.id}</p>
-      <p>Total Orders: {customer.orders}</p>
+            <label>Email</label>
+            <input type="email" value={email} disabled/>
 
-      <button type="button" className="customer-edit-btn" onClick={()=>setEditing(true)} >
-        Edit Customer
-      </button>
-    </div>)}
-</div>
+            <div className="customer-edit-buttons">
+              <button type="button" onClick={()=>{
+                setName(customer.name);
+                setEditing(false);
+              }}>
+                Cancel
+              </button>
+
+              <button type="button" onClick={handleSave}>
+                Save Changes
+              </button>
+            </div>
+          </div>
+        ):(
+          <div>
+            <p>Name: {customer.name}</p>
+            <p>Email: {customer.email}</p>
+            <p>Customer ID: {customer.id}</p>
+            <p>Total Orders: {loading?"Loading...":error?"—":history.length}</p>
+
+            <button type="button" className="customer-edit-btn" onClick={()=>setEditing(true)}>
+              Edit Customer
+            </button>
+          </div>
+        )}
+      </div>
 
       <div className="customer-history">
         <h2>Purchase History</h2>
 
-        <table className="customers-table">
-          <thead>
-            <tr>
-              <th>Order ID</th>
-              <th>Date</th>
-              <th>Total</th>
-              <th>Status</th>
-            </tr>
-          </thead>
+        {loading && <p>Loading orders...</p>}
+        {error!=="" && <p>{error}</p>}
 
-        <tbody>
-            {history.map((order)=>(
-            <tr key={order.id}>
-            <td>#{order.id}</td>
-            <td>{order.date}</td>
-            <td>${order.total.toFixed(2)}</td>
-            <td>{order.status}</td>
-            </tr>))}
-        </tbody>
-        </table>
+        {!loading && error==="" && (
+          <>
+            <table className="customers-table">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Date</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {history.map((order)=>(
+                  <tr key={order.id}>
+                    <td>#{order.id}</td>
+                    <td>{order.date}</td>
+                    <td>${order.total.toFixed(2)}</td>
+                    <td>{order.status}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            {history.length===0&&<p>No orders found.</p>}
+          </>
+        )}
       </div>
     </main>
   );

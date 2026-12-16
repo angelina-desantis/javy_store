@@ -1,23 +1,67 @@
-
-import {useState} from "react";
+import {useState,useEffect} from "react";
 import "./AdminSales.css";
-
-const orders=[
-  {id:1001,customer:"Eric Chen",game:"Elden Ring",quantity:1,price:79.99,date:"2026-11-10",status:"Completed"},
-  {id:1002,customer:"Eric Chen",game:"Minecraft",quantity:1,price:39.99,date:"2026-11-12",status:"Completed"},
-  {id:1003,customer:"Sarah Lee",game:"Cyberpunk 2077",quantity:2,price:59.99,date:"2026-11-15",status:"Completed"},
-  {id:1004,customer:"Alex Wong",game:"Hollow Knight",quantity:1,price:19.99,date:"2026-11-18",status:"Completed"}
-];
+import authClient from "../../../api/auth/authClient.js";
+import {useLocalStorage} from "../../../hooks/useLocalStorage.js";
 
 function AdminSales(){
   const [search,setSearch]=useState("");
   const [date,setDate]=useState("");
+  const [orders,setOrders]=useState([]);
+  const [loading,setLoading]=useState(true);
+  const [error,setError]=useState("");
+  const [token]=useLocalStorage("token",null);
+
+  //Load all customer orders from backend.
+  useEffect(()=>{async function loadOrders(){
+      if(!token){
+        setError("Please log in with an admin account.");
+        setLoading(false);
+        return;
+      }
+
+      try{
+        let page=0;
+        let allOrders=[];
+        let hasMore=true;
+
+        while(hasMore){
+          const res=await authClient.get("orders/admin",{
+            params:{page:page,size:100},
+            headers:{Authorization:`Bearer ${token}`}
+          });
+
+          const data=res.data.data;
+          allOrders=[...allOrders,...data.content];
+
+          hasMore=allOrders.length<data.totalElements &&
+            data.content.length>0;
+          page++;
+        }
+
+        const orderList=allOrders.map((order)=>({
+          id:order.orderId,
+          customer:order.customerFirstName+" "+order.customerLastName,
+          total:Number(order.total),
+          date:order.date.slice(0,10),
+          status:order.shippingStatus
+        }));
+
+        setOrders(orderList);
+        setError("");
+      }catch(err){
+        console.log(err);
+        setError(err.response?.data?.message || "Failed to load orders.");
+      }
+
+      setLoading(false);
+    }
+
+    loadOrders();
+  },[token]);
 
   const filtered=orders.filter((order)=>{
-    const matchSearch=order.customer.toLowerCase().includes(search.toLowerCase()) ||
-      order.game.toLowerCase().includes(search.toLowerCase());
-
-    const matchDate=date==="" || order.date===date;
+    const matchSearch=order.customer.toLowerCase().includes(search.toLowerCase())||order.id.toLowerCase().includes(search.toLowerCase());
+    const matchDate=date===""||order.date===date;
 
     return matchSearch && matchDate;
   });
@@ -33,56 +77,48 @@ function AdminSales(){
         <h2>All Orders</h2>
 
         <div className="sales-filters">
-          <input
-            type="text"
-            placeholder="Search customer or game..."
-            value={search}
-            onChange={(e)=>setSearch(e.target.value)}
-          />
+          <input type="text"placeholder="Search customer or order ID..." value={search} onChange={(e)=>setSearch(e.target.value)}/>
 
-          <input
-            type="date"
-            value={date}
-            onChange={(e)=>setDate(e.target.value)}
-          />
+          <input type="date" value={date} onChange={(e)=>setDate(e.target.value)}/>
 
           <button type="button" onClick={()=>setDate("")}>
             Clear Date
           </button>
         </div>
 
-        <table className="sales-table">
-          <thead>
-            <tr>
-              <th>Order ID</th>
-              <th>Customer</th>
-              <th>Game</th>
-              <th>Quantity</th>
-              <th>Unit Price</th>
-              <th>Total</th>
-              <th>Date</th>
-              <th>Status</th>
-            </tr>
-          </thead>
+        {loading && <p>Loading orders...</p>}
+        {error!=="" && <p>{error}</p>}
 
-          <tbody>
-            {filtered.map((order)=>(
-              <tr key={order.id}>
-                <td>#{order.id}</td>
-                <td>{order.customer}</td>
-                <td>{order.game}</td>
-                <td>{order.quantity}</td>
-                <td>${order.price.toFixed(2)}</td>
-                <td>${(order.price*order.quantity).toFixed(2)}</td>
-                <td>{order.date}</td>
-                <td>{order.status}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        {!loading && error==="" && (
+          <>
+            <table className="sales-table">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Customer</th>
+                  <th>Total</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
 
-        {filtered.length===0 && (
-          <p>No orders found.</p>
+              <tbody>
+                {filtered.map((order)=>(
+                  <tr key={order.id}>
+                    <td>#{order.id}</td>
+                    <td>{order.customer}</td>
+                    <td>${order.total.toFixed(2)}</td>
+                    <td>{order.date}</td>
+                    <td>{order.status}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            {filtered.length===0 && (
+              <p>No orders found.</p>
+            )}
+          </>
         )}
       </div>
     </main>
