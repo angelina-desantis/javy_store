@@ -1,12 +1,13 @@
 import {useState} from "react";
 import "./AdminCustomers.css";
 
+// Displays the customer list and allows admins to search and view customers.
 function AdminCustomers({customers,onViewCustomer}){
   const [search,setSearch]=useState("");
 
+  // Filter customers by name or email.
   const filtered=customers.filter((customer)=>{
-    return customer.name.toLowerCase().includes(search.toLowerCase()) ||
-      customer.email.toLowerCase().includes(search.toLowerCase());
+    return customer.name.toLowerCase().includes(search.toLowerCase())||customer.email.toLowerCase().includes(search.toLowerCase());
   });
 
   return (
@@ -32,8 +33,9 @@ function AdminCustomers({customers,onViewCustomer}){
           </thead>
 
           <tbody>
+            {/*map to display filtered customer as a row in the table */}
             {filtered.map((customer)=>(
-              <tr key={customer.id}>
+                <tr key={customer.id}>
                 <td>{customer.name}</td>
                 <td>{customer.email}</td>
                 <td>{customer.orders}</td>

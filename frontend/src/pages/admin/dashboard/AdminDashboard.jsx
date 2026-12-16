@@ -17,8 +17,7 @@ function AdminDashboard({games,customers}){
   const [error,setError]=useState("");
   const [token]=useLocalStorage("token",null);
 
-  useEffect(()=>{
-    async function loadOrders(){
+  useEffect(()=>{async function loadOrders(){
       if(!token){
         setError("Please log in with an admin account.");
         setLoading(false);
@@ -26,23 +25,25 @@ function AdminDashboard({games,customers}){
       }
 
       try{
-        let page=0;
         let allOrders=[];
-        let hasMore=true;
+        let page=0;
+        let total=0;
+        let received=0;
 
-        while(hasMore){
+        // Get all pages of orders from the backend.
+        do{
           const res=await authClient.get("orders/admin",{
             params:{page:page,size:100},
             headers:{Authorization:`Bearer ${token}`}
           });
 
           const data=res.data.data;
-          allOrders=[...allOrders,...data.content];
 
-          hasMore=allOrders.length<data.totalElements &&
-            data.content.length>0;
+          received=data.content.length;
+          allOrders=allOrders.concat(data.content);
+          total=data.totalElements;
           page++;
-        }
+        }while(allOrders.length<total&&received>0);
 
         const orderList=allOrders.map((order)=>({
           id:order.orderId,
@@ -72,7 +73,12 @@ function AdminDashboard({games,customers}){
   }
 
   //Show the five newest orders.
-  const recentOrders=[...orders].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,5);
+  const sortedOrders=orders.slice();
+  sortedOrders.sort(function(a,b){
+    return new Date(b.date)-new Date(a.date);
+  });
+
+  const recentOrders=sortedOrders.slice(0,5);
 
   return (
     <main className="admin-dashboard">

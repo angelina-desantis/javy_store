@@ -8,12 +8,11 @@ import authClient from "../../api/auth/authClient.js";
 export default function AuthProvider({children}){
     const [user,setUser]=useLocalStorage("user",null);
     const [token,setToken]=useLocalStorage("token",null);
-    const [,setShoppingCart]=useLocalStorage("shopping_cart",null);
+    const [shoppingCart,setShoppingCart]=useLocalStorage("shopping_cart",null);
 
-    //Use one authentication status.
     const isAuthenticated=!!token;
 
-    //Fix JWT header and useEffect syntax.
+    //Fix JWT header and useEffect syntax
     useEffect(()=>{
         if(token){
             authClient.defaults.headers.common["Authorization"]=`Bearer ${token}`;
@@ -22,7 +21,7 @@ export default function AuthProvider({children}){
         }
     },[token]);
 
-    // Login with email and store the correct backend response.
+    //Login with email and store the correct backend response
     const userLogin=useCallback(async(email,password)=>{
         try{
             const result=await login(email,password);
@@ -37,12 +36,12 @@ export default function AuthProvider({children}){
         }catch(err){
             return {
                 success:false,
-                message:err.response?.data?.message || "Login failed."
+                message:err.response?.data?.message||"Login failed."
             };
         }
     },[setToken,setUser]);
 
-    //Match the backend signup request.
+    //Match the backend signup request
     const userReg=useCallback(async(firstName,lastName,email,password)=>{
         try{
             const result=await register(firstName,lastName,email,password);
@@ -57,12 +56,12 @@ export default function AuthProvider({children}){
         }catch(err){
             return {
                 success:false,
-                message:err.response?.data?.message || "Registration failed."
+                message:err.response?.data?.message||"Registration failed."
             };
         }
     },[setToken,setUser]);
 
-    //Clear local login data when logging out.
+    //Clear local login data when logging out
     const userLogout=useCallback(async()=>{
         try{
             const res=await logout(token);
@@ -78,14 +77,13 @@ export default function AuthProvider({children}){
         }catch(err){
             return {
                 success:false,
-                message:err.response?.data?.message || "Logout failed."
+                message:err.response?.data?.message||"Logout failed."
             };
         }
     },[token,setToken,setUser,setShoppingCart]);
 
     //Restore the user after refreshing the page.
-    useEffect(()=>{
-        async function restoreSession(){
+    useEffect(()=>{async function restoreSession(){
             if(!token){
                 setUser(null);
                 return;

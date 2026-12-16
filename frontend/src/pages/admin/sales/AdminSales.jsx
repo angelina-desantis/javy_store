@@ -20,23 +20,25 @@ function AdminSales(){
       }
 
       try{
-        let page=0;
         let allOrders=[];
-        let hasMore=true;
+        let page=0;
+        let total=0;
+        let received=0;
 
-        while(hasMore){
+        // Get all pages of orders from the backend.
+        do{
           const res=await authClient.get("orders/admin",{
-            params:{page:page,size:100},
-            headers:{Authorization:`Bearer ${token}`}
-          });
+          params:{page:page,size:100},
+          headers:{Authorization:`Bearer ${token}`}
+        });
 
-          const data=res.data.data;
-          allOrders=[...allOrders,...data.content];
+        const data=res.data.data;
 
-          hasMore=allOrders.length<data.totalElements &&
-            data.content.length>0;
-          page++;
-        }
+        received=data.content.length;
+        allOrders=allOrders.concat(data.content);
+        total=data.totalElements;
+        page++;
+      }while(allOrders.length<total&&received>0);
 
         const orderList=allOrders.map((order)=>({
           id:order.orderId,
@@ -58,7 +60,7 @@ function AdminSales(){
 
     loadOrders();
   },[token]);
-
+  // Filter orders by customer name ID or date
   const filtered=orders.filter((order)=>{
     const matchSearch=order.customer.toLowerCase().includes(search.toLowerCase())||order.id.toLowerCase().includes(search.toLowerCase());
     const matchDate=date===""||order.date===date;

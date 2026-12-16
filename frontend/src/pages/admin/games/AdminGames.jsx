@@ -5,7 +5,7 @@ import "./AdminGames.css";
 function AdminGames({games,onAddGame,onEditGame}){
   const [search,setSearch]=useState("");
   const [platform,setPlatform]=useState("All");
-
+  // Filter games by name and platform
   const filteredGames=[];
 
   for(let i=0;i<games.length;i++){
@@ -18,7 +18,7 @@ function AdminGames({games,onAddGame,onEditGame}){
     }
     filteredGames.push(game);
 }
-
+  // Count games that are in stock
   const inStock=games.filter((game)=>game.stock>0).length;
 
   return (
@@ -52,12 +52,7 @@ function AdminGames({games,onAddGame,onEditGame}){
         <h2>All Games</h2>
 
         <div className="games-filters">
-          <input
-            type="text"
-            placeholder="Search games..."
-            value={search}
-            onChange={(e)=>setSearch(e.target.value)}
-          />
+          <input type="text" placeholder="Search games..." value={search} onChange={(e)=>setSearch(e.target.value)}/>
 
           <select value={platform} onChange={(e)=>setPlatform(e.target.value)}>
             <option value="All">All Platforms</option>
@@ -78,19 +73,20 @@ function AdminGames({games,onAddGame,onEditGame}){
               <th>Action</th>
             </tr>
           </thead>
-
+          {/* Display each filtered game in a table row. */}
           <tbody>
             {filteredGames.map((game)=>(
               <tr key={game.name}>
                 <td>{game.name}</td>
                 <td>{game.platform}</td>
                 <td>${game.price.toFixed(2)}</td>
-                <td className={game.stock===0 ? "out-stock" : "in-stock"}>
+                <td className={game.stock===0 ? "out-stock" :"in-stock"}>
                   {game.stock}
                 </td>
-                <td><button type="button" className="edit-game" onClick={()=>onEditGame(game)}>Edit
-  </button>
-</td>
+                <td><button type="button" className="edit-game" onClick={()=>onEditGame(game)}>
+                  Edit
+                </button>
+                </td>
               </tr>
             ))}
           </tbody>

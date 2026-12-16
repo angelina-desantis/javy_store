@@ -9,22 +9,22 @@ function AddGame({onBack,onSave}){
   const [isActive,setIsActive]=useState(true);
 
   function handleSave(){
+    //check if input is valid
     if(gameId.trim()==="" || price==="" || stock===""){
       alert("Please fill in the required fields.");
       return;
     }
-    if(!/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(gameId.trim())){
+    if(gameId.trim().length!==36){
       alert("Please enter a valid Game ID.");
       return;
     }
 
-    if(!/^\d{1,4}(\.\d{1,2})?$/.test(String(price)) ||
-      Number(price)<=0){
+    if(Number(price)<=0 || Number(price)>9999.99){
       alert("Please enter a valid price.");
       return;
     }
 
-    if(!/^\d+$/.test(String(stock))){
+    if(Number(stock)<0||!Number.isInteger(Number(stock))){
       alert("Please enter a valid stock quantity.");
       return;
     }
@@ -50,36 +50,16 @@ function AddGame({onBack,onSave}){
 
       <div className="add-game-form">
         <h2>Game Information</h2>
-
+      
         {/*Select a game already in the database. */}
         <label>Game ID</label>
-        <input
-          type="text"
-          placeholder="Enter existing Game UUID"
-          value={gameId}
-          onChange={(e)=>setGameId(e.target.value)}
-        />
+        <input type="text" placeholder="Enter existing Game UUID" value={gameId} onChange={(e)=>setGameId(e.target.value)}/>
 
         <label>Price ($)</label>
-        <input
-          type="number"
-          placeholder="0.00"
-          min="0.01"
-          max="9999.99"
-          step="0.01"
-          value={price}
-          onChange={(e)=>setPrice(e.target.value)}
-        />
+        <input type="number" placeholder="0.00" min="0.01" max="9999.99" step="0.01" value={price} onChange={(e)=>setPrice(e.target.value)}/>
 
         <label>Stock Quantity</label>
-        <input
-          type="number"
-          placeholder="0"
-          min="0"
-          step="1"
-          value={stock}
-          onChange={(e)=>setStock(e.target.value)}
-        />
+        <input type="number" placeholder="0" min="0" step="1" value={stock} onChange={(e)=>setStock(e.target.value)}/>
 
         {/*Choose whether the game is available for purchase. */}
         <label>Status</label>

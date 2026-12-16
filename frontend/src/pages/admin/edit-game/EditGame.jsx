@@ -12,18 +12,17 @@ function EditGame({game,onBack,onSave}){
       return;
     }
 
-    if(!/^\d{1,4}(\.\d{1,2})?$/.test(String(price)) ||
-      Number(price)<=0){
+    if(!Number.isFinite(Number(price))||Number(price)<=0 || Number(price)>9999.99||String(price).split(".")[1]?.length>2){
       alert("Please enter a valid price.");
       return;
     }
 
-    if(!/^\d+$/.test(String(stock))){
+    if(Number(stock)<0||!Number.isInteger(Number(stock))){
       alert("Please enter a valid stock quantity.");
       return;
     }
 
-    // CHANGE: Save only fields supported by backend.
+    //Save fields supported by backend.
     onSave({
       ...game,
       price:Number(price),
@@ -46,25 +45,12 @@ function EditGame({game,onBack,onSave}){
         <h2>{game.name}</h2>
 
         <label>Price ($)</label>
-        <input
-          type="number"
-          min="0.01"
-          max="9999.99"
-          step="0.01"
-          value={price}
-          onChange={(e)=>setPrice(e.target.value)}
-        />
+        <input type="number" min="0.01" max="9999.99" step="0.01" value={price} onChange={(e)=>setPrice(e.target.value)}/>
 
         <label>Stock Quantity</label>
-        <input
-          type="number"
-          min="0"
-          step="1"
-          value={stock}
-          onChange={(e)=>setStock(e.target.value)}
-        />
+        <input type="number" min="0" step="1" value={stock} onChange={(e)=>setStock(e.target.value)}/>
 
-        {/* CHANGE: Add product active status. */}
+        {/*Add product active status. */}
         <label>Status</label>
         <select value={String(isActive)} onChange={(e)=>setIsActive(e.target.value==="true")}>
           <option value="true">Active</option>

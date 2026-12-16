@@ -3,7 +3,6 @@ import ReactDOM from "react-dom/client";
 import {useState,useEffect} from "react";
 import "../index.css";
 import "./AdminLayout.css";
-
 import AdminDashboard from "../pages/admin/dashboard/AdminDashboard";
 import AdminCustomers from "../pages/admin/customers/AdminCustomers";
 import AdminSidebar from "../components/admin/AdminSidebar";
@@ -12,50 +11,42 @@ import AddGame from "../pages/admin/add-game/AddGame";
 import EditGame from "../pages/admin/edit-game/EditGame";
 import CustomerDetails from "../pages/admin/customers/CustomerDetails";
 import AdminSales from "../pages/admin/sales/AdminSales";
-
-// CHANGE: Import backend client and saved token.
 import authClient from "../api/auth/authClient.js";
 import {useLocalStorage} from "../hooks/useLocalStorage.js";
 
 function AdminApp(){
+  // Store the current page, selected items and backend data.
   const [page,setPage]=useState("games");
   const [selectedGame,setSelectedGame]=useState(null);
   const [selectedCustomer,setSelectedCustomer]=useState(null);
   const [token]=useLocalStorage("token",null);
-
   const [customers,setCustomers]=useState([]);
-
-  //Start with an empty list instead of mock games
   const [games,setGames]=useState([]);
   const [error,setError]=useState("");
 
-  // Load admin inventory from backend
-  useEffect(()=>{
-  async function loadGames(){
+  //Load all catalog games from the backend
+  useEffect(()=>{async function loadGames(){
     if(!token){
       setError("Please log in with an admin account.");
       return;
     }
-
     try{
-      let page=0;
       let allGames=[];
-      let hasMore=true;
-
-      while(hasMore){
+      let page=0;
+      let total=0;
+      let received=0;
+      //Get all pages of games
+      do{
         const res=await authClient.get("admin/catalog/filter",{
-          params:{page:page,size:100},
-          headers:{Authorization:`Bearer ${token}`}
-        });
-
-        const data=res.data.data;
-        allGames=[...allGames,...data.content];
-
-        hasMore=allGames.length<data.totalElements &&
-          data.content.length>0;
-        page++;
-      }
-
+        params:{page:page,size:100},
+        headers:{Authorization:`Bearer ${token}`}
+      });
+      const data=res.data.data;
+      received=data.content.length;
+      allGames=allGames.concat(data.content);
+      total=data.totalElements;
+      page++;
+    }while(allGames.length<total&&received>0);
       const gameList=allGames.map((item)=>({
         id:item.catalogId,
         gameId:item.gameId,
@@ -67,7 +58,6 @@ function AdminApp(){
         description:item.summary,
         isActive:item.isActive
       }));
-
       setGames(gameList);
       setError("");
     }catch(err){
@@ -75,41 +65,39 @@ function AdminApp(){
       setError(err.response?.data?.message || "Failed to load games.");
     }
   }
-
   loadGames();
 },[token]);
 
+  //Load customer accounts from the backend.
   useEffect(()=>{async function loadCustomers(){
       if(!token){
         return;
       }
-
       try{
-        let page=0;
         let allUsers=[];
-        let hasMore=true;
-
-        while(hasMore){
+        let page=0;
+        let total=0;
+        let received=0;
+        // Get all pages of users.
+        do{
           const res=await authClient.get("users/admin",{
-            params:{page:page,size:100},
-            headers:{Authorization:`Bearer ${token}`}
-          });
+          params:{page:page,size:100},
+          headers:{Authorization:`Bearer ${token}`}
+        });
 
-          const data=res.data.data;
-          allUsers=[...allUsers,...data.content];
-
-          hasMore=allUsers.length<data.totalElements &&
-            data.content.length>0;
-          page++;
-        }
-
+        const data=res.data.data;
+        received=data.content.length;
+        allUsers=allUsers.concat(data.content);
+        total=data.totalElements;
+        page++;
+      }while(allUsers.length<total&&received>0);
+        // Keep customer accounts and format their information.
         const customerList=allUsers.filter((user)=>user.role==="CUSTOMER").map((user)=>({
             id:user.id,
             name:user.firstName+" "+user.lastName,
             email:user.email,
             orders:"—"
           }));
-
         setCustomers(customerList);
       }catch(err){
         console.log(err);
@@ -118,26 +106,22 @@ function AdminApp(){
     }
     loadCustomers();
   },[token]);
-
+  // Open the selected customer's details page
   function viewCustomer(customer){
     setSelectedCustomer(customer);
     setPage("customer-details");
   }
-
+  // Open the edit page for the selected game
   function editGame(game){
     setSelectedGame(game);
     setPage("edit");
   }
-
+  // Add a new game to the catalog.
   async function addGame(newGame){
   try{
-    const res=await authClient.post(
-      "admin/catalog",
-      newGame,
-      {
+    const res=await authClient.post("admin/catalog",newGame,{
         headers:{Authorization:`Bearer ${token}`}
-      }
-    );
+      });
 
     if(res.data.success){
       const item=res.data.data;
@@ -154,7 +138,7 @@ function AdminApp(){
         isActive:item.isActive
       };
 
-      setGames([...games,game]);
+      setGames(games.concat(game));
       setPage("games");
       alert("Game added successfully.");
     }
@@ -163,32 +147,31 @@ function AdminApp(){
     alert(err.response?.data?.message || "Failed to add game.");
   }
 }
-
+  // Update a game's price stock and status.
   async function updateGame(updatedGame){
   const data={
     price:updatedGame.price,
     quantity:updatedGame.stock,
     isActive:updatedGame.isActive};
   try{
-    const res=await authClient.patch(
-      "admin/catalog/"+updatedGame.id,data,
-      {
+    const res=await authClient.patch("admin/catalog/"+updatedGame.id,data,{
         headers:{Authorization:`Bearer ${token}`}
-      }
-    );
+      });
 
-    if(res.data.success){setGames(games.map((game)=>game.id===updatedGame.id?updatedGame:game));
+    if(res.data.success){
+      setGames(games.map((game)=>
+      game.id===updatedGame.id?updatedGame:game));
       setPage("games");
       alert("Game updated successfully.");
     }
   }catch(err){
     console.log(err);
-    alert("Failed to update game.");
+    alert(err.response?.data?.message||"Failed to update game.");
   }
 }
-
+    //Update a customer's first and last name.
     async function updateCustomer(updatedCustomer){
-    const names=updatedCustomer.name.trim().split(/\s+/);
+    const names=updatedCustomer.name.trim().split(" ");
     const firstName=names[0];
     const lastName=names.slice(1).join(" ");
 
@@ -198,16 +181,13 @@ function AdminApp(){
     }
 
     try{
-      const res=await authClient.put(
-        "users/admin/"+updatedCustomer.id,
+      const res=await authClient.put("users/admin/"+updatedCustomer.id,
         {
           firstName:firstName,
-          lastName:lastName
-        },
+          lastName:lastName},
         {
           headers:{Authorization:`Bearer ${token}`}
-        }
-      );
+        });
 
       if(res.data.success){
         setCustomers(customers.map((customer)=>
@@ -231,46 +211,21 @@ function AdminApp(){
     <div className="admin-layout">
       <AdminSidebar page={page} setPage={setPage}/>
 
-      {page==="games" && (
+      {page==="games"&& (
         <>
           {error!=="" && <p>{error}</p>}
-          <AdminGames
-            games={games}
-            onAddGame={()=>setPage("add")}
-            onEditGame={editGame}
-          />
+          <AdminGames games={games} onAddGame={()=>setPage("add")} onEditGame={editGame}/>
         </>
       )}
 
-      {page==="add" && (
-        <AddGame onBack={()=>setPage("games")} onSave={addGame}/>
-      )}
+      {page==="add" &&(<AddGame onBack={()=>setPage("games")} onSave={addGame}/>)}
+      {page==="edit" &&(<EditGame game={selectedGame} onBack={()=>setPage("games")} onSave={updateGame}/>)}
 
-      {page==="edit" && (
-        <EditGame
-          game={selectedGame}
-          onBack={()=>setPage("games")}
-          onSave={updateGame}
-        />
-      )}
+      {page==="customers" &&( <AdminCustomers customers={customers} onViewCustomer={viewCustomer}/>)}
+      {page==="customer-details" &&( <CustomerDetails customer={selectedCustomer} onBack={()=>setPage("customers")} onSave={updateCustomer}/>)}
 
-      {page==="customers" && (
-        <AdminCustomers customers={customers} onViewCustomer={viewCustomer}/>
-      )}
-
-      {page==="customer-details" && (
-        <CustomerDetails
-          customer={selectedCustomer}
-          onBack={()=>setPage("customers")}
-          onSave={updateCustomer}
-        />
-      )}
-
-      {page==="sales" && <AdminSales/>}
-
-      {page==="dashboard" && (
-        <AdminDashboard games={games} customers={customers}/>
-      )}
+      {page==="sales" &&<AdminSales/>}
+      {page==="dashboard" &&(<AdminDashboard games={games} customers={customers}/>)}
     </div>
   );
 }

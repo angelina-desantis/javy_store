@@ -10,12 +10,13 @@ function CustomerDetails({customer,onBack,onSave}){
   const [email,setEmail]=useState(customer.email);
   const [token]=useLocalStorage("token",null);
 
-  // CHANGE: Store real customer orders.
+  //Store real customer orders
   const [history,setHistory]=useState([]);
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState("");
 
-  // CHANGE: Get purchase history from backend.
+  //Loads the selected customer's purchase history from the backend.
+  //It gets all pages of orders and updates the table.
   useEffect(()=>{async function loadOrders(){
       if(!token){
         setError("Please log in with an admin account.");
@@ -25,25 +26,24 @@ function CustomerDetails({customer,onBack,onSave}){
       setLoading(true);
       setError("");
       try{
-        let page=0;
         let allOrders=[];
-        let hasMore=true;
+        let page=0;
+        let total=0;
+        let received=0;
+        //do-while loop to get all pages of orders. Each time add the new orders to the array using concat
+        do{
+          const res=await authClient.get("orders/admin/user/"+customer.id,{
+          params:{page:page,size:100},
+          headers:{Authorization:`Bearer ${token}`}
+        });
 
-        while(hasMore){
-          const res=await authClient.get(
-            "orders/admin/user/"+customer.id,
-            {
-              params:{page:page,size:100},
-              headers:{Authorization:`Bearer ${token}`}
-            }
-          );
+        const data=res.data.data;
+        received=data.content.length;
 
-          const data=res.data.data;
-          allOrders=[...allOrders,...data.content];
-
-          hasMore=allOrders.length<data.totalElements&&data.content.length>0;
-          page++;
-        }
+        allOrders=allOrders.concat(data.content);
+        total=data.totalElements;
+        page++;
+      }while(allOrders.length<total&&received>0);
 
         const orderList=allOrders.map((order)=>({
           id:order.orderId,
@@ -63,20 +63,25 @@ function CustomerDetails({customer,onBack,onSave}){
 
     loadOrders();
   },[customer.id,token]);
-
+    //handle change n save customers name
     async function handleSave(){
     if(!name.trim()){
       alert("Please enter a name.");
       return;
     }
-
     const success=await onSave({...customer,name:name.trim()});
 
     if(success){
       setEditing(false);
     }
   }
+  let totalOrders=history.length;
 
+  if(loading){
+    totalOrders="Loading...";
+  }else if(error){
+    totalOrders="—";
+  }
   return (
     <main className="customer-details">
       <div className="customers-header">
@@ -114,7 +119,7 @@ function CustomerDetails({customer,onBack,onSave}){
             <p>Name: {customer.name}</p>
             <p>Email: {customer.email}</p>
             <p>Customer ID: {customer.id}</p>
-            <p>Total Orders: {loading?"Loading...":error?"—":history.length}</p>
+            <p>Total Orders: {totalOrders}</p>
 
             <button type="button" className="customer-edit-btn" onClick={()=>setEditing(true)}>
               Edit Customer
@@ -126,10 +131,10 @@ function CustomerDetails({customer,onBack,onSave}){
       <div className="customer-history">
         <h2>Purchase History</h2>
 
-        {loading && <p>Loading orders...</p>}
-        {error!=="" && <p>{error}</p>}
+        {loading &&<p>Loading orders...</p>}
+        {error!=="" &&<p>{error}</p>}
 
-        {!loading && error==="" && (
+        {!loading && error==="" &&(
           <>
             <table className="customers-table">
               <thead>

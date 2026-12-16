@@ -1,5 +1,5 @@
 import wishlistClient from "./wishlistClient.js";
-
+//uses wishlistClient to send requests to the backend
 
 export function getWishlist(){
     return wishlistClient.get("wishlists/me");
