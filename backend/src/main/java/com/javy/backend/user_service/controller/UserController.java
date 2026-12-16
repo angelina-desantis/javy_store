@@ -1,12 +1,10 @@
 package com.javy.backend.user_service.controller;
 
 import com.javy.backend.shared.dto.ApiResult;
-import com.javy.backend.shared.exceptions.UnauthorizedException;
 import com.javy.backend.user_service.dto.request.UpdateProfileRequest;
 import com.javy.backend.user_service.dto.response.UserResponse;
 
 import com.javy.backend.user_service.service.UserService;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
 import org.springframework.http.ResponseEntity;
@@ -116,23 +114,5 @@ public class UserController {
         return ResponseEntity.ok(
                 ApiResult.success("User profile successfully updated.", response)
         );
-    }
-
-    /**
-     * Extracts the JWT from the request's Authorization header.
-     *
-     * @param request the HTTP request containing the Authorization header
-     * @return the extracted JWT
-     * @throws UnauthorizedException if the Authorization header is missing or malformed
-     */
-    private String extractToken(HttpServletRequest request) {
-        String authorization = request.getHeader("Authorization");
-
-        if (authorization == null || !authorization.startsWith("Bearer ")
-                || authorization.substring(7).isBlank()) {
-            throw new UnauthorizedException("A valid Bearer token is required.");
-        }
-
-        return authorization.substring(7);
     }
 }

@@ -4,6 +4,7 @@ import com.javy.backend.cart_service.model.Cart;
 import com.javy.backend.cart_service.model.CartItem;
 import com.javy.backend.cart_service.repository.CartRepository;
 import com.javy.backend.catalog_service.model.Catalog;
+import com.javy.backend.catalog_service.repository.CatalogRepository;
 import com.javy.backend.order_service.dto.request.CheckoutRequest;
 import com.javy.backend.order_service.dto.response.CheckoutResponse;
 import com.javy.backend.order_service.dto.response.OrderDetailedResponse;
@@ -14,6 +15,7 @@ import com.javy.backend.order_service.model.OrderItem;
 import com.javy.backend.order_service.model.OrderItemId;
 import com.javy.backend.order_service.repository.OrderItemRepository;
 import com.javy.backend.order_service.repository.OrderRepository;
+import com.javy.backend.shared.config.StoreTimeZone;
 import com.javy.backend.shared.exceptions.BadRequestException;
 import com.javy.backend.shared.exceptions.NotFoundException;
 import com.javy.backend.user_service.dto.request.BillingAddressRequest;
@@ -35,10 +37,16 @@ import com.javy.backend.user_service.service.CardService;
 import com.javy.backend.user_service.service.ShippingAddressService;
 import jakarta.transaction.Transactional;
 import org.jspecify.annotations.NonNull;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Instant;
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -59,6 +67,9 @@ public class OrderService {
     private final ShippingAddressService shippingService;
     private final BillingAddressService billingService;
     private final CardService cardService;
+    private final CatalogRepository catalogRepo;
+    private final StoreTimeZone storeTimeZone;
+    private final PaymentService paymentService;
 
     public OrderService(OrderRepository orderRepo,
                         OrderItemRepository orderItemRepo,
@@ -69,7 +80,10 @@ public class OrderService {
                         CardRepository cardRepo,
                         ShippingAddressService shippingService,
                         BillingAddressService billingService,
-                        CardService cardService
+                        CardService cardService,
+                        CatalogRepository catalogRepo,
+                        StoreTimeZone storeTimeZone,
+                        PaymentService paymentService
     ) {
         this.orderRepo = orderRepo;
         this.orderItemRepo = orderItemRepo;
@@ -81,6 +95,9 @@ public class OrderService {
         this.shippingService = shippingService;
         this.billingService = billingService;
         this.cardService = cardService;
+        this.catalogRepo = catalogRepo;
+        this.storeTimeZone = storeTimeZone;
+        this.paymentService = paymentService;
     }
 
 
@@ -312,6 +329,10 @@ public class OrderService {
             card = isDefaultCard(userId, checkoutRequest.cardId(), checkoutRequest.cardRequest());
         }
 
+        //Charge the card. If it is declined, the whole checkout is rolled back:
+        //no order is made, stock and the cart stay the same, and a new card is not saved
+        paymentService.authorize(card);
+
         //Create a new order
         Order newOrder = new Order();
         //set the new order
@@ -426,6 +447,112 @@ public class OrderService {
 
         Order order = orderRepo.findByUserIdAndOrderId(userId, orderId).orElseThrow(() -> new NotFoundException("Order cannot be found"));
         return OrderDetailedResponse.from(order);
+    }
+
+    /**
+     * Gets any order by its id, no matter which user placed it. Admin only.
+     *
+     * @param orderId the order's id
+     * @return the order's details
+     * @throws NotFoundException if the order does not exist
+     */
+    @Transactional
+    public OrderDetailedResponse getOrderByIdForAdmin(UUID orderId) {
+        Order order = orderRepo.findById(orderId).orElseThrow(() -> new NotFoundException("Order cannot be found"));
+        return OrderDetailedResponse.from(order);
+    }
+
+    /**
+     * Gets all orders, newest first. Admin only.
+     *
+     * @param from the start date, or null for no start date
+     * @param to the end date, or null for no end date
+     * @param pageable the page number and size
+     * @return a page of orders
+     */
+    @Transactional
+    public Page<OrderResponse> getAllOrders(LocalDate from, LocalDate to, Pageable pageable) {
+        DateBounds bounds = resolveDateBounds(from, to);
+        return orderRepo.findByDateGreaterThanEqualAndDateLessThan(bounds.start(), bounds.end(), newestFirst(pageable))
+                .map(OrderResponse::from);
+    }
+
+    /**
+     * Gets a user's orders, newest first. Admin only.
+     *
+     * @param userId the user's id
+     * @param from the start date, or null for no start date
+     * @param to the end date, or null for no end date
+     * @param pageable the page number and size
+     * @return a page of the user's orders
+     * @throws NotFoundException if the user does not exist
+     */
+    @Transactional
+    public Page<OrderResponse> getOrdersByUserId(UUID userId, LocalDate from, LocalDate to, Pageable pageable) {
+        DateBounds bounds = resolveDateBounds(from, to);
+        if (!userRepo.existsById(userId)) {
+            throw new NotFoundException("User cannot be found");
+        }
+        return orderRepo.findByUserIdAndDateGreaterThanEqualAndDateLessThan(
+                        userId, bounds.start(), bounds.end(), newestFirst(pageable))
+                .map(OrderResponse::from);
+    }
+
+    /**
+     * Gets the orders that include a catalog listing, newest first. Admin only.
+     *
+     * @param catalogId the catalog listing's id
+     * @param from the start date, or null for no start date
+     * @param to the end date, or null for no end date
+     * @param pageable the page number and size
+     * @return a page of orders
+     * @throws NotFoundException if the catalog listing does not exist
+     */
+    @Transactional
+    public Page<OrderResponse> getOrdersByCatalogId(UUID catalogId, LocalDate from, LocalDate to, Pageable pageable) {
+        DateBounds bounds = resolveDateBounds(from, to);
+        if (!catalogRepo.existsById(catalogId)) {
+            throw new NotFoundException("Catalog listing cannot be found");
+        }
+        return orderRepo.findByCatalogId(catalogId, bounds.start(), bounds.end(), newestFirst(pageable))
+                .map(OrderResponse::from);
+    }
+
+    /** Used when no start date is given. */
+    private static final Instant OPEN_START = Instant.parse("1970-01-01T00:00:00Z");
+
+    /** Used when no end date is given. */
+    private static final Instant OPEN_END = Instant.parse("9999-01-01T00:00:00Z");
+
+    /**
+     * Turns the from and to dates into start and end times in the store's time zone.
+     *
+     * @throws BadRequestException if from is after to
+     */
+    private DateBounds resolveDateBounds(LocalDate from, LocalDate to) {
+        if (from != null && to != null && from.isAfter(to)) {
+            throw new BadRequestException("from must be on or before to");
+        }
+        return new DateBounds(
+                from == null ? OPEN_START : storeTimeZone.startOf(from),
+                to == null ? OPEN_END : storeTimeZone.endOf(to)
+        );
+    }
+
+    /** The start and end times of a date filter (end not included). */
+    private record DateBounds(Instant start, Instant end) {
+    }
+
+    /**
+     * Sorts orders by date, newest first. The order id is used as a tie-breaker
+     * so the pages stay in the same order.
+     */
+    private Pageable newestFirst(Pageable pageable) {
+        return PageRequest.of(
+                pageable.getPageNumber(),
+                pageable.getPageSize(),
+                Sort.by(Sort.Order.desc("date"), Sort.Order.asc("orderId"))
+        );
     }
 
 
