@@ -72,3 +72,31 @@
 .dashboard-table td{
   color:var(--text-h);
 }
+.dashboard-orders-hint{
+  font-size:16px;
+  font-weight:400;
+  color:var(--text);
+}
+
+.dashboard-pagination{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  margin-top:20px;
+  color:var(--text);
+}
+
+.dashboard-pagination button{
+  background:var(--button-secondary);
+  color:var(--text-h);
+  border:none;
+  border-radius:8px;
+  padding:12px 20px;
+  cursor:pointer;
+}
+
+.dashboard-pagination button:disabled{
+  opacity:0.4;
+  cursor:not-allowed;
+}

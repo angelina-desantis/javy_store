@@ -3,6 +3,9 @@ import "./AdminDashboard.css";
 import authClient from "../../../api/auth/authClient.js";
 import {useLocalStorage} from "../../../hooks/useLocalStorage.js";
 
+// Number of orders shown per page in the orders table.
+const ORDERS_PER_PAGE=5;
+
 function AdminDashboard({games,customers}){
   /*
   const orders=[
@@ -16,6 +19,7 @@ function AdminDashboard({games,customers}){
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState("");
   const [token]=useLocalStorage("token",null);
+  const [currentPage,setCurrentPage]=useState(0);
 
   useEffect(()=>{async function loadOrders(){
       if(!token){
@@ -72,13 +76,17 @@ function AdminDashboard({games,customers}){
     revenue=revenue+orders[i].total;
   }
 
-  //Show the five newest orders.
+  //Sort orders newest first.
   const sortedOrders=orders.slice();
   sortedOrders.sort(function(a,b){
     return new Date(b.date)-new Date(a.date);
   });
 
-  const recentOrders=sortedOrders.slice(0,5);
+  //Split the sorted orders into pages and show the current one.
+  const totalPages=Math.max(1,Math.ceil(sortedOrders.length/ORDERS_PER_PAGE));
+  const page=Math.min(currentPage,totalPages-1);
+  const pageStart=page*ORDERS_PER_PAGE;
+  const recentOrders=sortedOrders.slice(pageStart,pageStart+ORDERS_PER_PAGE);
 
   return (
     <main className="admin-dashboard">
@@ -110,7 +118,7 @@ function AdminDashboard({games,customers}){
       </div>
 
       <div className="dashboard-orders">
-        <h2>Recent Orders</h2>
+        <h2>Orders <span className="dashboard-orders-hint">(newest first)</span></h2>
 
         {loading && <p>Loading orders...</p>}
         {error!=="" && <p>{error}</p>}
@@ -138,6 +146,20 @@ function AdminDashboard({games,customers}){
             </table>
 
             {recentOrders.length===0 && <p>No orders found.</p>}
+
+            {sortedOrders.length>ORDERS_PER_PAGE && (
+              <div className="dashboard-pagination">
+                <button type="button" onClick={()=>setCurrentPage(page-1)} disabled={page===0}>
+                  Previous
+                </button>
+                <span>
+                  Page {page+1} of {totalPages} · showing {pageStart+1}–{pageStart+recentOrders.length} of {sortedOrders.length}
+                </span>
+                <button type="button" onClick={()=>setCurrentPage(page+1)} disabled={page>=totalPages-1}>
+                  Next
+                </button>
+              </div>
+            )}
           </>
         )}
       </div>
