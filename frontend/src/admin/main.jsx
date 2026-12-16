@@ -124,7 +124,7 @@ function AdminApp(){
     setPage("order-details");
   }
   // Add a new game to the catalog.
-  async function addGame(newGame){
+async function addGame(newGame){
   try{
     const res=await authClient.post("admin/catalog",newGame,{
         headers:{Authorization:`Bearer ${token}`}
@@ -153,7 +153,7 @@ function AdminApp(){
   }
 }
   // Update a game's price stock and status.
-  async function updateGame(updatedGame){
+async function updateGame(updatedGame){
   const data={
     price:updatedGame.price,
     quantity:updatedGame.stock,
@@ -175,7 +175,7 @@ function AdminApp(){
   }
 }
     //Update a customer's first and last name.
-    async function updateCustomer(updatedCustomer){
+  async function updateCustomer(updatedCustomer){
     const names=updatedCustomer.name.trim().split(" ");
     const firstName=names[0];
     const lastName=names.slice(1).join(" ");
@@ -215,7 +215,6 @@ function AdminApp(){
   return (
     <div className="admin-layout">
       <AdminSidebar page={page} setPage={setPage}/>
-
       {page==="games"&& (
         <>
           {error!=="" && <p>{error}</p>}
@@ -236,7 +235,4 @@ function AdminApp(){
     </div>
   );
 }
-
-ReactDOM.createRoot(document.getElementById("root")).render(
-  <AdminApp/>
-);
+ReactDOM.createRoot(document.getElementById("root")).render(<AdminApp/>);
