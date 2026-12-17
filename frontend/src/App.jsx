@@ -28,7 +28,9 @@ import {useDialog} from "./hooks/useDialog.js";
 
 function App(){
     const {showMessage}=useDialog();
-    const {isAuthenticated,token}=useAuth();
+    const {isAuthenticated,token,user}=useAuth();
+    //Admins only use the admin panel, so send them there from any store page
+    const isAdmin=user?.role==="ADMIN";
     const [cart,setCart]=useState([]);
     //Tax rate from the backend (ex. 0.13)
     const [taxRate,setTaxRate]=useState(null);
@@ -57,6 +59,12 @@ function App(){
             setGuestCartId(null);
         }
     },[isAuthenticated,guestCartId,setGuestCartId]);
+
+    useEffect(()=>{
+        if(isAdmin){
+            window.location.replace("/admin.html");
+        }
+    },[isAdmin]);
 
     //Load cart from backend
     useEffect(()=>{async function loadCart(){
@@ -94,9 +102,13 @@ function App(){
         }
     }
 
+    //Show nothing while an admin is being sent to the admin panel
+    if(isAdmin){
+        return null;
+    }
+
     return (
         <Routes>
-            {/* Catalog is the home page, old addresses go there too */}
             <Route path="/" element={<Catalog addToCart={addToCart}/>}/>
             <Route path="/home" element={<Navigate to="/" replace/>}/>
             <Route path="/catalog" element={<Navigate to="/" replace/>}/>
@@ -109,10 +121,8 @@ function App(){
             <Route path="/registration/shipping" element={<RegistrationShippingInfo/>}/>
 
             <Route path="/product/:id" element={<Product addToCart={addToCart}/>}/>
-            {/* Reviews are written on the product page now */}
             <Route path="/product_review" element={<Navigate to="/" replace/>}/>
 
-            {/* Checkout is one page now, old step addresses go there */}
             <Route path="/checkout" element={<Checkout cart={cart} taxRate={taxRate} setCart={setCart}/>}/>
             <Route path="/checkout/billing" element={<Navigate to="/checkout" replace/>}/>
             <Route path="/checkout/shipping" element={<Navigate to="/checkout" replace/>}/>

@@ -6,6 +6,8 @@ import com.javy.backend.auth_service.service.JWTAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.authorization.AuthorizationDecision;
 
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -78,8 +80,7 @@ public class SecurityConfig {
                                 //search and filter endpoints
                                 "/api/catalog",
                                 "/api/catalog/**",
-                                "/api/games/filter",
-                                "/api/cart/**"
+                                "/api/games/filter"
                         ).permitAll()
                         //game reviews are public
                         .requestMatchers(HttpMethod.GET, "/api/reviews/catalog/**").permitAll()
@@ -88,6 +89,22 @@ public class SecurityConfig {
                                 "/api/users/admin/**",
                                 "/api/orders/admin/**"
                         ).hasRole("ADMIN")
+                        .requestMatchers("/api/cart/**").access((authentication, context) ->
+                                new AuthorizationDecision(!isAdmin(authentication.get())))
+                        //customer only endpoints
+                        .requestMatchers(
+                                "/api/cards/**",
+                                "/api/billing-addresses/**",
+                                "/api/shipping-addresses/**",
+                                "/api/wishlists/**",
+                                "/api/orders/checkout",
+                                "/api/orders/history",
+                                "/api/reviews/me"
+                        ).hasRole("CUSTOMER")
+                        .requestMatchers(HttpMethod.GET, "/api/orders/*").hasRole("CUSTOMER")
+                        .requestMatchers(HttpMethod.POST, "/api/reviews").hasRole("CUSTOMER")
+                        .requestMatchers(HttpMethod.PUT, "/api/reviews/*").hasRole("CUSTOMER")
+                        .requestMatchers(HttpMethod.DELETE, "/api/reviews/*").hasRole("CUSTOMER")
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(
@@ -96,6 +113,17 @@ public class SecurityConfig {
                 );
 
         return http.build();
+    }
+
+    /**
+     * Checks whether a request comes from a signed-in admin.
+     *
+     * @param authentication the current authentication, which may be anonymous or null
+     * @return true if the user has the ADMIN role
+     */
+    private static boolean isAdmin(Authentication authentication) {
+        return authentication != null && authentication.getAuthorities().stream()
+                .anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority()));
     }
 
     /**
