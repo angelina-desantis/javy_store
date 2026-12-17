@@ -147,7 +147,8 @@ public class CartService {
      *       it is ignored and the user's own cart is returned.</li>
      *   <li>If the user has no cart, the guest cart becomes theirs.</li>
      *   <li>If the user already has a cart, the guest cart's items are merged
-     *       into it and the guest cart is deleted.</li>
+     *       into it and the guest cart is deleted. A game in both carts gets the
+     *       two quantities added together, but never more than the copies in stock.</li>
      * </ul>
      *
      * @param userId the signed-in user's id
@@ -181,7 +182,10 @@ public class CartService {
                     .findFirst();
 
             if (existing.isPresent()) {
-                existing.get().setQuantity(existing.get().getQuantity() + guestItem.getQuantity());
+                // Add the quantities, but don't ask for more copies than are in stock.
+                int combined = existing.get().getQuantity() + guestItem.getQuantity();
+                int stock = guestItem.getCatalog().getQuantity() == null ? combined : guestItem.getCatalog().getQuantity();
+                existing.get().setQuantity(Math.max(existing.get().getQuantity(), Math.min(combined, stock)));
             } else {
                 CartItem moved = new CartItem();
                 moved.setId(new CartItemId(target.getCartId(), catalogId));

@@ -274,8 +274,11 @@ function Checkout({cart,taxRate,setCart}){
         return page(
             <div className="checkout-message">
                 <h1>Log in to check out</h1>
-                <p>You need an account to place an order.</p>
-                <Link to="/login" className="checkout-primary">Log in</Link>
+                <p>You need an account to place an order. Your cart will be moved to your account and you'll come straight back here.</p>
+                <div className="checkout-message-actions">
+                    <Link to="/login?redirect=%2Fcheckout" className="checkout-primary">Log in</Link>
+                    <Link to="/registration?redirect=%2Fcheckout" className="confirm-secondary">Create an account</Link>
+                </div>
             </div>
         );
     }

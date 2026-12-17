@@ -50,6 +50,14 @@ function App(){
         }
     }
 
+    // Once logged in, the guest cart has been claimed by the account (see AuthProvider), so forget its id.
+    // Otherwise a guest cart already given to the account could be shown again after logging out.
+    useEffect(()=>{
+        if(isAuthenticated&&guestCartId){
+            setGuestCartId(null);
+        }
+    },[isAuthenticated,guestCartId,setGuestCartId]);
+
     //Load cart from backend
     useEffect(()=>{async function loadCart(){
             try{

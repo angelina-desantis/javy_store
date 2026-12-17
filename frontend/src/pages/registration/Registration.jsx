@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {useNavigate} from "react-router-dom";
+import {useNavigate,Link,useSearchParams} from "react-router-dom";
 import {useAuth} from "../../hooks/auth/useAuth.js";
 
 import "../../index.css";
@@ -8,11 +8,15 @@ import "./Registration.css";
 import "../login/Login.css";
 import CustTopbar from "../../components/topbar/CustTopbar";
 import {useDialog} from "../../hooks/useDialog.js";
+import {safeRedirect} from "../../utils/redirect.js";
 
 function Registration(){
     const {showMessage}=useDialog();
     const navigate=useNavigate();
     const {userReg}=useAuth();
+    // Set when signing up from checkout (?redirect=/checkout).
+    const [searchParams]=useSearchParams();
+    const redirect=safeRedirect(searchParams.get("redirect"));
 
     const [password,setPassword]=useState("");
     const [firstName,setFirstName]=useState("");
@@ -39,7 +43,9 @@ function Registration(){
         );
 
         if(result.success){
-            navigate("/registration/card");
+            // From checkout, go straight back: checkout asks for the card and addresses itself.
+            // Otherwise continue to the card and address steps.
+            navigate(redirect||"/registration/card");
         }else{
             showMessage("Couldn't create your account",result.message);
         }
@@ -62,7 +68,8 @@ function Registration(){
                 <label>Email Address</label>
                 <input type="text" value={email} onChange={(e)=>setEmail(e.target.value)}/>
 
-                <button type="button" onClick={processForm}>Next</button>
+                <button type="button" onClick={processForm}>{redirect?"Create Account":"Next"}</button>
+                <Link to={redirect?"/login?redirect="+encodeURIComponent(redirect):"/login"}>Already have an account? Log in</Link>
             </div>
         </main>
     );

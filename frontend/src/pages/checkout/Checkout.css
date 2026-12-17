@@ -373,6 +373,13 @@
     color: var(--text);
 }
 
+.checkout-message-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
 /* ---------- Order confirmation ---------- */
 
 .confirm-card {

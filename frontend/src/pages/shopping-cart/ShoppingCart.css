@@ -253,6 +253,10 @@
     font-size: 13px;
 }
 
+.cart-summary-note a {
+    color: var(--accent);
+}
+
 .cart-continue {
     color: var(--text);
     font-size: 14px;

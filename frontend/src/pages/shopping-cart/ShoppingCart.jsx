@@ -135,8 +135,10 @@ function ShoppingCart({cart,taxRate,onCartChange}){
                                 <button type="button" className="cart-primary" onClick={()=>navigate("/checkout")}>Proceed to Checkout</button>
                             ):(
                                 <>
-                                    <Link to="/login" className="cart-primary">Log in to Check Out</Link>
-                                    <p className="cart-summary-note">You need an account to place an order. Your cart is kept while you log in.</p>
+                                    <Link to="/login?redirect=%2Fcheckout" className="cart-primary">Log in to Check Out</Link>
+                                    <p className="cart-summary-note">
+                                        New here? <Link to="/registration?redirect=%2Fcheckout">Create an account</Link>. Your cart moves to your account either way.
+                                    </p>
                                 </>
                             )}
                             <Link to="/" className="cart-continue">← Continue shopping</Link>
