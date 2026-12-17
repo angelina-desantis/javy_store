@@ -66,3 +66,5 @@ Run the container:
 ```
 docker run -p 8080:8080 --env-file .env javy-backend
 ```
+
+**Note:** This will not work unless Docker Desktop is installed.
