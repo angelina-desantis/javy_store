@@ -8,7 +8,7 @@ The store and API are deployed on Render:
 - **Website:** https://javy-frontend.onrender.com/
 - **API docs (Swagger UI):** https://javy-backend.onrender.com/public/swagger-ui/index.html
 
-If the site hasn't been used in a while, the first page load can take up to a minute while the backend starts up.
+If the site hasn't been used in the last 15 minutes, the first page load can take up to a minute while the backend starts up.
 
 ## Features
 The features we support are segmented by customers and administrators.
