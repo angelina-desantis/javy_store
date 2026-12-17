@@ -28,7 +28,7 @@ cp .env.example .env
 
 Set the value for:
 
--   `VITE_BASE_API_URL` — the base URL of the backend API (SpringBoot server).
+-   `VITE_BASE_API_URL` — the base URL of the backend API (SpringBoot server), including `/api`. For example, `http://localhost:8080/api`.
     
 
 ### 4. Install Dependencies

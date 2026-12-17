@@ -1,4 +1,3 @@
-const GAME_SERVICE_URL=import.meta.env.VITE_GAME_SERVICE_URL;
 import authClient from "../auth/authClient.js";
 
 export async function getGames(token){
