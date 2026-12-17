@@ -13,6 +13,7 @@ import com.javy.backend.order_service.model.Order;
 import com.javy.backend.order_service.model.OrderAddress;
 import com.javy.backend.order_service.model.OrderItem;
 import com.javy.backend.order_service.model.OrderItemId;
+import com.javy.backend.order_service.model.ShippingStatus;
 import com.javy.backend.order_service.repository.OrderItemRepository;
 import com.javy.backend.order_service.repository.OrderRepository;
 import com.javy.backend.shared.config.StoreTimeZone;
@@ -460,6 +461,21 @@ public class OrderService {
     public OrderDetailedResponse getOrderByIdForAdmin(UUID orderId) {
         Order order = orderRepo.findById(orderId).orElseThrow(() -> new NotFoundException("Order cannot be found"));
         return OrderDetailedResponse.from(order);
+    }
+
+    /**
+     * Changes an order's shipping status. Admin only.
+     *
+     * @param orderId the order's id
+     * @param status the new shipping status
+     * @return the order's details with the new status
+     * @throws NotFoundException if the order does not exist
+     */
+    @Transactional
+    public OrderDetailedResponse updateShippingStatus(UUID orderId, ShippingStatus status) {
+        Order order = orderRepo.findById(orderId).orElseThrow(() -> new NotFoundException("Order cannot be found"));
+        order.setShippingStatus(status);
+        return OrderDetailedResponse.from(orderRepo.save(order));
     }
 
     /**

@@ -78,6 +78,44 @@
   overflow-wrap:anywhere;
 }
 
+/* Status badge and dropdown */
+.admin-order-status{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:14px;
+}
+
+.admin-order-status label{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.admin-order-status-label{
+  color:var(--text);
+  font-size:14px;
+}
+
+.admin-order-status select{
+  padding:8px 10px;
+  background:var(--bg-input);
+  color:var(--text-h);
+  border:1px solid var(--border);
+  border-radius:8px;
+  font-family:inherit;
+  font-size:14px;
+}
+
+.admin-order-status-note{
+  color:var(--text);
+  font-size:14px;
+}
+
+.admin-order-status-note.saved{
+  color:#4ade80;
+}
+
 /* Filter note */
 .sales-filter-note{
   margin:0 0 20px;

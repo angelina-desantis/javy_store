@@ -3,12 +3,16 @@ import "./AdminSales.css";
 import authClient from "../../../api/auth/authClient.js";
 import OrderDetails from "../../../components/orders/OrderDetails.jsx";
 import OrderStatusBadge from "../../../components/orders/OrderStatusBadge.jsx";
-import {formatOrderDate,orderCustomerName} from "../../../utils/orders.js";
+import {formatOrderDate,orderCustomerName,ORDER_STATUS} from "../../../utils/orders.js";
+import {useModal} from "../../../hooks/useModal.jsx";
 
 function AdminOrderDetails({orderId,token,onBack}){
   const [details,setDetails]=useState(null);
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState("");
+  const [savingStatus,setSavingStatus]=useState(false);
+  const [statusSaved,setStatusSaved]=useState(false);
+  const {modal,showMessage}=useModal();
 
   //Load the selected order's details from the backend
   useEffect(()=>{async function loadDetails(){
@@ -26,6 +30,26 @@ function AdminOrderDetails({orderId,token,onBack}){
     }
     loadDetails();
   },[orderId,token]);
+
+  //Change the order's shipping status
+  async function changeStatus(status){
+    if(status===details?.shippingStatus){
+      return;
+    }
+    setSavingStatus(true);
+    setStatusSaved(false);
+    try{
+      const res=await authClient.patch("orders/admin/"+orderId+"/status",{shippingStatus:status},{
+        headers:{Authorization:`Bearer ${token}`}
+      });
+      setDetails(res.data.data);
+      setStatusSaved(true);
+    }catch(err){
+      console.log(err);
+      showMessage("Couldn't update status",err.response?.data?.message||"Failed to update the order status. Please try again.");
+    }
+    setSavingStatus(false);
+  }
 
   return (
     <main className="admin-sales admin-order-page">
@@ -46,13 +70,28 @@ function AdminOrderDetails({orderId,token,onBack}){
             <dt>Customer</dt><dd>{orderCustomerName(details)}</dd>
             <dt>Email</dt><dd>{details.customerEmail}</dd>
             <dt>Date</dt><dd>{formatOrderDate(details.date)}</dd>
-            <dt>Status</dt><dd><OrderStatusBadge status={details.shippingStatus}/></dd>
+            <dt>Status</dt>
+            <dd className="admin-order-status">
+              <OrderStatusBadge status={details.shippingStatus}/>
+              <label>
+                <span className="admin-order-status-label">Change to</span>
+                <select value={details.shippingStatus} onChange={(e)=>changeStatus(e.target.value)} disabled={savingStatus} aria-label="Order status">
+                  {Object.entries(ORDER_STATUS).map(([value,info])=>(
+                    <option key={value} value={value}>{info.label}</option>
+                  ))}
+                </select>
+              </label>
+              {savingStatus&&<span className="admin-order-status-note">Saving...</span>}
+              {statusSaved&&!savingStatus&&<span className="admin-order-status-note saved">Saved ✓</span>}
+            </dd>
           </dl>
 
           <h2 className="order-items-title">Purchased Games</h2>
           <OrderDetails details={details}/>
         </div>
       )}
+
+      {modal}
     </main>
   );
 }

@@ -1,6 +1,7 @@
 package com.javy.backend.order_service.controller;
 
 import com.javy.backend.order_service.dto.request.CheckoutRequest;
+import com.javy.backend.order_service.dto.request.UpdateOrderStatusRequest;
 import com.javy.backend.order_service.dto.response.CheckoutResponse;
 import com.javy.backend.order_service.dto.response.OrderDetailedResponse;
 import com.javy.backend.order_service.dto.response.OrderResponse;
@@ -148,6 +149,33 @@ public class OrderController {
     ) {
         return ResponseEntity.ok(ApiResult.success(
                 "Order successfully retrieved by order Id", orderService.getOrderByIdForAdmin(orderId)));
+    }
+
+    /**
+     * Changes an order's shipping status. Admin only.
+     *
+     * @param orderId the order's id
+     * @param request the new shipping status
+     * @return the order's details with the new status
+     */
+    @Operation(
+            summary = "Update an order's shipping status (admin)",
+            description = "Sets an order's shipping status to ORDER_PLACED, IN_TRANSIT or DELIVERED."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Order status successfully updated"),
+            @ApiResponse(responseCode = "400", description = "Missing or invalid shipping status"),
+            @ApiResponse(responseCode = "401", description = "Authentication required"),
+            @ApiResponse(responseCode = "403", description = "Administrative access required"),
+            @ApiResponse(responseCode = "404", description = "Order cannot be found")
+    })
+    @PatchMapping("/admin/{orderId}/status")
+    public ResponseEntity<ApiResult<OrderDetailedResponse>> updateOrderStatus(
+            @PathVariable UUID orderId,
+            @Valid @RequestBody UpdateOrderStatusRequest request
+    ) {
+        return ResponseEntity.ok(ApiResult.success(
+                "Order status successfully updated", orderService.updateShippingStatus(orderId, request.shippingStatus())));
     }
 
     /**
