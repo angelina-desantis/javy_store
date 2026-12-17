@@ -80,3 +80,126 @@
   background:var(--accent);
   color:var(--bg);
 }
+/* ---------- Game overview (read-only details above the form) ---------- */
+
+.game-overview{
+  background:var(--bg-card);
+  padding:30px;
+  border-radius:12px;
+  margin-bottom:30px;
+}
+
+.game-overview-main{
+  display:flex;
+  gap:28px;
+  align-items:flex-start;
+}
+
+.game-overview-cover{
+  width:150px;
+  height:200px;
+  flex-shrink:0;
+  object-fit:cover;
+  border-radius:8px;
+  background:var(--bg-input);
+}
+
+.game-overview-info{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  min-width:0;
+}
+
+.game-overview-info h2{
+  margin:0;
+  font-size:28px;
+  color:var(--text-h);
+}
+
+.game-overview-info p{
+  margin:0;
+}
+
+.game-overview-meta{
+  color:var(--text);
+}
+
+.game-overview-rating{
+  color:var(--accent);
+  font-weight:600;
+}
+
+.game-overview-rating span{
+  color:var(--text);
+  font-weight:400;
+  font-size:15px;
+}
+
+.game-overview-tags{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+
+.game-tag{
+  padding:4px 10px;
+  border-radius:999px;
+  font-size:13px;
+  color:var(--accent);
+  background:var(--accent-bg);
+  border:1px solid var(--accent-border);
+}
+
+/* Themes are shown in grey to tell them apart from genres */
+.game-tag.theme{
+  color:var(--text-h);
+  background:var(--bg-input);
+  border-color:var(--border);
+}
+
+.game-overview-summary{
+  color:var(--text);
+  font-size:16px;
+  line-height:1.5;
+  max-width:75ch;
+}
+
+/* Screenshots side by side, scrolling sideways if they don't fit */
+.game-overview-screenshots{
+  display:flex;
+  gap:12px;
+  margin-top:24px;
+  overflow-x:auto;
+  padding-bottom:6px;
+}
+
+/* Each screenshot is a button that opens the slideshow */
+.game-overview-screenshots button{
+  flex-shrink:0;
+  padding:0;
+  border:2px solid transparent;
+  border-radius:8px;
+  background:none;
+  cursor:zoom-in;
+}
+
+.game-overview-screenshots button:hover,
+.game-overview-screenshots button:focus-visible{
+  border-color:var(--accent);
+  outline:none;
+}
+
+.game-overview-screenshots img{
+  height:120px;
+  aspect-ratio:16 / 9;
+  object-fit:cover;
+  border-radius:6px;
+  display:block;
+}
+
+@media (max-width:720px){
+  .game-overview-main{
+    flex-direction:column;
+  }
+}

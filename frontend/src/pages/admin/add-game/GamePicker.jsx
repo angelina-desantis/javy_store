@@ -1,17 +1,13 @@
 import {useState,useEffect} from "react";
 import authClient from "../../../api/auth/authClient.js";
 import {useLocalStorage} from "../../../hooks/useLocalStorage.js";
+import {releaseYear} from "../../../utils/games.js";
 
 // Number of games listed per page in the picker.
 const GAMES_PER_PAGE=8;
 
 // Wait this long after the admin stops typing before searching.
 const SEARCH_DELAY_MS=300;
-
-/* The release year of a game, or "" if unknown */
-function releaseYear(game){
-  return game.firstReleaseDate?new Date(game.firstReleaseDate).getUTCFullYear():"";
-}
 
 /* Lets an admin search the game library and pick a game that is not in the catalog yet.
    Uses GET /api/admin/games/not-in-catalog.
@@ -90,7 +86,7 @@ function GamePicker({selected,onSelect}){
         <div className="game-picker-info">
           <span className="game-picker-name">{selected.name}</span>
           <span className="game-picker-meta">
-            {[releaseYear(selected),(selected.platform||[]).join(", ")].filter(Boolean).join(" · ")}
+            {[releaseYear(selected.firstReleaseDate),(selected.platform||[]).join(", ")].filter(Boolean).join(" · ")}
           </span>
         </div>
         <button type="button" className="game-picker-change" onClick={()=>onSelect(null)}>
@@ -119,7 +115,7 @@ function GamePicker({selected,onSelect}){
                 {game.imageUrl?<img src={game.imageUrl} alt=""/>:<span className="game-picker-noimage"/>}
                 <span className="game-picker-info">
                   <span className="game-picker-name">{game.name}</span>
-                  <span className="game-picker-meta">{releaseYear(game)}</span>
+                  <span className="game-picker-meta">{releaseYear(game.firstReleaseDate)}</span>
                 </span>
               </button>
             </li>

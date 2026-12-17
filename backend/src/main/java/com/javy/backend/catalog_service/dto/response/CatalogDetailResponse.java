@@ -7,6 +7,7 @@ import com.javy.backend.game_service.dto.ThemeResponse;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -36,6 +37,9 @@ public record CatalogDetailResponse(
 
         @Schema(description = "URL of the game's cover image.")
         String imageUrl,
+
+        @Schema(description = "When the game was first released, or null if unknown.", example = "2017-03-03T00:00:00Z")
+        Instant firstReleaseDate,
 
         @Schema(description = "Current selling price.")
         BigDecimal price,
@@ -98,6 +102,7 @@ public record CatalogDetailResponse(
                 game.getSlug(),
                 game.getSummary(),
                 game.getImageUrl(),
+                game.getFirstReleaseDate(),
                 catalog.getPrice(),
                 catalog.getQuantity(),
                 averageRating,

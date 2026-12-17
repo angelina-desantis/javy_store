@@ -2,6 +2,7 @@ import {useState,useEffect} from "react";
 import "./AdminGames.css";
 import authClient from "../../../api/auth/authClient.js";
 import {useLocalStorage} from "../../../hooks/useLocalStorage.js";
+import {releaseYear,formatRating} from "../../../utils/games.js";
 
 // Number of catalog games requested from the backend per page.
 const GAMES_PER_PAGE=15;
@@ -18,7 +19,10 @@ function toGame(item){
     price:Number(item.price),
     stock:item.quantity,
     description:item.summary,
-    isActive:item.isActive
+    isActive:item.isActive,
+    imageUrl:item.imageUrl,
+    firstReleaseDate:item.firstReleaseDate,
+    averageRating:item.averageRating
   };
 }
 
@@ -176,6 +180,8 @@ function AdminGames({onAddGame,onEditGame}){
                   <th>Game</th>
                   <th>Price</th>
                   <th>Stock</th>
+                  <th>Rating</th>
+                  <th>Status</th>
                   <th>Action</th>
                 </tr>
               </thead>
@@ -183,10 +189,24 @@ function AdminGames({onAddGame,onEditGame}){
               <tbody>
                 {games.map((game)=>(
                   <tr key={game.id}>
-                    <td>{game.name}</td>
+                    <td>
+                      <div className="game-cell">
+                        {game.imageUrl?<img src={game.imageUrl} alt=""/>:<span className="game-cell-noimage"/>}
+                        <div className="game-cell-info">
+                          <span className="game-cell-name">{game.name}</span>
+                          {releaseYear(game.firstReleaseDate)!==""&&<span className="game-cell-meta">{releaseYear(game.firstReleaseDate)}</span>}
+                        </div>
+                      </div>
+                    </td>
                     <td>${game.price.toFixed(2)}</td>
                     <td className={game.stock===0 ? "out-stock" :"in-stock"}>
                       {game.stock}
+                    </td>
+                    <td>{formatRating(game.averageRating)?<>★ {formatRating(game.averageRating)}</>:<span className="game-cell-meta">No reviews</span>}</td>
+                    <td>
+                      <span className={game.isActive?"game-status active":"game-status inactive"}>
+                        {game.isActive?"Active":"Inactive"}
+                      </span>
                     </td>
                     <td><button type="button" className="edit-game" onClick={()=>onEditGame(game)}>
                       Edit
