@@ -1,5 +1,3 @@
-import React from 'react';
-import ReactDOM from 'react-dom/client';
 import {useNavigate,Link,useSearchParams} from "react-router-dom";
 import {useState,useContext} from "react";
 import {AuthContext} from "../../context/auth/AuthContext.jsx";

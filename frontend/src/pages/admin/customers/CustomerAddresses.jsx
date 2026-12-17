@@ -46,9 +46,6 @@ function CustomerAddresses({customer,onBack}){
     }
     if(token){
       loadAddresses();
-    }else{
-      setError("Please log in with an admin account.");
-      setLoading(false);
     }
   },[customer.id,token]);
 
@@ -176,10 +173,11 @@ function CustomerAddresses({customer,onBack}){
         <button type="button" className="admin-back-button" onClick={onBack}>← Back</button>
       </div>
 
-      {loading&&<p>Loading addresses...</p>}
-      {error!==""&&<p>{error}</p>}
+      {token&&loading&&<p>Loading addresses...</p>}
+      {!token&&<p>Please log in with an admin account.</p>}
+      {token&&error!==""&&<p>{error}</p>}
 
-      {!loading&&error===""&&(
+      {token&&!loading&&error===""&&(
         <>
           <div className="addresses-box">
             <h2>Shipping Addresses</h2>

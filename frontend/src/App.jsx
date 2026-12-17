@@ -69,7 +69,7 @@ function App(){
         }
 
         loadCart();
-    },[token,guestCartId]);
+    },[token,guestCartId,isAuthenticated]);
 
     async function addToCart(game){
         try{

@@ -5,6 +5,7 @@ import com.javy.backend.shared.exceptions.BadRequestException;
 import com.javy.backend.shared.exceptions.ConflictException;
 import com.javy.backend.shared.exceptions.NotFoundException;
 import com.javy.backend.user_service.dto.request.CardRequest;
+import com.javy.backend.user_service.dto.request.UpdateCardRequest;
 import com.javy.backend.user_service.dto.response.CardResponse;
 import com.javy.backend.user_service.model.Card;
 import com.javy.backend.user_service.model.enums.CardType;
@@ -112,6 +113,35 @@ public class CardService {
         card.setExpiryDate(request.expiryDate());
         card.setSecurityCode(request.securityCode());
         card.setIsDefault(makeDefault);
+
+        return CardResponse.from(cardRepository.save(card));
+    }
+
+    /**
+     * Updates whether a card is the user's default card.
+     *<p>
+     * Setting a card as the default unsets the previous default. The default
+     * card can't be unset directly, since a user with cards always has one;
+     * set another card as the default instead.
+     *
+     * @throws NotFoundException if the card doesn't belong to the user
+     * @throws BadRequestException if the request tries to unset the default card
+     */
+    public CardResponse updateCard(UUID userId, UUID cardId, UpdateCardRequest request) {
+
+        Card card = cardRepository.findByCardIdAndUserId(cardId, userId)
+                .orElseThrow(() -> new NotFoundException(
+                        "Card not found."
+                ));
+
+        if (request.isDefault()) {
+            clearDefaultCard(userId);
+            card.setIsDefault(true);
+        } else if (card.getIsDefault()) {
+            throw new BadRequestException(
+                    "You must have a default card. Set another card as the default instead."
+            );
+        }
 
         return CardResponse.from(cardRepository.save(card));
     }

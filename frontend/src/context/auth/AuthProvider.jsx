@@ -2,7 +2,7 @@ import {useEffect,useCallback} from "react";
 import {AuthContext} from "./AuthContext.jsx";
 import {useLocalStorage} from "../../hooks/useLocalStorage.js";
 
-import {login,register,logout,userProfile} from "../../api/auth/authService.js";
+import {login,register,logout} from "../../api/auth/authService.js";
 import authClient from "../../api/auth/authClient.js";
 
 /* Give the guest cart to the user after they log in or sign up */
@@ -32,7 +32,7 @@ async function claimGuestCart(newToken){
 export default function AuthProvider({children}){
     const [user,setUser]=useLocalStorage("user",null);
     const [token,setToken]=useLocalStorage("token",null);
-    const [shoppingCart,setShoppingCart]=useLocalStorage("shopping_cart",null);
+    const [,setShoppingCart]=useLocalStorage("shopping_cart",null);
 
     const isAuthenticated=!!token;
 

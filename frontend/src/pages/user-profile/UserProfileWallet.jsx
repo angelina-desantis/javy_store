@@ -1,6 +1,6 @@
 import {useState,useEffect} from "react";
 import {useAuth} from "../../hooks/auth/useAuth.js";
-import {getCards,addCard,removeCard} from "../../api/cards/cardService.js";
+import {getCards,addCard,removeCard,setDefaultCard} from "../../api/cards/cardService.js";
 
 import "../../index.css";
 import "../../UserLayout.css";
@@ -151,7 +151,18 @@ function UserProfileWallet(){
             setCardType("");
             showMessage("Card added","Card added successfully.");
         }catch(err){
-            showMessage("Couldn't save your card","Failed to add card.");
+            showMessage("Couldn't save your card",err.response?.data?.message||"Failed to add card.");
+        }
+    }
+
+    //Make a card the default
+    async function makeDefault(card){
+        try{
+            await setDefaultCard(card.id,token);
+            const res=await getCards(token);
+            setCards(res.data.data);
+        }catch(err){
+            showMessage("Couldn't update your card",err.response?.data?.message||"Failed to set the default card. Please try again.");
         }
     }
 
@@ -195,7 +206,7 @@ function UserProfileWallet(){
                             <p className="profile-muted">You have no saved cards yet. Add one below.</p>
                         ):(
                             <div className="saved-cards">
-                                {cards.map((card)=>(
+                                {cards.slice().sort((a,b)=>Number(b.isDefault)-Number(a.isDefault)).map((card)=>(
                                     <div className="saved-card" key={card.id}>
                                         <div className="saved-card-top">
                                             <span className="saved-card-type">{cardTypeName(card.cardType)}</span>
@@ -212,9 +223,14 @@ function UserProfileWallet(){
                                                 <p>{card.expiryDate}</p>
                                             </div>
                                         </div>
-                                        <button type="button" className="profile-btn danger small" onClick={()=>deleteCard(card)}>
-                                            Remove
-                                        </button>
+                                        <div className="saved-card-actions">
+                                            <button type="button" className="profile-btn danger small" onClick={()=>deleteCard(card)}>
+                                                Remove
+                                            </button>
+                                            {!card.isDefault&&(
+                                                <button type="button" className="profile-link saved-card-default" onClick={()=>makeDefault(card)}>Set as default</button>
+                                            )}
+                                        </div>
                                     </div>
                                 ))}
                             </div>

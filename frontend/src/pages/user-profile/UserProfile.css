@@ -289,6 +289,18 @@
     align-self: flex-start;
 }
 
+/* Remove and set default buttons */
+.saved-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.saved-card-default {
+    margin-left: auto;
+    font-size: 14px;
+}
+
 /* Purchase history */
 
 .profile-message {

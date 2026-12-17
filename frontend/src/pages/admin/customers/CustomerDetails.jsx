@@ -8,7 +8,6 @@ import {useModal} from "../../../hooks/useModal.jsx";
 function CustomerDetails({customer,onBack,onSave,onViewAddresses}){
   const [editing,setEditing]=useState(false);
   const [name,setName]=useState(customer.name);
-  const [email,setEmail]=useState(customer.email);
   const [token]=useLocalStorage("token",null);
   const {modal,showMessage}=useModal();
 
@@ -104,7 +103,7 @@ function CustomerDetails({customer,onBack,onSave,onViewAddresses}){
             <input type="text" value={name} onChange={(e)=>setName(e.target.value)}/>
 
             <label>Email</label>
-            <input type="email" value={email} disabled/>
+            <input type="email" value={customer.email} disabled/>
 
             <div className="customer-edit-buttons">
               <button type="button" onClick={()=>{
