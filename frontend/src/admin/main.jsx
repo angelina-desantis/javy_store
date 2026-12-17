@@ -11,6 +11,7 @@ import AddGame from "../pages/admin/add-game/AddGame";
 import EditGame from "../pages/admin/edit-game/EditGame";
 import CustomerDetails from "../pages/admin/customers/CustomerDetails";
 import AdminSales from "../pages/admin/sales/AdminSales";
+import AdminReports from "../pages/admin/reports/AdminReports";
 import authClient from "../api/auth/authClient.js";
 import {useLocalStorage} from "../hooks/useLocalStorage.js";
 import AdminOrderDetails from "../pages/admin/sales/AdminOrderDetails";
@@ -235,6 +236,7 @@ async function updateGame(updatedGame){
       {page==="sales"&&(<AdminSales games={games} customers={customers} onViewOrder={viewOrder}/>)}
       {page==="order-details"&&(<AdminOrderDetails order={selectedOrder} token={token} onBack={()=>setPage("sales")}/>)}
       {page==="dashboard" &&(<AdminDashboard games={games} customers={customers}/>)}
+      {page==="reports"&&(<AdminReports/>)}
 
       {modal}
     </div>

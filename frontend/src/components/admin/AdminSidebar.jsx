@@ -18,8 +18,12 @@ function AdminSidebar({page,setPage}){
           Customers
         </button>
 
-        <button type="button" onClick={()=>setPage("sales")}>
+        <button type="button" className={page==="sales" || page==="order-details" ? "active" : ""} onClick={()=>setPage("sales")}>
           Sales
+        </button>
+
+        <button type="button" className={page==="reports" ? "active" : ""} onClick={()=>setPage("reports")}>
+          Reports
         </button>
       </nav>
     </aside>

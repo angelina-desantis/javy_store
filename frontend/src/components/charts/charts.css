@@ -1,0 +1,192 @@
+/* Shared chart styles (dark admin theme).
+   The mark colour #D97706 is the admin orange stepped down so it passes the colour checks
+   (lightness band, chroma, 3:1 contrast) on the card surface #2C2831. */
+.chart{
+  --chart-mark:#D97706;
+  --chart-area:rgba(217,119,6,0.12);
+  --chart-surface:var(--bg-card);
+  --chart-grid:rgba(255,255,255,0.08);
+  --chart-axis:rgba(255,255,255,0.2);
+  position:relative;
+  width:100%;
+}
+
+/* ---------- Area chart ---------- */
+
+.chart svg{
+  display:block;
+  width:100%;
+  overflow:visible;
+}
+
+.chart svg:focus{
+  outline:none;
+}
+
+.chart svg:focus-visible{
+  outline:2px solid var(--chart-mark);
+  outline-offset:4px;
+  border-radius:4px;
+}
+
+.chart-tick{
+  fill:var(--text);
+  font-size:12px;
+  font-variant-numeric:tabular-nums;
+}
+
+/* One tooltip shared by the chart; values lead, labels follow */
+.chart-tooltip{
+  position:absolute;
+  top:0;
+  z-index:5;
+  min-width:150px;
+  padding:10px 12px;
+  border-radius:8px;
+  background:#1d1a21;
+  border:1px solid rgba(255,255,255,0.1);
+  box-shadow:0 8px 24px rgba(0,0,0,0.45);
+  pointer-events:none;
+  white-space:nowrap;
+}
+
+.chart-tooltip-title{
+  color:var(--text);
+  font-size:13px;
+  margin-bottom:4px;
+}
+
+.chart-tooltip-value{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:var(--text-h);
+  font-size:16px;
+  font-weight:600;
+}
+
+/* Short line key in the series colour */
+.chart-tooltip-key{
+  width:12px;
+  height:2px;
+  border-radius:1px;
+  background:var(--chart-mark);
+}
+
+.chart-tooltip-detail{
+  color:var(--text);
+  font-size:13px;
+  margin-top:2px;
+}
+
+/* ---------- Bar list (ranked or ordered horizontal bars) ---------- */
+
+.bar-list{
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+
+.bar-list-row{
+  position:relative;
+  display:grid;
+  grid-template-columns:minmax(90px,150px) 1fr auto;
+  align-items:center;
+  gap:12px;
+  padding:6px 8px;
+  border-radius:6px;
+  cursor:default;
+}
+
+.bar-list-row:hover,
+.bar-list-row:focus-visible{
+  background:rgba(255,255,255,0.04);
+  outline:none;
+}
+
+.bar-list-name{
+  color:var(--text-h);
+  font-size:14px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+/* The bar grows from a square baseline on the left to a rounded end */
+.bar-list-track{
+  height:16px;
+  border-left:1px solid var(--chart-axis);
+}
+
+.bar-list-bar{
+  height:100%;
+  min-width:2px;
+  background:var(--chart-mark);
+  border-radius:0 4px 4px 0;
+}
+
+.bar-list-row:hover .bar-list-bar,
+.bar-list-row:focus-visible .bar-list-bar{
+  filter:brightness(1.15);
+}
+
+.bar-list-value{
+  color:var(--text-h);
+  font-size:14px;
+  font-variant-numeric:tabular-nums;
+  text-align:right;
+  min-width:70px;
+}
+
+.bar-list-row .chart-tooltip{
+  top:auto;
+  bottom:calc(100% + 4px);
+  left:150px;
+}
+
+/* ---------- "View as table" twins ---------- */
+
+.chart-table-toggle{
+  margin-top:14px;
+}
+
+.chart-table-toggle summary{
+  color:var(--text);
+  font-size:14px;
+  cursor:pointer;
+}
+
+.chart-table-toggle summary:hover{
+  color:var(--text-h);
+}
+
+.chart-table{
+  width:100%;
+  margin-top:10px;
+  border-collapse:collapse;
+  font-size:14px;
+}
+
+.chart-table th,
+.chart-table td{
+  padding:8px 10px;
+  border-bottom:1px solid var(--chart-grid);
+  text-align:left;
+}
+
+.chart-table th{
+  color:var(--text);
+  font-weight:500;
+}
+
+.chart-table td{
+  color:var(--text-h);
+}
+
+.chart-table .num{
+  text-align:right;
+  font-variant-numeric:tabular-nums;
+}
