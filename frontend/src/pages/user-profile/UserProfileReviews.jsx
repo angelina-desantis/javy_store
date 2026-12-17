@@ -132,9 +132,9 @@ function UserProfileReviews(){
             <main className="profile-layout">
                 <ProfileSideBar/>
                 <section className="profile my-reviews">
-                    <div className="my-reviews-header">
-                        <h1>My Reviews</h1>
-                        {total>0&&<p>{total} {total===1?"review":"reviews"}</p>}
+                    <div className="profile-header">
+                        <h1>Reviews</h1>
+                        <p>{total>0?"You've reviewed "+total+" "+(total===1?"game":"games")+".":"Reviews you've written for games you played."}</p>
                     </div>
 
                     {error!==""&&<p className="my-reviews-message">{error}</p>}

@@ -109,7 +109,7 @@ function App(){
             <Route path="/profile_billing" element={isAuthenticated?<UserProfileBilling/>:<Navigate to="/login" replace/>}/>
             <Route path="/profile_shipping" element={isAuthenticated?<UserProfileShipping/>:<Navigate to="/login" replace/>}/>
             <Route path="/profile_purchase_history" element={isAuthenticated?<UserProfilePurchaseHistory/>:<Navigate to="/login" replace/>}/>
-            <Route path="/profile_wishlist" element={isAuthenticated?<UserProfileWishlist/>:<Navigate to="/login" replace/>}/>
+            <Route path="/profile_wishlist" element={isAuthenticated?<UserProfileWishlist addToCart={addToCart}/>:<Navigate to="/login" replace/>}/>
             <Route path="/profile_reviews" element={isAuthenticated?<UserProfileReviews/>:<Navigate to="/login" replace/>}/>
         </Routes>
     );

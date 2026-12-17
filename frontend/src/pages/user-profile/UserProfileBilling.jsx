@@ -9,8 +9,13 @@ import ProfileSideBar from "../../components/profile_sidebar/ProfileSidebar";
 import CustTopbar from "../../components/topbar/CustTopbar";
 import {useDialog} from "../../hooks/useDialog.js";
 
+/* "VISA" -> "Visa", "AMERICAN_EXPRESS" -> "American Express" */
+function cardTypeName(type){
+    return {VISA:"Visa",MASTERCARD:"Mastercard",AMERICAN_EXPRESS:"American Express"}[type]||type||"Card";
+}
+
 function UserProfileBilling(){
-    const {showMessage}=useDialog();
+    const {showMessage,confirm}=useDialog();
     const {token}=useAuth();
 
     const [cards,setCards]=useState([]);
@@ -142,63 +147,109 @@ function UserProfileBilling(){
         }
     }
 
-    //Remove a saved card
-    async function deleteCard(id){
+    //Remove a saved card, after the customer confirms
+    async function deleteCard(card){
+        const ok=await confirm({
+            title:"Remove card?",
+            message:"Your "+cardTypeName(card.cardType)+" ending in "+(card.cardNo?.slice(-4)||"")+" will be removed from your account.",
+            confirmLabel:"Remove"
+        });
+        if(!ok){
+            return;
+        }
         try{
-            await removeCard(id,token);
+            await removeCard(card.id,token);
             const res=await getCards(token);
             setCards(res.data.data);
         }catch(err){
             showMessage("Couldn't remove your card",err.response?.data?.message || "Failed to remove card.");
         }
     }
+
     return (
         <div className="cust-layout">
             <CustTopbar/>
             <main className="profile-layout">
                 <ProfileSideBar/>
                 <section className="profile">
-                    <div className="form">
-                        <h1>Billing Card Information</h1>
-                        <h2>Saved Cards</h2>
+                    <div className="profile-header">
+                        <h1>Billing</h1>
+                        <p>Manage the payment cards saved to your account.</p>
+                    </div>
+
+                    <div className="profile-card">
+                        <div className="profile-card-header">
+                            <h2>Saved Cards</h2>
+                            {cards.length>0&&<p className="profile-muted">{cards.length} {cards.length===1?"card":"cards"}</p>}
+                        </div>
 
                         {cards.length===0 ? (
-                            <p>No saved cards.</p>
+                            <p className="profile-muted">You have no saved cards yet. Add one below.</p>
                         ):(
-                            cards.map((card)=>(
-                                <div key={card.id}>
-                                    <p>{card.cardType} ****{card.cardNo?.slice(-4)}</p>
-                                    <p>{card.nameOnCard}</p>
-                                    <p>Expiry: {card.expiryDate}</p>
-                                    {card.isDefault && <p>Default Card</p>}
-                                    <button type="button" onClick={()=>deleteCard(card.id)}>
-                                        Remove
-                                    </button>
-                                </div>
-                            ))
+                            <div className="saved-cards">
+                                {cards.map((card)=>(
+                                    <div className="saved-card" key={card.id}>
+                                        <div className="saved-card-top">
+                                            <span className="saved-card-type">{cardTypeName(card.cardType)}</span>
+                                            {card.isDefault&&<span className="profile-badge accent">Default</span>}
+                                        </div>
+                                        <p className="saved-card-number">•••• •••• •••• {card.cardNo?.slice(-4)}</p>
+                                        <div className="saved-card-bottom">
+                                            <div>
+                                                <p className="saved-card-label">Name on card</p>
+                                                <p>{card.nameOnCard}</p>
+                                            </div>
+                                            <div>
+                                                <p className="saved-card-label">Expires</p>
+                                                <p>{card.expiryDate}</p>
+                                            </div>
+                                        </div>
+                                        <button type="button" className="profile-btn danger small" onClick={()=>deleteCard(card)}>
+                                            Remove
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
                         )}
-                        <h2>Add New Card</h2>
-                        <label>Card Number</label>
-                        <input type="text" value={cardNum} onChange={(e)=>setCardNum(e.target.value)}/>
-                        <label>Card Type</label>
-                        <select value={cardType} onChange={(e)=>setCardType(e.target.value)}>
-                            <option value="">Select Card Type</option>
-                            <option value="VISA">Visa</option>
-                            <option value="MASTERCARD">Mastercard</option>
-                            <option value="AMERICAN_EXPRESS">American Express</option>
-                        </select>
-                        <label>Expiry Month (MM)</label>
-                        <input type="text" value={cardExpiryM} onChange={(e)=>setCardExpiryM(e.target.value)}/>
-                        <label>Expiry Year (YYYY)</label>
-                        <input type="text" value={cardExpiryY} onChange={(e)=>setCardExpiryY(e.target.value)}/>
-                        <label>Name on Card</label>
-                        <input type="text" value={cardName} onChange={(e)=>setCardName(e.target.value)}/>
-                        <label>Security Code</label>
-                        <input type="password" value={cardCode} onChange={(e)=>setCardCode(e.target.value)}/>
-                        <button type="button" onClick={processForm}>
-                            Add Card
-                        </button>
                     </div>
+
+                    <form className="profile-card" onSubmit={(e)=>{e.preventDefault();processForm();}}>
+                        <h2>Add a New Card</h2>
+                        <div className="profile-form-grid">
+                            <label className="profile-field">
+                                <span>Card Type</span>
+                                <select value={cardType} onChange={(e)=>setCardType(e.target.value)}>
+                                    <option value="">Select card type</option>
+                                    <option value="VISA">Visa</option>
+                                    <option value="MASTERCARD">Mastercard</option>
+                                    <option value="AMERICAN_EXPRESS">American Express</option>
+                                </select>
+                            </label>
+                            <label className="profile-field">
+                                <span>Card Number</span>
+                                <input type="text" inputMode="numeric" autoComplete="cc-number" value={cardNum} onChange={(e)=>setCardNum(e.target.value)}/>
+                            </label>
+                            <label className="profile-field wide">
+                                <span>Name on Card</span>
+                                <input type="text" autoComplete="cc-name" value={cardName} onChange={(e)=>setCardName(e.target.value)}/>
+                            </label>
+                            <label className="profile-field">
+                                <span>Expiry Month</span>
+                                <input type="text" inputMode="numeric" placeholder="MM" autoComplete="cc-exp-month" value={cardExpiryM} onChange={(e)=>setCardExpiryM(e.target.value)}/>
+                            </label>
+                            <label className="profile-field">
+                                <span>Expiry Year</span>
+                                <input type="text" inputMode="numeric" placeholder="YYYY" autoComplete="cc-exp-year" value={cardExpiryY} onChange={(e)=>setCardExpiryY(e.target.value)}/>
+                            </label>
+                            <label className="profile-field">
+                                <span>Security Code</span>
+                                <input type="password" inputMode="numeric" autoComplete="cc-csc" value={cardCode} onChange={(e)=>setCardCode(e.target.value)}/>
+                            </label>
+                        </div>
+                        <div className="profile-buttons">
+                            <button type="submit" className="profile-btn primary">Add Card</button>
+                        </div>
+                    </form>
                 </section>
             </main>
         </div>

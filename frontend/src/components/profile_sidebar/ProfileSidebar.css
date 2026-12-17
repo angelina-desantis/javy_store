@@ -1,34 +1,67 @@
+/* Profile tabs, styled like the admin sidebar */
 .profile-sidebar {
-    width: 220px;
+    width: 260px;
     flex-shrink: 0;
     background: var(--bg-sidebar);
-    padding: 20px 10px;
+    padding: 40px 20px;
     box-sizing: border-box;
+    text-align: left;
 }
 
-/* Display sidebar links vertically.*/
+.profile-sidebar-title {
+    margin: 0 0 24px 15px;
+    color: var(--text-h);
+    font-size: 22px;
+}
+
 .profile-sidebar .profile-nav {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
 }
 
-/* sidebar links.*/
 .profile-sidebar .profile-nav a {
     display: block;
     color: var(--text);
     text-decoration: none;
-    font-size: 16px;
-    padding: 12px;
-    border-radius: 6px;
+    font-size: 17px;
+    padding: 12px 15px;
+    border-radius: 8px;
     cursor: pointer;
 }
 
 .profile-sidebar .profile-nav a:hover {
     background: var(--button-secondary);
+    color: var(--text-h);
 }
 
-.profile-sidebar .profile-nav a:active {
+.profile-sidebar .profile-nav a.active {
     background: var(--accent);
     color: var(--bg);
+}
+
+.profile-sidebar .profile-nav a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+    .profile-sidebar {
+        width: 100%;
+        padding: 16px;
+    }
+
+    .profile-sidebar-title {
+        display: none;
+    }
+
+    .profile-sidebar .profile-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .profile-sidebar .profile-nav a {
+        font-size: 15px;
+        padding: 8px 12px;
+    }
 }

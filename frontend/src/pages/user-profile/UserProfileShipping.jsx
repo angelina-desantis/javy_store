@@ -58,7 +58,9 @@ function UserProfileShipping(){
             return;
         }
 
-        if(code.length!==7 ||code[0]<"A" || code[0]>"Z" ||code[2]<"A" ||
+        // Canadian postal code in the form A1A 1A1.
+        const code=postalCode.trim().toUpperCase();
+        if(code.length!==7 ||code[1]<"0" || code[1]>"9" ||code[0]<"A" || code[0]>"Z" ||code[2]<"A" ||
         code[2]>"Z" ||code[3]!==" "||code[4]<"0" || code[4]>"9" || code[5]<"A" || 
         code[5]>"Z" ||code[6]<"0" || code[6]>"9"){
             showMessage("Check your postal code","The postal code is in the incorrect format. (E.g. A1A 1A1)");
@@ -70,7 +72,7 @@ function UserProfileShipping(){
             city:city.trim(),
             province:province.trim(),
             country:country.trim(),
-            postalCode:postalCode.toUpperCase(),
+            postalCode:code,
             isDefault:true
         };
 
@@ -100,26 +102,39 @@ function UserProfileShipping(){
             <main className="profile-layout">
                 <ProfileSideBar/>
                 <section className="profile">
-                    <div className="form">
+                    <div className="profile-header">
                         <h1>Shipping Information</h1>
-
-                        <label>Street Address</label>
-                        <input type="text" value={address} onChange={(e)=>setAddress(e.target.value)}/>
-
-                        <label>City</label>
-                        <input type="text" value={city} onChange={(e)=>setCity(e.target.value)}/>
-
-                        <label>Province</label>
-                        <input type="text" value={province} onChange={(e)=>setProvince(e.target.value)}/>
-
-                        <label>Country</label>
-                        <input type="text" value={country} onChange={(e)=>setCountry(e.target.value)}/>
-
-                        <label>Postal Code</label>
-                        <input type="text" value={postalCode} onChange={(e)=>setPostalCode(e.target.value)}/>
-
-                        <button type="button" onClick={processForm}>Update</button>
+                        <p>Where we send your orders.</p>
                     </div>
+
+                    <form className="profile-card" onSubmit={(e)=>{e.preventDefault();processForm();}}>
+                        <h2>{addressId?"Shipping Address":"Add a Shipping Address"}</h2>
+                        <div className="profile-form-grid">
+                            <label className="profile-field wide">
+                                <span>Street Address</span>
+                                <input type="text" autoComplete="street-address" value={address} onChange={(e)=>setAddress(e.target.value)}/>
+                            </label>
+                            <label className="profile-field">
+                                <span>City</span>
+                                <input type="text" autoComplete="address-level2" value={city} onChange={(e)=>setCity(e.target.value)}/>
+                            </label>
+                            <label className="profile-field">
+                                <span>Province</span>
+                                <input type="text" autoComplete="address-level1" value={province} onChange={(e)=>setProvince(e.target.value)}/>
+                            </label>
+                            <label className="profile-field">
+                                <span>Country</span>
+                                <input type="text" autoComplete="country-name" value={country} onChange={(e)=>setCountry(e.target.value)}/>
+                            </label>
+                            <label className="profile-field">
+                                <span>Postal Code</span>
+                                <input type="text" placeholder="A1A 1A1" autoComplete="postal-code" value={postalCode} onChange={(e)=>setPostalCode(e.target.value)}/>
+                            </label>
+                        </div>
+                        <div className="profile-buttons">
+                            <button type="submit" className="profile-btn primary">{addressId?"Save Changes":"Save Address"}</button>
+                        </div>
+                    </form>
                 </section>
             </main>
         </div>

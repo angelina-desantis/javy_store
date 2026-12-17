@@ -1,6 +1,5 @@
-.my-reviews{
-    padding:30px 40px;
-    text-align:left;
+.my-review-list{
+    max-width:900px;
 }
 
 .my-reviews-header{
