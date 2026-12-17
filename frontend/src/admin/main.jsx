@@ -12,6 +12,7 @@ import EditGame from "../pages/admin/edit-game/EditGame";
 import CustomerDetails from "../pages/admin/customers/CustomerDetails";
 import AdminSales from "../pages/admin/sales/AdminSales";
 import AdminReports from "../pages/admin/reports/AdminReports";
+import AdminProfile from "../pages/admin/profile/AdminProfile";
 import authClient from "../api/auth/authClient.js";
 import {useLocalStorage} from "../hooks/useLocalStorage.js";
 import AdminOrderDetails from "../pages/admin/sales/AdminOrderDetails";
@@ -24,12 +25,62 @@ function AdminApp(){
   const [selectedGame,setSelectedGame]=useState(null);
   const [selectedCustomer,setSelectedCustomer]=useState(null);
   const [token]=useLocalStorage("token",null);
+  // The signed-in admin, shown at the bottom of the sidebar and on the profile page.
+  const [adminUser,setAdminUser]=useLocalStorage("user",null);
   const [customers,setCustomers]=useState([]);
   const [games,setGames]=useState([]);
   const [error,setError]=useState("");
   const [selectedOrder,setSelectedOrder]=useState(null);
   // Shows save results (success or failure) in our own dialog instead of alert().
   const {modal,showMessage}=useModal();
+  //Load the signed-in admin's latest name and email (the saved copy may be from an older login)
+  useEffect(()=>{
+    if(!token){
+      return;
+    }
+    let ignore=false;
+    authClient.get("users/me",{headers:{Authorization:`Bearer ${token}`}})
+      .then((res)=>{
+        if(!ignore&&res.data?.data){
+          setAdminUser(res.data.data);
+        }
+      })
+      .catch((err)=>console.log(err));
+    return ()=>{
+      ignore=true;
+    };
+  },[token,setAdminUser]);
+
+  //Save the admin's first and last name (email can't be changed, same as for customers)
+  async function updateProfile(firstName,lastName){
+    try{
+      const res=await authClient.put("users/me",{firstName,lastName},{
+        headers:{Authorization:`Bearer ${token}`}
+      });
+      setAdminUser(res.data.data);
+      showMessage("Profile updated","Your profile was updated successfully.");
+      return true;
+    }catch(err){
+      console.log(err);
+      showMessage("Couldn't update profile",err.response?.data?.message||"Failed to update your profile.");
+      return false;
+    }
+  }
+
+  //Log out: revoke the token on the backend, forget the saved session and go to the login page
+  async function logout(){
+    try{
+      await authClient.post("auth/logout",{},{headers:{Authorization:`Bearer ${token}`}});
+    }catch(err){
+      // Still log out locally if the backend is unreachable or the token already expired.
+      console.log(err);
+    }
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    localStorage.removeItem("shopping_cart");
+    window.location.replace("/login");
+  }
+
   //Load all catalog games from the backend
   useEffect(()=>{async function loadGames(){
     if(!token){
@@ -218,7 +269,7 @@ async function updateGame(updatedGame){
 
   return (
     <div className="admin-layout">
-      <AdminSidebar page={page} setPage={setPage}/>
+      <AdminSidebar page={page} setPage={setPage} user={adminUser} onLogout={logout}/>
       {page==="games"&& (
         <>
           {error!=="" && <p>{error}</p>}
@@ -237,6 +288,7 @@ async function updateGame(updatedGame){
       {page==="order-details"&&(<AdminOrderDetails order={selectedOrder} token={token} onBack={()=>setPage("sales")}/>)}
       {page==="dashboard" &&(<AdminDashboard games={games} customers={customers}/>)}
       {page==="reports"&&(<AdminReports/>)}
+      {page==="profile"&&(<AdminProfile user={adminUser} onSave={updateProfile}/>)}
 
       {modal}
     </div>

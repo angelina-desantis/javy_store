@@ -1,0 +1,110 @@
+.admin-profile{
+  flex:1;
+  min-width:0;
+  padding:60px 50px;
+  text-align:left;
+}
+
+.admin-profile-header h1{
+  font-size:36px;
+  margin:0;
+  color:var(--text-h);
+}
+
+.admin-profile-header p{
+  margin-top:10px;
+}
+
+.admin-profile-card{
+  max-width:720px;
+  margin-top:50px;
+  padding:30px;
+  background:var(--bg-card);
+  border-radius:12px;
+}
+
+.admin-profile-card h2{
+  margin:0 0 25px;
+  font-size:26px;
+  color:var(--text-h);
+}
+
+/* First and last name side by side, email underneath */
+.admin-profile-fields{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px;
+}
+
+.admin-profile-fields label{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+
+.admin-profile-fields label > span{
+  color:var(--text-h);
+}
+
+.admin-profile-wide{
+  grid-column:1 / -1;
+}
+
+.admin-profile-fields input{
+  background:var(--bg-input);
+  color:var(--text-h);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:12px;
+  font-size:16px;
+  font-family:inherit;
+}
+
+.admin-profile-fields input:focus{
+  outline:none;
+  border-color:var(--accent);
+}
+
+.admin-profile-fields input[readonly]{
+  color:var(--text);
+  cursor:not-allowed;
+}
+
+.admin-profile-fields small{
+  color:var(--text);
+  font-size:13px;
+}
+
+.admin-profile-buttons{
+  display:flex;
+  justify-content:flex-end;
+  gap:15px;
+  margin-top:30px;
+}
+
+.admin-profile-buttons button{
+  background:var(--button-secondary);
+  color:var(--text-h);
+  border:none;
+  border-radius:8px;
+  padding:12px 20px;
+  font-size:16px;
+  font-family:inherit;
+  cursor:pointer;
+}
+
+.admin-profile-buttons button[type="submit"]{
+  background:var(--accent);
+  color:var(--bg);
+}
+
+.admin-profile-buttons button:disabled{
+  opacity:0.5;
+  cursor:not-allowed;
+}
+
+@media (max-width:720px){
+  .admin-profile-fields{
+    grid-template-columns:1fr;
+  }
+}
