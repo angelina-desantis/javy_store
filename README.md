@@ -9,6 +9,8 @@ The store and API are deployed on Render:
 - **API docs (Swagger UI):** https://javy-backend.onrender.com/public/swagger-ui/index.html
 
 If the site hasn't been used in the last 15 minutes, the first page load can take up to a minute while the backend starts up.
+What we would recommend when testing is to open the API docs, wait for that to load, send a login request (or any request that doesn't require authentication), and then if that's successful, load the actual website. 
+This way, you know for sure that the backend is warmed up before visiting the website. 
 
 ## Features
 The features we support are segmented by customers and administrators.
