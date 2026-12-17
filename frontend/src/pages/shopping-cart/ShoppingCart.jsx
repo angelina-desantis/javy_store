@@ -89,6 +89,8 @@ function ShoppingCart({cart,taxRate,onCartChange}){
                                 const cover=igdbImage(game.imageUrl,"t_cover_big");
                                 const link="/product/"+game.id;
                                 const busy=busyId===game.id;
+                                //Can't go over the stock (undefined if the backend didn't send it)
+                                const atStock=game.stock!==undefined&&game.quantity>=game.stock;
                                 return (
                                     <li className={busy?"cart-item busy":"cart-item"} key={game.id}>
                                         <Link to={link} className="cart-item-cover" tabIndex={-1} aria-hidden="true">
@@ -103,10 +105,16 @@ function ShoppingCart({cart,taxRate,onCartChange}){
                                                 <div className="qty-stepper" role="group" aria-label={"Quantity of "+game.name}>
                                                     <button type="button" onClick={()=>updateQuantity(game.id,game.quantity-1)} disabled={busy||game.quantity<=1} aria-label="Decrease quantity">−</button>
                                                     <span aria-live="polite">{game.quantity}</span>
-                                                    <button type="button" onClick={()=>updateQuantity(game.id,game.quantity+1)} disabled={busy} aria-label="Increase quantity">+</button>
+                                                    <button type="button" onClick={()=>updateQuantity(game.id,game.quantity+1)} disabled={busy||atStock} aria-label="Increase quantity" title={atStock?"No more in stock":undefined}>+</button>
                                                 </div>
                                                 <button type="button" className="cart-remove" onClick={()=>removeGame(game.id)} disabled={busy}>Remove</button>
                                             </div>
+                                            {game.stock!==undefined&&game.quantity>game.stock&&(
+                                                <p className="cart-stock-note over">Only {game.stock} left in stock. Lower the quantity to check out.</p>
+                                            )}
+                                            {game.stock!==undefined&&game.quantity===game.stock&&(
+                                                <p className="cart-stock-note">That's all the copies we have.</p>
+                                            )}
                                         </div>
 
                                         <span className="cart-item-total">{money(game.price*game.quantity)}</span>

@@ -41,7 +41,8 @@ function App(){
             name:item.gameName,
             imageUrl:item.imageUrl,
             price:Number(item.unitPrice),
-            quantity:item.quantity
+            quantity:item.quantity,
+            stock:item.availableQuantity
         }));
 
         setCart(games);

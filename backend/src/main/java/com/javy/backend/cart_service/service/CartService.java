@@ -295,8 +295,8 @@ public class CartService {
         UUID catalogId = request.catalogId();
         Integer qty = request.quantity();
 
-        //validate the catalog exists within our database, is active, and there is enough stock
-        Catalog catalog = catalogRepo.findByCatalogIdAndIsActiveTrueAndQuantityGreaterThan(catalogId, qty)
+        //validate the catalog exists within our database, is active, and is in stock
+        Catalog catalog = catalogRepo.findByCatalogIdAndIsActiveTrueAndQuantityGreaterThan(catalogId, 0)
                 .orElseThrow(() -> new BadRequestException("This game is currently unavailable."));
 
         Cart cart = resolveOrCreateCart(userId, cartId);
@@ -308,6 +308,12 @@ public class CartService {
          */
         Optional<CartItem> optItem =
                 cartItemRepo.findByCart_CartIdAndCatalog_CatalogId(cart.getCartId(), catalogId);
+
+        //the cart can't hold more copies than are in stock
+        int inCart = optItem.map(CartItem::getQuantity).orElse(0);
+        if (inCart + qty > catalog.getQuantity()) {
+            throw new BadRequestException("Only " + catalog.getQuantity() + " copies of this game are in stock.");
+        }
 
         if (optItem.isPresent()) {
             CartItem item = optItem.get();

@@ -176,6 +176,17 @@
     font-variant-numeric: tabular-nums;
 }
 
+/* Stock notes under the quantity */
+.cart-stock-note {
+    margin: 8px 0 0;
+    color: var(--text);
+    font-size: 13px;
+}
+
+.cart-stock-note.over {
+    color: #fca5a5;
+}
+
 /* Summary */
 
 .cart-summary {
