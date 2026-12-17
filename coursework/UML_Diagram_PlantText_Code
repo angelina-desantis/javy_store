@@ -1,0 +1,233 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+class Cart <<Entity>>{
+-cartId: UUID
+-subtotal: BigDecimal
+-tax: BigDecimal
+-total: BigDecimal
+-createdAt: Instant
+-updatedAt: Instant
+#onCreate(): void
+#onUpdate(): void
+}
+
+class CartItem <<Entity>> {
+-id: CartItemId <<EmbeddedId>>
+-quantity: Integer
+}
+
+class CartItemId <<Embeddable>> {
+-cartId: UUID
+-catalogId: UUID
+}
+
+class Catalog <<Entity>> {
+  - catalogId : UUID
+  - price : BigDecimal
+  - isActive : boolean
+  - quantity : Integer
+  - createdAt : Instant
+  - updatedAt : Instant
+  # onCreate() : void
+  # onUpdate() : void
+}
+
+class Game <<Entity>> {
+  - id : UUID
+  - name : String
+  - igdbId : Integer
+  - slug : String
+  - summary : String
+  - imageUrl : String
+  - firstReleaseDate : Instant
+  - popularityScore : Double
+}
+
+class Genre <<Entity>> {
+  - id : UUID
+  - name : String
+  - igdbId : Integer
+  - slug : String
+}
+
+class Platform <<Entity>> {
+  - id : UUID
+  - name : String
+  - igdbId : Integer
+  - imageUrl : String
+}
+
+class Theme <<Entity>> {
+  - id : UUID
+  - name : String
+  - igdbId : Integer
+  - slug : String
+}
+
+class Order <<Entity>> {
+  - orderId : UUID
+  - date : Instant
+  - total : BigDecimal
+  - subtotal : BigDecimal
+  - tax : BigDecimal
+  - shippingStatus : ShippingStatus
+  - cardType : CardType
+  - cardLastFour : String
+  - nameOnCard : String
+  - cardExpiryDate : String
+  - shippingDetails : OrderAddress
+  - billingDetails : OrderAddress
+  # onCreate() : void
+}
+
+class OrderItem <<Entity>> {
+  - id : OrderItemId <<EmbeddedId>>
+  - quantity : Integer
+  - unitPrice : BigDecimal
+  - gameName : String
+  - imageUrl : String
+}
+
+class OrderItemId <<Embeddable>> {
+  - orderId : UUID
+  - catalogId : UUID
+}
+
+class OrderAddress <<Embeddable>> {
+  - street : String
+  - city : String
+  - province : String
+  - country : String
+  - postalCode : String
+  + {static} from(address : ShippingAddress) : OrderAddress
+  + {static} from(address : BillingAddress) : OrderAddress
+}
+
+class User <<Entity>> {
+  - id : UUID
+  - email : String
+  - password : String
+  - firstName : String
+  - lastName : String
+  - role : Role
+  - createdAt : Instant
+  - updatedAt : Instant
+}
+
+class Card <<Entity>> {
+  - cardId : UUID
+  - cardNo : String
+  - nameOnCard : String
+  - cardType : CardType
+  - expiryDate : String
+  - securityCode : String
+  - isDefault : Boolean
+  - userId : UUID
+  - createdAt : Instant
+  - updatedAt : Instant
+}
+
+class ShippingAddress <<Entity>> {
+  - id : UUID
+  - userId : UUID
+  - street : String
+  - city : String
+  - province : String
+  - country : String
+  - postalCode : String
+  - isDefault : boolean
+  - createdAt : Instant
+  - updatedAt : Instant
+}
+
+class BillingAddress <<Entity>> {
+  - id : UUID
+  - userId : UUID
+  - street : String
+  - city : String
+  - province : String
+  - country : String
+  - postalCode : String
+  - isDefault : boolean
+  - createdAt : Instant
+  - updatedAt : Instant
+}
+
+class RevokedToken {
+  - id: UUID
+  - tokenHash: String
+  - expiresAt: Instant
+  - invalidatedAt: Instant
+}
+
+class Review {
+  - reviewId: UUID
+  - title: String
+  - rating : Integer
+  - description : String
+  - createdAt : Instant
+  - updatedAt : Instant
+  - userId : UUID
+  - catalogId : UUID
+  # onCreate() : void
+  # onUpdate() : void
+
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum CardType {
+  VISA
+  MASTERCARD
+  AMERICAN_EXPRESS
+}
+
+enum ShippingStatus {
+  ORDER_PLACED
+  IN_TRANSIT
+  DELIVERED
+}
+
+' ---------- User service ----------
+User "0..1" -- "0..1" Cart
+User ..> Role
+Card ..> CardType
+
+Card "0..1" -- "0..*" Order
+ShippingAddress "0..1" -- "0..*" Order
+BillingAddress "0..1" -- "0..*" Order
+
+' ---------- Cart service ----------
+Cart "1" *-- "0..*" CartItem
+CartItem *-- CartItemId
+
+' ---------- Catalog and Game ----------
+Catalog "1" -- "0..*" CartItem
+Catalog "1" -- "0..*" OrderItem
+Catalog "0..1" --> "1" Game
+
+Game "0..*" --> "0..*" Genre
+Game "0..*" --> "0..*" Platform
+Game "0..*" --> "0..*" Theme
+
+' ---------- Order service ----------
+Order "0..*" --> "1" User
+Order "1" -- "0..*" OrderItem
+OrderItem *-- OrderItemId
+
+Order *-- "2" OrderAddress
+OrderAddress ..> ShippingAddress
+OrderAddress ..> BillingAddress
+
+Order ..> ShippingStatus
+Order ..> CardType
+
+' ---------- Review service ----------
+Review ..> User
+Review ..> Catalog
+
+@enduml
