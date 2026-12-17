@@ -68,3 +68,19 @@ docker run -p 8080:8080 --env-file .env javy-backend
 ```
 
 **Note:** This will not work unless Docker Desktop is installed.
+
+## Deploying to Render
+
+The backend is deployed on Render as a **Web Service** using its Dockerfile, since Render doesn't run Java directly. It's live at:
+```
+https://javy-backend.onrender.com
+```
+
+The API docs are at:
+```
+https://javy-backend.onrender.com/public/swagger-ui/index.html
+```
+
+### Environment Variables
+
+We used the same variables as in the backend's `.env`.

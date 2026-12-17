@@ -11,8 +11,6 @@ The **JAVY Frontend** is a React application that provides the user interface fo
 git clone https://github.com/angelina-desantis/javy_store.git
 ```
 
-The project root is `EECS4314-Project`.
-
 ### 2. Navigate to the Frontend
 ```
 cd frontend
@@ -62,3 +60,32 @@ Open the app in your browser:
 ```
 http://localhost:5173
 ```
+
+## Deploying to Render
+
+The frontend is deployed on Render as a **Static Site**. It's live at:
+```
+https://javy-frontend.onrender.com/
+```
+
+### Settings
+
+| Setting | Value |
+|---|---|
+| Root Directory | `frontend` |
+| Build Command | `npm ci && npm run build` |
+| Publish Directory | `dist` |
+
+### Environment Variables
+
+-   `VITE_BASE_API_URL` — the deployed backend's URL: `https://javy-backend.onrender.com/api`.
+
+### Rewrite Rule
+
+After the site was created, we went to the **Redirects/Rewrites** page and added this rule:
+
+| Source | Destination | Action |
+|---|---|---|
+| `/*` | `/index.html` | Rewrite |
+
+This allows pages like `/checkout`, which aren't their own files, to load without showing a 404. Real files, like `/admin.html` are served regularly.

@@ -2,6 +2,14 @@
 This is our project for EECS 4413 - Building E-Commerce Systems.
 We chose to make a video game store. Game details like covers, screenshots, genres and platforms come from the IGDB database.
 
+## Live Demo
+The store and API are deployed on Render:
+
+- **Website:** https://javy-frontend.onrender.com/
+- **API docs (Swagger UI):** https://javy-backend.onrender.com/public/swagger-ui/index.html
+
+If the site hasn't been used in a while, the first page load can take up to a minute while the backend starts up.
+
 ## Features
 The features we support are segmented by customers and administrators.
 
@@ -53,3 +61,6 @@ For information on how to run the frontend and backend, please refer to the `REA
 Start the backend first, since the frontend gets all of its data from the backend API. By default, the backend runs at `http://localhost:8080` and the frontend at `http://localhost:5173`.
 
 The backend's API docs (Swagger UI) are at `http://localhost:8080/public/custom.html` while it's running.
+
+## Deployment
+Both the frontend and backend are deployed on Render. For the settings we used, see the "Deploying to Render" sections in the `README.md` files in `/frontend` and `/backend`.
