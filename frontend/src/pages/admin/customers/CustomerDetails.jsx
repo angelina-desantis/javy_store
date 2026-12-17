@@ -4,8 +4,9 @@ import {useState,useEffect} from "react";
 import authClient from "../../../api/auth/authClient.js";
 import {useLocalStorage} from "../../../hooks/useLocalStorage.js";
 import {useModal} from "../../../hooks/useModal.jsx";
+import OrderTable from "../../../components/orders/OrderTable.jsx";
 
-function CustomerDetails({customer,onBack,onSave,onViewAddresses}){
+function CustomerDetails({customer,onBack,onSave,onViewAddresses,onViewOrder}){
   const [editing,setEditing]=useState(false);
   const [name,setName]=useState(customer.name);
   const [token]=useLocalStorage("token",null);
@@ -46,14 +47,8 @@ function CustomerDetails({customer,onBack,onSave,onViewAddresses}){
         page++;
       }while(allOrders.length<total&&received>0);
 
-        const orderList=allOrders.map((order)=>({
-          id:order.orderId,
-          date:new Date(order.date).toLocaleDateString(),
-          total:Number(order.total),
-          status:order.shippingStatus
-        }));
-
-        setHistory(orderList);
+        //Newest first
+        setHistory(allOrders.slice().sort((a,b)=>new Date(b.date)-new Date(a.date)));
       }catch(err){
         console.log(err);
         setError(err.response?.data?.message || "Failed to load orders.");
@@ -143,27 +138,7 @@ function CustomerDetails({customer,onBack,onSave,onViewAddresses}){
 
         {!loading && error==="" &&(
           <>
-            <table className="customers-table">
-              <thead>
-                <tr>
-                  <th>Order ID</th>
-                  <th>Date</th>
-                  <th>Total</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {history.map((order)=>(
-                  <tr key={order.id}>
-                    <td>#{order.id}</td>
-                    <td>{order.date}</td>
-                    <td>${order.total.toFixed(2)}</td>
-                    <td>{order.status}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <OrderTable orders={history} showShipTo onView={onViewOrder}/>
 
             {history.length===0&&<p>No orders found.</p>}
           </>

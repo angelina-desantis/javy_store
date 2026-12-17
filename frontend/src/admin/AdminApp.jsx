@@ -171,9 +171,14 @@ function AdminApp(){
     setSelectedGame(game);
     setPage("edit");
   }
+  //Open an order from Sales or from a customer's purchase history
   function viewOrder(order){
     setSelectedOrder(order);
     setPage("order-details");
+  }
+  function viewCustomerOrder(order){
+    setSelectedOrder(order);
+    setPage("customer-order-details");
   }
   // Add a new game to the catalog.
 async function addGame(newGame){
@@ -278,11 +283,12 @@ async function updateGame(updatedGame){
       {page==="edit" &&(<EditGame game={selectedGame} onBack={()=>setPage("games")} onSave={updateGame}/>)}
 
       {page==="customers" &&( <AdminCustomers customers={customers} onViewCustomer={viewCustomer}/>)}
-      {page==="customer-details"&&(<CustomerDetails customer={selectedCustomer} onBack={()=>setPage("customers")} onSave={updateCustomer} onViewAddresses={viewAddresses}/>)}
+      {page==="customer-details"&&(<CustomerDetails customer={selectedCustomer} onBack={()=>setPage("customers")} onSave={updateCustomer} onViewAddresses={viewAddresses} onViewOrder={viewCustomerOrder}/>)}
       {page==="customer-addresses"&&( <CustomerAddresses customer={selectedCustomer} onBack={()=>setPage("customer-details")}/>)}
 
       {page==="sales"&&(<AdminSales games={games} customers={customers} onViewOrder={viewOrder}/>)}
-      {page==="order-details"&&(<AdminOrderDetails order={selectedOrder} token={token} onBack={()=>setPage("sales")}/>)}
+      {page==="order-details"&&(<AdminOrderDetails orderId={selectedOrder.orderId} token={token} onBack={()=>setPage("sales")}/>)}
+      {page==="customer-order-details"&&(<AdminOrderDetails orderId={selectedOrder.orderId} token={token} onBack={()=>setPage("customer-details")}/>)}
       {page==="dashboard" &&(<AdminDashboard games={games} customers={customers}/>)}
       {page==="reports"&&(<AdminReports/>)}
       {page==="profile"&&(<AdminProfile user={adminUser} onSave={updateProfile}/>)}

@@ -40,40 +40,6 @@
   font-size:16px;
 }
 
-.sales-table{
-  width:100%;
-  border-collapse:collapse;
-  text-align:left;
-}
-
-.sales-table th,
-.sales-table td{
-  padding:20px 10px;
-  border-bottom:1px solid var(--border);
-}
-
-.sales-table th{
-  color:var(--text);
-  font-weight:500;
-}
-
-.sales-table td{
-  color:var(--text-h);
-}
-
-.sales-table .view-order{
-  background:none;
-  border:none;
-  color:var(--accent);
-  font-size:16px;
-  cursor:pointer;
-  padding:0;
-}
-
-.sales-table .view-order:hover{
-  text-decoration:underline;
-}
-
 .sales-filters{
   display:flex;
   gap:15px;
@@ -90,8 +56,26 @@
 }
 
 /* Space above Purchased Games */
-.order-details .order-items-title{
+.admin-order-page .order-items-title{
   margin-top:40px;
+}
+
+/* Order information list */
+.admin-order-info{
+  display:grid;
+  grid-template-columns:max-content 1fr;
+  gap:10px 24px;
+  margin:0;
+}
+
+.admin-order-info dt{
+  color:var(--text);
+}
+
+.admin-order-info dd{
+  margin:0;
+  color:var(--text-h);
+  overflow-wrap:anywhere;
 }
 
 /* Filter note */

@@ -1,41 +1,21 @@
-import {Fragment,useState,useEffect} from "react";
+import {useState,useEffect} from "react";
 import {Link} from "react-router-dom";
 import {useAuth} from "../../hooks/auth/useAuth.js";
 import {getOrderHistory,getOrderById} from "../../api/orders/orderService.js";
-import {STORE_TIME_ZONE} from "../../utils/storeTime.js";
-import {igdbImage} from "../../utils/games.js";
 
 import "../../index.css";
 import "../../UserLayout.css";
 import "./UserProfile.css";
 import ProfileSideBar from "../../components/profile_sidebar/ProfileSidebar";
 import CustTopbar from "../../components/topbar/CustTopbar";
+import OrderTable from "../../components/orders/OrderTable.jsx";
+import OrderDetails from "../../components/orders/OrderDetails.jsx";
 
 //Orders per page
 const ORDERS_PER_PAGE=10;
 
-//Format order dates
-const orderDate=new Intl.DateTimeFormat("en-CA",{timeZone:STORE_TIME_ZONE,year:"numeric",month:"short",day:"numeric"});
-
-const STATUS={
-    ORDER_PLACED:{label:"Order placed",className:"accent"},
-    IN_TRANSIT:{label:"In transit",className:""},
-    DELIVERED:{label:"Delivered",className:"good"}
-};
-
-const CARD_NAMES={VISA:"Visa",MASTERCARD:"Mastercard",AMERICAN_EXPRESS:"American Express"};
-
-function money(value){
-    return "$"+Number(value||0).toFixed(2);
-}
-
-/* Short order number */
-function orderNumber(orderId){
-    return "#"+String(orderId||"").slice(0,8).toUpperCase();
-}
-
-/* Order details */
-function OrderDetails({orderId,token}){
+/* Load one order and show its details */
+function LoadedOrderDetails({orderId,token}){
     const [details,setDetails]=useState(null);
     const [error,setError]=useState("");
 
@@ -64,60 +44,7 @@ function OrderDetails({orderId,token}){
     if(!details){
         return <p className="profile-muted">Loading order details...</p>;
     }
-
-    const subtotal=Number(details.subtotal);
-    const total=Number(details.total);
-    //Tax is a rate
-    const taxPercent=Math.round(Number(details.tax)*10000)/100;
-    const address=details.shippingAddress;
-    const card=details.card;
-
-    return (
-        <div className="order-details">
-            <ul className="order-items">
-                {(details.orderItems||[]).map((item)=>{
-                    const cover=igdbImage(item.imageUrl,"t_cover_big");
-                    return (
-                        <li key={item.catalogId} className="order-item">
-                            {cover?<img src={cover} alt=""/>:<span className="order-item-nocover"/>}
-                            <div className="order-item-info">
-                                <Link to={"/product/"+item.catalogId}>{item.gameName}</Link>
-                                <p className="profile-muted">{item.quantity} × {money(item.unitPrice)}</p>
-                            </div>
-                            <span className="order-item-total">{money(item.lineTotal)}</span>
-                        </li>
-                    );
-                })}
-            </ul>
-
-            <div className="order-summary">
-                <div className="order-summary-block">
-                    {address&&(
-                        <>
-                            <p className="order-summary-label">Shipped to</p>
-                            <p>{address.street}</p>
-                            <p>{address.city}, {address.province} {address.postalCode}</p>
-                            <p>{address.country}</p>
-                        </>
-                    )}
-                </div>
-                <div className="order-summary-block">
-                    {card&&(
-                        <>
-                            <p className="order-summary-label">Paid with</p>
-                            <p>{CARD_NAMES[card.cardType]||card.cardType} ending in {card.lastFour}</p>
-                            <p>{card.nameOnCard}</p>
-                        </>
-                    )}
-                </div>
-                <dl className="order-totals">
-                    <dt>Subtotal</dt><dd>{money(subtotal)}</dd>
-                    <dt>Tax ({taxPercent}%)</dt><dd>{money(total-subtotal)}</dd>
-                    <dt className="order-total">Total</dt><dd className="order-total">{money(total)}</dd>
-                </dl>
-            </div>
-        </div>
-    );
+    return <OrderDetails details={details} linkGames/>;
 }
 
 /* Purchase history page */
@@ -126,7 +53,6 @@ function UserProfilePurchaseHistory(){
     const [orders,setOrders]=useState(null);
     const [error,setError]=useState("");
     const [page,setPage]=useState(0);
-    const [openOrderId,setOpenOrderId]=useState(null);
 
     useEffect(()=>{
         if(!token){
@@ -157,7 +83,6 @@ function UserProfilePurchaseHistory(){
 
     function goToPage(p){
         setPage(p);
-        setOpenOrderId(null);
     }
 
     return (
@@ -187,47 +112,12 @@ function UserProfilePurchaseHistory(){
                                 <h2>Orders</h2>
                                 <p className="profile-muted">{list.length} {list.length===1?"order":"orders"}</p>
                             </div>
-                            <table className="profile-table">
-                                <thead>
-                                    <tr>
-                                        <th>Date</th>
-                                        <th>Order</th>
-                                        <th>Ship To</th>
-                                        <th>Status</th>
-                                        <th className="num">Total</th>
-                                        <th><span className="visually-hidden">Details</span></th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {shown.map((order)=>{
-                                        const status=STATUS[order.shippingStatus]||{label:order.shippingStatus||"Unknown",className:""};
-                                        const open=openOrderId===order.orderId;
-                                        return (
-                                            <Fragment key={order.orderId}>
-                                                <tr className={open?"order-row open":"order-row"}>
-                                                    <td>{order.date?orderDate.format(new Date(order.date)):""}</td>
-                                                    <td className="order-number">{orderNumber(order.orderId)}</td>
-                                                    <td>{order.shippingAddress?order.shippingAddress.city+", "+order.shippingAddress.province:"—"}</td>
-                                                    <td><span className={"profile-badge "+status.className}>{status.label}</span></td>
-                                                    <td className="num">{money(order.total)}</td>
-                                                    <td className="num">
-                                                        <button type="button" className="profile-link" onClick={()=>setOpenOrderId(open?null:order.orderId)} aria-expanded={open}>
-                                                            {open?"Hide details":"View details"}
-                                                        </button>
-                                                    </td>
-                                                </tr>
-                                                {open&&(
-                                                    <tr className="order-details-row">
-                                                        <td colSpan={6}>
-                                                            <OrderDetails orderId={order.orderId} token={token}/>
-                                                        </td>
-                                                    </tr>
-                                                )}
-                                            </Fragment>
-                                        );
-                                    })}
-                                </tbody>
-                            </table>
+                            <OrderTable
+                                key={page}
+                                orders={shown}
+                                showShipTo
+                                renderDetails={(order)=><LoadedOrderDetails orderId={order.orderId} token={token}/>}
+                            />
 
                             {totalPages>1&&(
                                 <nav className="profile-pagination" aria-label="Order pages">

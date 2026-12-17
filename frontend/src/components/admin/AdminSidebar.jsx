@@ -17,7 +17,7 @@ function AdminSidebar({page,setPage,user,onLogout}){
           Games
         </button>
 
-        <button type="button" className={page==="customers" ? "active" : ""} onClick={()=>setPage("customers")}>
+        <button type="button" className={page==="customers" || page==="customer-details" || page==="customer-addresses" || page==="customer-order-details" ? "active" : ""} onClick={()=>setPage("customers")}>
           Customers
         </button>
 

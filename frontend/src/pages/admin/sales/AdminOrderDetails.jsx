@@ -1,9 +1,11 @@
 import {useState,useEffect} from "react";
 import "./AdminSales.css";
 import authClient from "../../../api/auth/authClient.js";
-import {formatStoreDate} from "../../../utils/storeTime.js";
+import OrderDetails from "../../../components/orders/OrderDetails.jsx";
+import OrderStatusBadge from "../../../components/orders/OrderStatusBadge.jsx";
+import {formatOrderDate,orderCustomerName} from "../../../utils/orders.js";
 
-function AdminOrderDetails({order,token,onBack}){
+function AdminOrderDetails({orderId,token,onBack}){
   const [details,setDetails]=useState(null);
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState("");
@@ -11,7 +13,7 @@ function AdminOrderDetails({order,token,onBack}){
   //Load the selected order's details from the backend
   useEffect(()=>{async function loadDetails(){
       try{
-        const res=await authClient.get("orders/admin/"+order.id,{
+        const res=await authClient.get("orders/admin/"+orderId,{
           headers:{Authorization:`Bearer ${token}`}
         });
 
@@ -23,10 +25,10 @@ function AdminOrderDetails({order,token,onBack}){
       setLoading(false);
     }
     loadDetails();
-  },[order.id,token]);
+  },[orderId,token]);
 
   return (
-    <main className="admin-sales order-details">
+    <main className="admin-sales admin-order-page">
       <div className="sales-header admin-header-with-back">
         <h1>Order Details</h1>
         <button type="button" className="admin-back-button" onClick={onBack}>← Back</button>
@@ -39,40 +41,16 @@ function AdminOrderDetails({order,token,onBack}){
         <div className="sales-table-box">
           <h2>Order Information</h2>
 
-          <p>Order ID: {details.orderId}</p>
-          <p>Customer: {details.customerFirstName} {details.customerLastName}</p>
-          <p>Email: {details.customerEmail}</p>
-          <p>Date: {formatStoreDate(details.date)}</p>
-          <p>Status: {details.shippingStatus}</p>
+          <dl className="admin-order-info">
+            <dt>Order ID</dt><dd>{details.orderId}</dd>
+            <dt>Customer</dt><dd>{orderCustomerName(details)}</dd>
+            <dt>Email</dt><dd>{details.customerEmail}</dd>
+            <dt>Date</dt><dd>{formatOrderDate(details.date)}</dd>
+            <dt>Status</dt><dd><OrderStatusBadge status={details.shippingStatus}/></dd>
+          </dl>
 
           <h2 className="order-items-title">Purchased Games</h2>
-
-          <table className="sales-table">
-            <thead>
-              <tr>
-                <th>Game</th>
-                <th>Price</th>
-                <th>Quantity</th>
-                <th>Subtotal</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {details.orderItems.map((item,index)=>(
-                <tr key={index}>
-                  <td>{item.gameName}</td>
-                  <td>${Number(item.unitPrice).toFixed(2)}</td>
-                  <td>{item.quantity}</td>
-                  <td>${Number(item.lineTotal).toFixed(2)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-
-          <h3>Subtotal: ${Number(details.subtotal).toFixed(2)}</h3>
-          {/* tax is the rate, so the amount is total minus subtotal */}
-          <p>Tax ({Math.round(Number(details.tax)*10000)/100}%): ${(Number(details.total)-Number(details.subtotal)).toFixed(2)}</p>
-          <h3>Total: ${Number(details.total).toFixed(2)}</h3>
+          <OrderDetails details={details}/>
         </div>
       )}
     </main>

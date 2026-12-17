@@ -1,8 +1,8 @@
 import {useState,useEffect} from "react";
 import "./AdminSales.css";
+import OrderTable from "../../../components/orders/OrderTable.jsx";
 import authClient from "../../../api/auth/authClient.js";
 import {useLocalStorage} from "../../../hooks/useLocalStorage.js";
-import {formatStoreDate} from "../../../utils/storeTime.js";
 
 //Orders per page
 const ORDERS_PER_PAGE=15;
@@ -57,14 +57,7 @@ function AdminSales({games,customers,onViewOrder}){
         }
 
         const data=res.data.data;
-        const orderList=data.content.map((order)=>({
-          id:order.orderId,
-          customer:order.customerFirstName+" "+order.customerLastName,
-          total:Number(order.total),
-          date:formatStoreDate(order.date),
-          status:order.shippingStatus
-        }));
-        setOrders(orderList);
+        setOrders(data.content);
         setTotalPages(data.totalPages);
         setTotalOrders(data.totalElements);
         setError("");
@@ -155,35 +148,7 @@ function AdminSales({games,customers,onViewOrder}){
         {error!==""&&<p>{error}</p>}
         {!loading&&error===""&&(
           <>
-            <table className="sales-table">
-              <thead>
-                <tr>
-                  <th>Order ID</th>
-                  <th>Customer</th>
-                  <th>Total</th>
-                  <th>Date</th>
-                  <th>Status</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {orders.map((order)=>(
-                  <tr key={order.id}>
-                    <td>#{order.id}</td>
-                    <td>{order.customer}</td>
-                    <td>${order.total.toFixed(2)}</td>
-                    <td>{order.date}</td>
-                    <td>{order.status}</td>
-                    <td>
-                      <button type="button" className="view-order" onClick={()=>onViewOrder(order)}>
-                        View Details
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <OrderTable orders={orders} showCustomer onView={onViewOrder}/>
 
             {orders.length===0&&<p>No orders found.</p>}
           </>
