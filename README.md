@@ -7,9 +7,16 @@ EECS 4413 - Building ECommerce Systems Video Game Store!
 - Install Docker Desktop
 
 ### Start the backend
-1. Copy backend/.env.example to backend/.env
-2. Fill in keys into backend/.env
-3. From the backend folder build the image:
+1. Navigate to the Backend 
+   ```
+   cd backend
+   ```
+2. Copy .env.example template to .env
+   ```
+   cp .env.example .env
+   ```
+3. Fill in keys for the .env file
+4. Build the image:
 
     ```powershell
     docker build -t javy-backend .
