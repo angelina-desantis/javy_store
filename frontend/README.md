@@ -45,3 +45,20 @@ Open the app in your browser:
 ```
 http://localhost:5173
 ```
+
+## Running with Docker
+
+Build the image. The backend URL is built into the app, so set it here:
+```
+docker build --build-arg VITE_BASE_API_URL=http://localhost:8080/api -t javy-frontend .
+```
+
+Run the container on port 5173, since that's the address the backend allows requests from:
+```
+docker run -p 5173:80 javy-frontend
+```
+
+Open the app in your browser:
+```
+http://localhost:5173
+```
