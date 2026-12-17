@@ -1,4 +1,4 @@
-import {useState,useEffect} from "react";
+import {useState,useEffect,useRef} from "react";
 import {Link,useNavigate} from "react-router-dom";
 import "../../index.css";
 import "../../UserLayout.css";
@@ -120,6 +120,10 @@ function AddressChoices({name,addresses,choice,onChoose,newLabel}){
 function Checkout({cart,taxRate,setCart}){
     const navigate=useNavigate();
     const {showMessage}=useDialog();
+    //Payment section, to scroll to if the card is declined
+    const paymentRef=useRef(null);
+    //Card that was declined (saved card id or "new")
+    const [declinedCard,setDeclinedCard]=useState(null);
     const {isAuthenticated,token}=useAuth();
 
     //Saved addresses and cards
@@ -250,6 +254,13 @@ function Checkout({cart,taxRate,setCart}){
         }catch(err){
             console.log(err);
             setPlacing(false);
+            //402 means the card was declined
+            if(err.response?.status===402){
+                setDeclinedCard(cardChoice);
+                await showMessage("Payment declined","Your card was declined. Please choose a different card or enter a new one.");
+                paymentRef.current?.scrollIntoView({behavior:"smooth",block:"start"});
+                return;
+            }
             showMessage("Couldn't place your order",err.response?.data?.message||"Failed to submit order. Please try again.");
         }
     }
@@ -341,8 +352,11 @@ function Checkout({cart,taxRate,setCart}){
                         </section>
 
                         {/* Payment */}
-                        <section className="checkout-section">
+                        <section className="checkout-section" ref={paymentRef}>
                             <h2><span className="checkout-step">3</span> Payment</h2>
+                            {declinedCard!==null&&declinedCard===cardChoice&&(
+                                <p className="checkout-declined" role="alert">This card was declined. Choose a different card or enter a new one.</p>
+                            )}
                             {saved.cards.length>0&&(
                                 <div className="checkout-options" role="radiogroup">
                                     {saved.cards.map((card)=>(
