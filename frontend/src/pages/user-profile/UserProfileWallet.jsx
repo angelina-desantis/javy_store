@@ -14,7 +14,11 @@ function cardTypeName(type){
     return {VISA:"Visa",MASTERCARD:"Mastercard",AMERICAN_EXPRESS:"American Express"}[type]||type||"Card";
 }
 
-function UserProfileBilling(){
+// The backend allows at most this many cards per customer.
+const MAX_CARDS=3;
+
+/* The customer's saved payment cards (up to 3) */
+function UserProfileWallet(){
     const {showMessage,confirm}=useDialog();
     const {token}=useAuth();
 
@@ -57,6 +61,10 @@ function UserProfileBilling(){
     }
     // Add a new card to the account.
     async function processForm(){
+        if(cards.length>=MAX_CARDS){
+            showMessage("Card limit reached","You can save up to "+MAX_CARDS+" cards. Remove one to add another.");
+            return;
+        }
         if(cardNum==="" || cardExpiryM==="" || cardExpiryY==="" ||
             cardName.trim()==="" || cardCode==="" || cardType===""){
             showMessage("Missing information","One or more fields are missing.");
@@ -173,14 +181,14 @@ function UserProfileBilling(){
                 <ProfileSideBar/>
                 <section className="profile">
                     <div className="profile-header">
-                        <h1>Billing</h1>
+                        <h1>Wallet</h1>
                         <p>Manage the payment cards saved to your account.</p>
                     </div>
 
                     <div className="profile-card">
                         <div className="profile-card-header">
                             <h2>Saved Cards</h2>
-                            {cards.length>0&&<p className="profile-muted">{cards.length} {cards.length===1?"card":"cards"}</p>}
+                            <p className="profile-muted">{cards.length} of {MAX_CARDS} saved</p>
                         </div>
 
                         {cards.length===0 ? (
@@ -213,6 +221,9 @@ function UserProfileBilling(){
                         )}
                     </div>
 
+                    {cards.length>=MAX_CARDS?(
+                        <p className="profile-card profile-muted">You can save up to {MAX_CARDS} cards. Remove one to add another.</p>
+                    ):(
                     <form className="profile-card" onSubmit={(e)=>{e.preventDefault();processForm();}}>
                         <h2>Add a New Card</h2>
                         <div className="profile-form-grid">
@@ -250,9 +261,10 @@ function UserProfileBilling(){
                             <button type="submit" className="profile-btn primary">Add Card</button>
                         </div>
                     </form>
+                    )}
                 </section>
             </main>
         </div>
     );
 }
-export default UserProfileBilling;
+export default UserProfileWallet;

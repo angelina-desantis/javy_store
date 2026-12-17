@@ -15,7 +15,8 @@ import Product from "./pages/product/Product";
 import CheckoutBilling from "./pages/checkout/CheckoutBilling";
 import CheckoutShipping from "./pages/checkout/CheckoutShipping";
 import CheckoutConfirm from "./pages/checkout/CheckoutConfirm";
-import UserProfileBilling from "./pages/user-profile/UserProfileBilling";
+import UserProfileWallet from "./pages/user-profile/UserProfileWallet";
+import UserProfileBillingAddress from "./pages/user-profile/UserProfileBillingAddress";
 import UserProfileHome from "./pages/user-profile/UserProfileHome";
 import UserProfileShipping from "./pages/user-profile/UserProfileShipping";
 import UserProfilePurchaseHistory from "./pages/user-profile/UserProfilePurchaseHistory";
@@ -106,7 +107,9 @@ function App(){
 
             <Route path="/profile" element={isAuthenticated?<UserProfileHome/>:<Navigate to="/login" replace/>}/>
             <Route path="/profile_home" element={isAuthenticated?<UserProfileHome/>:<Navigate to="/login" replace/>}/>
-            <Route path="/profile_billing" element={isAuthenticated?<UserProfileBilling/>:<Navigate to="/login" replace/>}/>
+            <Route path="/profile_wallet" element={isAuthenticated?<UserProfileWallet/>:<Navigate to="/login" replace/>}/>
+            <Route path="/profile_billing" element={<Navigate to="/profile_wallet" replace/>}/>
+            <Route path="/profile_billing_address" element={isAuthenticated?<UserProfileBillingAddress/>:<Navigate to="/login" replace/>}/>
             <Route path="/profile_shipping" element={isAuthenticated?<UserProfileShipping/>:<Navigate to="/login" replace/>}/>
             <Route path="/profile_purchase_history" element={isAuthenticated?<UserProfilePurchaseHistory/>:<Navigate to="/login" replace/>}/>
             <Route path="/profile_wishlist" element={isAuthenticated?<UserProfileWishlist addToCart={addToCart}/>:<Navigate to="/login" replace/>}/>

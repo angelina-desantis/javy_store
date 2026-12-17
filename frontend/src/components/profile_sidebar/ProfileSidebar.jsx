@@ -5,7 +5,8 @@ import "./ProfileSidebar.css";
 // The profile tabs, in sidebar order.
 const TABS=[
     {to:"/profile_home",label:"User Information",also:["/profile"]},
-    {to:"/profile_billing",label:"Billing"},
+    {to:"/profile_wallet",label:"Wallet"},
+    {to:"/profile_billing_address",label:"Billing Address"},
     {to:"/profile_shipping",label:"Shipping Information"},
     {to:"/profile_purchase_history",label:"Purchase History"},
     {to:"/profile_wishlist",label:"Wishlist"},

@@ -8,6 +8,7 @@ import "../../UserLayout.css";
 import "./Registration.css";
 import CustTopbar from "../../components/topbar/CustTopbar";
 import {useDialog} from "../../hooks/useDialog.js";
+import {normalizePostalCode} from "../../utils/postalCode.js";
 
 function RegistrationBillingInfo(){
     const {showMessage}=useDialog();
@@ -26,9 +27,9 @@ function RegistrationBillingInfo(){
             return;
         }
 
-        if(code.length!==7 ||code[0]<"A" || code[0]>"Z" ||code[2]<"A" ||
-        code[2]>"Z" ||code[3]!==" "||code[4]<"0" || code[4]>"9" || code[5]<"A" || 
-        code[5]>"Z" ||code[6]<"0" || code[6]>"9"){
+        // Canadian postal code in the form A1A 1A1.
+        const code=normalizePostalCode(postalCode);
+        if(!code){
             showMessage("Check your postal code","The postal code is in the incorrect format. (E.g. A1A 1A1)");
             return;
         }
@@ -44,7 +45,7 @@ function RegistrationBillingInfo(){
             city:city.trim(),
             province:province.trim(),
             country:country.trim(),
-            postalCode:postalCode.trim().toUpperCase(),
+            postalCode:code,
             isDefault:true
         };
 

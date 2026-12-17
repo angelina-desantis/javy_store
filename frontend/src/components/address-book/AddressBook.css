@@ -1,0 +1,74 @@
+/* Saved addresses as tiles, up to three side by side (uses the profile page's shared card, form and button styles) */
+.address-tiles{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(230px,1fr));
+  gap:16px;
+}
+
+.address-tile{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  padding:18px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:var(--bg-input);
+}
+
+.address-tile.editing{
+  border-color:var(--accent);
+}
+
+.address-tile p{
+  margin:0;
+  color:var(--text-h);
+  font-size:15px;
+}
+
+.address-tile-top{
+  min-height:26px;
+  margin-bottom:4px;
+}
+
+.address-tile .address-tile-street{
+  font-weight:600;
+}
+
+.address-tile-actions{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  margin-top:auto;
+  padding-top:14px;
+}
+
+.address-make-default{
+  margin-left:auto;
+  font-size:14px;
+}
+
+.address-add{
+  margin-top:20px;
+}
+
+.address-limit{
+  margin:20px 0 0;
+  color:var(--text);
+  font-size:14px;
+}
+
+.address-default-check{
+  grid-column:1 / -1;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  color:var(--text-h);
+  cursor:pointer;
+}
+
+.address-default-check input{
+  width:16px;
+  height:16px;
+  accent-color:var(--accent);
+}

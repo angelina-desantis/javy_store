@@ -9,6 +9,7 @@ import {useAuth} from "../../hooks/auth/useAuth.js";
 import {checkout} from "../../api/orders/orderService.js";
 import CustTopbar from "../../components/topbar/CustTopbar";
 import {useDialog} from "../../hooks/useDialog.js";
+import {normalizePostalCode} from "../../utils/postalCode.js";
 
 function CheckoutShipping({setCart}) {
     const {showMessage}=useDialog();
@@ -29,7 +30,9 @@ function CheckoutShipping({setCart}) {
             return;
         }
 
-        if(postalCode.length!==7 || postalCode[3]!==" "){
+        // Canadian postal code in the form A1A 1A1.
+        const code=normalizePostalCode(postalCode);
+        if(!code){
             showMessage("Check your postal code","The postal code is in the incorrect format. (E.g. A1A 1A1)");
             return;
         }
@@ -47,7 +50,7 @@ function CheckoutShipping({setCart}) {
         city:city,
         province:province,
         country:country,
-        postalCode:postalCode,
+        postalCode:code,
         isDefault:false
     };
     const checkoutData={
