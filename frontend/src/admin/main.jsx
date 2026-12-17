@@ -16,6 +16,7 @@ import {useLocalStorage} from "../hooks/useLocalStorage.js";
 import AdminOrderDetails from "../pages/admin/sales/AdminOrderDetails";
 import CustomerAddresses from "../pages/admin/customers/CustomerAddresses";
 import AdminAuthGuard from "../components/admin/AdminAuthGuard.jsx";
+import {useModal} from "../hooks/useModal.jsx";
 function AdminApp(){
   // Store the current page, selected items and backend data.
   const [page,setPage]=useState("games");
@@ -26,6 +27,8 @@ function AdminApp(){
   const [games,setGames]=useState([]);
   const [error,setError]=useState("");
   const [selectedOrder,setSelectedOrder]=useState(null);
+  // Shows save results (success or failure) in our own dialog instead of alert().
+  const {modal,showMessage}=useModal();
   //Load all catalog games from the backend
   useEffect(()=>{async function loadGames(){
     if(!token){
@@ -145,11 +148,11 @@ async function addGame(newGame){
 
       setGames(games.concat(game));
       setPage("games");
-      alert("Game added successfully.");
+      showMessage("Game added","Game added successfully.");
     }
   }catch(err){
     console.log(err.response?.status);
-    alert(err.response?.data?.message || "Failed to add game.");
+    showMessage("Couldn't add game",err.response?.data?.message || "Failed to add game.");
   }
 }
   // Update a game's price stock and status.
@@ -167,11 +170,11 @@ async function updateGame(updatedGame){
       setGames(games.map((game)=>
       game.id===updatedGame.id?updatedGame:game));
       setPage("games");
-      alert("Game updated successfully.");
+      showMessage("Game updated","Game updated successfully.");
     }
   }catch(err){
     console.log(err);
-    alert(err.response?.data?.message||"Failed to update game.");
+    showMessage("Couldn't update game",err.response?.data?.message||"Failed to update game.");
   }
 }
     //Update a customer's first and last name.
@@ -181,7 +184,7 @@ async function updateGame(updatedGame){
     const lastName=names.slice(1).join(" ");
 
     if(!lastName){
-      alert("Please enter both first and last name.");
+      showMessage("Incomplete name","Please enter both first and last name.");
       return false;
     }
 
@@ -200,14 +203,14 @@ async function updateGame(updatedGame){
         ));
 
         setSelectedCustomer(updatedCustomer);
-        alert("Customer updated successfully.");
+        showMessage("Customer updated","Customer updated successfully.");
         return true;
       }
 
       return false;
     }catch(err){
       console.log(err);
-      alert(err.response?.data?.message || "Failed to update customer.");
+      showMessage("Couldn't update customer",err.response?.data?.message || "Failed to update customer.");
       return false;
     }
   }
@@ -232,6 +235,8 @@ async function updateGame(updatedGame){
       {page==="sales"&&(<AdminSales games={games} customers={customers} onViewOrder={viewOrder}/>)}
       {page==="order-details"&&(<AdminOrderDetails order={selectedOrder} token={token} onBack={()=>setPage("sales")}/>)}
       {page==="dashboard" &&(<AdminDashboard games={games} customers={customers}/>)}
+
+      {modal}
     </div>
   );
 }

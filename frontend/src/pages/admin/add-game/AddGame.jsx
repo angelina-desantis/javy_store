@@ -1,31 +1,33 @@
 
 import {useState} from "react";
 import "./AddGame.css";
+import {useModal} from "../../../hooks/useModal.jsx";
 
 function AddGame({onBack,onSave}){
   const [gameId,setGameId]=useState("");
   const [price,setPrice]=useState("");
   const [stock,setStock]=useState("");
   const [isActive,setIsActive]=useState(true);
+  const {modal,showMessage}=useModal();
 
   function handleSave(){
     //check if input is valid
     if(gameId.trim()==="" || price==="" || stock===""){
-      alert("Please fill in the required fields.");
+      showMessage("Missing information","Please fill in the required fields.");
       return;
     }
     if(gameId.trim().length!==36){
-      alert("Please enter a valid Game ID.");
+      showMessage("Invalid Game ID","Please enter a valid Game ID.");
       return;
     }
 
     if(Number(price)<=0 || Number(price)>9999.99){
-      alert("Please enter a valid price.");
+      showMessage("Invalid price","Please enter a valid price.");
       return;
     }
 
     if(Number(stock)<0||!Number.isInteger(Number(stock))){
-      alert("Please enter a valid stock quantity.");
+      showMessage("Invalid stock quantity","Please enter a valid stock quantity.");
       return;
     }
 
@@ -73,6 +75,8 @@ function AddGame({onBack,onSave}){
           <button type="button" onClick={handleSave}>Save Game</button>
         </div>
       </div>
+
+      {modal}
     </main>
   );
 }

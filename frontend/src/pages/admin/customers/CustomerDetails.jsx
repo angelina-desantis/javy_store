@@ -3,12 +3,14 @@ import "./CustomerDetails.css";
 import {useState,useEffect} from "react";
 import authClient from "../../../api/auth/authClient.js";
 import {useLocalStorage} from "../../../hooks/useLocalStorage.js";
+import {useModal} from "../../../hooks/useModal.jsx";
 
 function CustomerDetails({customer,onBack,onSave,onViewAddresses}){
   const [editing,setEditing]=useState(false);
   const [name,setName]=useState(customer.name);
   const [email,setEmail]=useState(customer.email);
   const [token]=useLocalStorage("token",null);
+  const {modal,showMessage}=useModal();
 
   //Store real customer orders
   const [history,setHistory]=useState([]);
@@ -66,7 +68,7 @@ function CustomerDetails({customer,onBack,onSave,onViewAddresses}){
     //handle change n save customers name
     async function handleSave(){
     if(!name.trim()){
-      alert("Please enter a name.");
+      showMessage("Missing name","Please enter a name.");
       return;
     }
     const success=await onSave({...customer,name:name.trim()});
@@ -168,6 +170,8 @@ function CustomerDetails({customer,onBack,onSave,onViewAddresses}){
           </>
         )}
       </div>
+
+      {modal}
     </main>
   );
 }
