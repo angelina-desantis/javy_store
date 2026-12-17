@@ -6,7 +6,7 @@ import authClient from "../../api/auth/authClient.js";
 import "../../index.css";
 import "../../UserLayout.css";
 import "./Registration.css";
-import CustTopbar from "../../components/topbar/CustTopbar";
+import AuthCard from "../../components/auth-card/AuthCard.jsx";
 import {useDialog} from "../../hooks/useDialog.js";
 import {normalizePostalCode} from "../../utils/postalCode.js";
 
@@ -64,25 +64,41 @@ function RegistrationBillingInfo(){
     }
 
     return (
-        <main className="register">
-            <div className="">
-                <CustTopbar/>
-                <div className="form">
-                    <h1>Billing Address</h1>
-                    <label>Street Address</label>
-                    <input type="text" value={address} onChange={(e)=>setAddress(e.target.value)}/>
-                    <label>City</label>
-                    <input type="text" value={city} onChange={(e)=>setCity(e.target.value)}/>
-                    <label>Province</label>
-                    <input type="text" value={province} onChange={(e)=>setProvince(e.target.value)}/>
-                    <label>Country</label>
-                    <input type="text" value={country} onChange={(e)=>setCountry(e.target.value)}/>
-                    <label>Postal Code</label>
-                    <input type="text" value={postalCode} onChange={(e)=>setPostalCode(e.target.value)}/>
-                    <button type="button" onClick={processForm}>Next</button>
+        <AuthCard
+            title="Billing address"
+            subtitle="The address your card is billed to. You can change it later in your profile."
+            step={3}
+            totalSteps={4}
+            wide
+        >
+            <form className="auth-form" onSubmit={(e)=>{e.preventDefault();processForm();}} noValidate>
+                <div className="auth-grid">
+                    <label className="auth-field wide">
+                        <span>Street Address</span>
+                        <input type="text" autoComplete="billing street-address" value={address} onChange={(e)=>setAddress(e.target.value)}/>
+                    </label>
+                    <label className="auth-field">
+                        <span>City</span>
+                        <input type="text" autoComplete="billing address-level2" value={city} onChange={(e)=>setCity(e.target.value)}/>
+                    </label>
+                    <label className="auth-field">
+                        <span>Province</span>
+                        <input type="text" autoComplete="billing address-level1" value={province} onChange={(e)=>setProvince(e.target.value)}/>
+                    </label>
+                    <label className="auth-field">
+                        <span>Country</span>
+                        <input type="text" autoComplete="billing country-name" value={country} onChange={(e)=>setCountry(e.target.value)}/>
+                    </label>
+                    <label className="auth-field">
+                        <span>Postal Code</span>
+                        <input type="text" placeholder="A1A 1A1" autoComplete="billing postal-code" value={postalCode} onChange={(e)=>setPostalCode(e.target.value)}/>
+                    </label>
                 </div>
-            </div>
-        </main>
+
+                <button type="submit" className="auth-submit">Save Address and Continue</button>
+                <button type="button" className="auth-skip" onClick={()=>navigate("/registration/shipping")}>Skip for now</button>
+            </form>
+        </AuthCard>
     );
 }
 

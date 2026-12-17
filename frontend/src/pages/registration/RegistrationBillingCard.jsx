@@ -6,7 +6,7 @@ import {addCard} from "../../api/cards/cardService.js";
 import "../../index.css";
 import "../../UserLayout.css";
 import "./Registration.css";
-import CustTopbar from "../../components/topbar/CustTopbar";
+import AuthCard from "../../components/auth-card/AuthCard.jsx";
 import {useDialog} from "../../hooks/useDialog.js";
 
 function RegistrationBillingCard(){
@@ -125,32 +125,50 @@ function RegistrationBillingCard(){
     }
 
     return (
-        <main className="register">
-            <div className="">
-                <CustTopbar/>
-                <div className="form">
-                    <h1>Billing Card Information</h1>
-                    <label>Card Number</label>
-                    <input type="text" value={cardNum} onChange={(e)=>setCardNum(e.target.value)}/>
-                    <label>Card Type</label>
-                    <select value={cardType} onChange={(e)=>setCardType(e.target.value)}>
-                        <option value="">Select Card Type</option>
-                        <option value="VISA">Visa</option>
-                        <option value="MASTERCARD">Mastercard</option>
-                        <option value="AMERICAN_EXPRESS">American Express</option>
-                    </select>
-                    <label>Expiry Month (MM)</label>
-                    <input type="text" value={cardExpiryM} onChange={(e)=>setCardExpiryM(e.target.value)}/>
-                    <label>Expiry Year (YYYY)</label>
-                    <input type="text" value={cardExpiryY} onChange={(e)=>setCardExpiryY(e.target.value)}/>
-                    <label>Name on Card</label>
-                    <input type="text" value={cardName} onChange={(e)=>setCardName(e.target.value)}/>
-                    <label>Security Code</label>
-                    <input type="password" value={cardCode} onChange={(e)=>setCardCode(e.target.value)}/>
-                    <button type="button" onClick={processForm}>Next</button>
+        <AuthCard
+            title="Add a payment card"
+            subtitle="Save a card to check out faster. You can manage cards later in your Wallet."
+            step={2}
+            totalSteps={4}
+            wide
+        >
+            <form className="auth-form" onSubmit={(e)=>{e.preventDefault();processForm();}} noValidate>
+                <div className="auth-grid">
+                    <label className="auth-field">
+                        <span>Card Type</span>
+                        <select value={cardType} onChange={(e)=>setCardType(e.target.value)}>
+                            <option value="">Select card type</option>
+                            <option value="VISA">Visa</option>
+                            <option value="MASTERCARD">Mastercard</option>
+                            <option value="AMERICAN_EXPRESS">American Express</option>
+                        </select>
+                    </label>
+                    <label className="auth-field">
+                        <span>Card Number</span>
+                        <input type="text" inputMode="numeric" autoComplete="cc-number" value={cardNum} onChange={(e)=>setCardNum(e.target.value)}/>
+                    </label>
+                    <label className="auth-field wide">
+                        <span>Name on Card</span>
+                        <input type="text" autoComplete="cc-name" value={cardName} onChange={(e)=>setCardName(e.target.value)}/>
+                    </label>
+                    <label className="auth-field">
+                        <span>Expiry Month</span>
+                        <input type="text" inputMode="numeric" placeholder="MM" autoComplete="cc-exp-month" value={cardExpiryM} onChange={(e)=>setCardExpiryM(e.target.value)}/>
+                    </label>
+                    <label className="auth-field">
+                        <span>Expiry Year</span>
+                        <input type="text" inputMode="numeric" placeholder="YYYY" autoComplete="cc-exp-year" value={cardExpiryY} onChange={(e)=>setCardExpiryY(e.target.value)}/>
+                    </label>
+                    <label className="auth-field">
+                        <span>Security Code</span>
+                        <input type="password" inputMode="numeric" autoComplete="cc-csc" value={cardCode} onChange={(e)=>setCardCode(e.target.value)}/>
+                    </label>
                 </div>
-            </div>
-        </main>
+
+                <button type="submit" className="auth-submit">Save Card and Continue</button>
+                <button type="button" className="auth-skip" onClick={()=>navigate("/registration/billing")}>Skip for now</button>
+            </form>
+        </AuthCard>
     );
 }
 export default RegistrationBillingCard;

@@ -7,7 +7,7 @@ import "../../index.css";
 import "../../UserLayout.css";
 import "./Login.css";
 
-import CustTopbar from "../../components/topbar/CustTopbar";
+import AuthCard from "../../components/auth-card/AuthCard.jsx";
 import {useDialog} from "../../hooks/useDialog.js";
 import {safeRedirect} from "../../utils/redirect.js";
 
@@ -47,24 +47,33 @@ function Login() {
         }
     }
 
-    return (
-        <main className="login">
-        <CustTopbar/>
-        <div className="form">
-            <label>Email</label>
-            {/* Update email  */}
-            <input type="email" value={email} onChange={(e)=>setEmail(e.target.value)}/>
+    const registerLink=redirect?"/registration?redirect="+encodeURIComponent(redirect):"/registration";
 
-            <label>Password</label>
-            {/* Update password  */}
-            <input type="password" value={password} onChange={(e)=>setPassword(e.target.value)}/>
-            {/* for display error  */}
-            {message!=="" && <p>{message}</p>}
-            <button type="button" onClick={processForm}>Login</button>
-            {/* React Router , changed to link*/}
-            <Link to={redirect?"/registration?redirect="+encodeURIComponent(redirect):"/registration"}>Don't have an account? Register now!</Link>       
-            </div>
-    </main>
+    return (
+        <AuthCard
+            title="Welcome back"
+            subtitle={redirect==="/checkout"?"Log in to finish checking out. Your cart comes with you.":"Log in to your Javy Store account."}
+        >
+            <form className="auth-form" onSubmit={(e)=>{e.preventDefault();processForm();}} noValidate>
+                <label className="auth-field">
+                    <span>Email</span>
+                    <input type="email" autoComplete="email" value={email} onChange={(e)=>setEmail(e.target.value)}/>
+                </label>
+
+                <label className="auth-field">
+                    <span>Password</span>
+                    <input type="password" autoComplete="current-password" value={password} onChange={(e)=>setPassword(e.target.value)}/>
+                </label>
+
+                {message!==""&&<p className="auth-error" role="alert">{message}</p>}
+
+                <button type="submit" className="auth-submit">Log In</button>
+            </form>
+
+            <p className="auth-switch">
+                Don't have an account? <Link to={registerLink}>Create one</Link>
+            </p>
+        </AuthCard>
     );
 }
 

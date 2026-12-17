@@ -125,7 +125,17 @@ export function Catalog({addToCart}){
     // Load the genres, platforms, themes and price range to choose from.
     useEffect(()=>{
         authClient.get("catalog/filter-options")
-            .then((res)=>setOptions(res.data.data))
+            .then((res)=>{
+                // Keep empty lists if the response is missing any of them, so the dropdowns never break the page.
+                const data=res.data?.data||{};
+                setOptions({
+                    genres:Array.isArray(data.genres)?data.genres:[],
+                    platforms:Array.isArray(data.platforms)?data.platforms:[],
+                    themes:Array.isArray(data.themes)?data.themes:[],
+                    minPrice:data.minPrice??null,
+                    maxPrice:data.maxPrice??null
+                });
+            })
             .catch((err)=>console.log(err));
     },[]);
 

@@ -6,7 +6,7 @@ import "../../index.css";
 import "../../UserLayout.css";
 import "./Registration.css";
 import "../login/Login.css";
-import CustTopbar from "../../components/topbar/CustTopbar";
+import AuthCard from "../../components/auth-card/AuthCard.jsx";
 import {useDialog} from "../../hooks/useDialog.js";
 import {safeRedirect} from "../../utils/redirect.js";
 
@@ -50,28 +50,44 @@ function Registration(){
             showMessage("Couldn't create your account",result.message);
         }
     }
+    const loginLink=redirect?"/login?redirect="+encodeURIComponent(redirect):"/login";
+
     return (
-        <main className="login">
-            <CustTopbar/>
-            <div className="form">
-                <h1>Create Account</h1>
+        <AuthCard
+            title="Create your account"
+            subtitle={redirect==="/checkout"?"Create an account to finish checking out. Your cart comes with you.":"Join Javy Store to check out faster and keep a wishlist."}
+            step={redirect?null:1}
+            totalSteps={4}
+        >
+            <form className="auth-form" onSubmit={(e)=>{e.preventDefault();processForm();}} noValidate>
+                <div className="auth-grid">
+                    <label className="auth-field">
+                        <span>First Name</span>
+                        <input type="text" autoComplete="given-name" value={firstName} onChange={(e)=>setFirstName(e.target.value)}/>
+                    </label>
+                    <label className="auth-field">
+                        <span>Last Name</span>
+                        <input type="text" autoComplete="family-name" value={lastName} onChange={(e)=>setLastName(e.target.value)}/>
+                    </label>
+                </div>
 
-                <label>Password</label>
-                <input type="password" value={password} onChange={(e)=>setPassword(e.target.value)}/>
+                <label className="auth-field">
+                    <span>Email Address</span>
+                    <input type="email" autoComplete="email" value={email} onChange={(e)=>setEmail(e.target.value)}/>
+                </label>
 
-                <label>First Name</label>
-                <input type="text" value={firstName} onChange={(e)=>setFirstName(e.target.value)}/>
+                <label className="auth-field">
+                    <span>Password</span>
+                    <input type="password" autoComplete="new-password" value={password} onChange={(e)=>setPassword(e.target.value)}/>
+                </label>
 
-                <label>Last Name</label>
-                <input type="text" value={lastName} onChange={(e)=>setLastName(e.target.value)}/>
+                <button type="submit" className="auth-submit">{redirect?"Create Account":"Next"}</button>
+            </form>
 
-                <label>Email Address</label>
-                <input type="text" value={email} onChange={(e)=>setEmail(e.target.value)}/>
-
-                <button type="button" onClick={processForm}>{redirect?"Create Account":"Next"}</button>
-                <Link to={redirect?"/login?redirect="+encodeURIComponent(redirect):"/login"}>Already have an account? Log in</Link>
-            </div>
-        </main>
+            <p className="auth-switch">
+                Already have an account? <Link to={loginLink}>Log in</Link>
+            </p>
+        </AuthCard>
     );
 }
 
