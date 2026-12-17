@@ -230,7 +230,7 @@ async function updateGame(updatedGame){
       {page==="customer-details"&&(<CustomerDetails customer={selectedCustomer} onBack={()=>setPage("customers")} onSave={updateCustomer} onViewAddresses={viewAddresses}/>)}
       {page==="customer-addresses"&&( <CustomerAddresses customer={selectedCustomer} onBack={()=>setPage("customer-details")}/>)}
 
-      {page==="sales"&&(<AdminSales games={games} onViewOrder={viewOrder}/>)}
+      {page==="sales"&&(<AdminSales games={games} customers={customers} onViewOrder={viewOrder}/>)}
       {page==="order-details"&&(<AdminOrderDetails order={selectedOrder} token={token} onBack={()=>setPage("sales")}/>)}
       {page==="dashboard" &&(<AdminDashboard games={games} customers={customers}/>)}
     </div>

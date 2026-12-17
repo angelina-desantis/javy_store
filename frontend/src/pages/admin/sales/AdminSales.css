@@ -88,3 +88,59 @@
   padding:12px 20px;
   cursor:pointer;
 }
+
+/* Order details page: space between the title and the Back button */
+.order-details .sales-header button{
+  margin-top:16px;
+}
+
+/* Order details page: space between the order information and the Purchased Games heading */
+.order-details .order-items-title{
+  margin-top:40px;
+}
+
+/* Explains how the order filters combine */
+.sales-filter-note{
+  margin:0 0 20px;
+  font-size:14px;
+  color:var(--text);
+}
+
+.sales-filters select{
+  background:var(--bg-input);
+  color:var(--text-h);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:12px;
+  max-width:280px;
+  font-size:16px;
+}
+
+/* Previous / Next controls under the orders table */
+.sales-pagination{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  margin-top:20px;
+  color:var(--text);
+}
+
+.sales-pagination button{
+  background:var(--button-secondary);
+  color:var(--text-h);
+  border:none;
+  border-radius:8px;
+  padding:12px 20px;
+  cursor:pointer;
+}
+
+.sales-pagination button:disabled{
+  opacity:0.4;
+  cursor:not-allowed;
+}
+
+/* Let the filter controls wrap onto a second line on narrow screens */
+.sales-filters{
+  flex-wrap:wrap;
+}

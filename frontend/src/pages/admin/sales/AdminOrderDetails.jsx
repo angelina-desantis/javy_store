@@ -1,6 +1,7 @@
 import {useState,useEffect} from "react";
 import "./AdminSales.css";
 import authClient from "../../../api/auth/authClient.js";
+import {formatStoreDate} from "../../../utils/storeTime.js";
 
 function AdminOrderDetails({order,token,onBack}){
   const [details,setDetails]=useState(null);
@@ -25,7 +26,7 @@ function AdminOrderDetails({order,token,onBack}){
   },[order.id,token]);
 
   return (
-    <main className="admin-sales">
+    <main className="admin-sales order-details">
       <div className="sales-header">
         <h1>Order Details</h1>
         <button type="button" onClick={onBack}>← Back</button>
@@ -41,10 +42,10 @@ function AdminOrderDetails({order,token,onBack}){
           <p>Order ID: {details.orderId}</p>
           <p>Customer: {details.customerFirstName} {details.customerLastName}</p>
           <p>Email: {details.customerEmail}</p>
-          <p>Date: {details.date.slice(0,10)}</p>
+          <p>Date: {formatStoreDate(details.date)}</p>
           <p>Status: {details.shippingStatus}</p>
 
-          <h2>Purchased Games</h2>
+          <h2 className="order-items-title">Purchased Games</h2>
 
           <table className="sales-table">
             <thead>
@@ -69,7 +70,8 @@ function AdminOrderDetails({order,token,onBack}){
           </table>
 
           <h3>Subtotal: ${Number(details.subtotal).toFixed(2)}</h3>
-          <p>Tax: ${Number(details.tax).toFixed(2)}</p>
+          {/* The backend's "tax" is the rate (e.g. 0.13); the amount charged is total minus subtotal */}
+          <p>Tax ({Math.round(Number(details.tax)*10000)/100}%): ${(Number(details.total)-Number(details.subtotal)).toFixed(2)}</p>
           <h3>Total: ${Number(details.total).toFixed(2)}</h3>
         </div>
       )}
