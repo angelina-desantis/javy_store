@@ -45,8 +45,3 @@ Open the app in your browser:
 ```
 http://localhost:5173
 ```
-
-### 6. Run Tests
-```
-npm test
-```
