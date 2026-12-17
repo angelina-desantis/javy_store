@@ -149,8 +149,9 @@ public interface CatalogRepository extends JpaRepository<Catalog, UUID> {
     );
 
     /**
-     * Finds the genres of active catalog products.
+     * Finds the genres of catalog products.
      *
+     * @param activeOnly true to only include active products
      * @return genre names, alphabetical
      */
     @Query("""
@@ -158,14 +159,15 @@ public interface CatalogRepository extends JpaRepository<Catalog, UUID> {
         FROM Catalog c
         JOIN c.game g
         JOIN g.genres gen
-        WHERE c.isActive = true
+        WHERE (:activeOnly = false OR c.isActive = true)
         ORDER BY gen.name
         """)
-    List<String> findActiveGenreNames();
+    List<String> findGenreNames(@Param("activeOnly") boolean activeOnly);
 
     /**
-     * Finds the platforms of active catalog products.
+     * Finds the platforms of catalog products.
      *
+     * @param activeOnly true to only include active products
      * @return platform names, alphabetical
      */
     @Query("""
@@ -173,14 +175,15 @@ public interface CatalogRepository extends JpaRepository<Catalog, UUID> {
         FROM Catalog c
         JOIN c.game g
         JOIN g.platforms p
-        WHERE c.isActive = true
+        WHERE (:activeOnly = false OR c.isActive = true)
         ORDER BY p.name
         """)
-    List<String> findActivePlatformNames();
+    List<String> findPlatformNames(@Param("activeOnly") boolean activeOnly);
 
     /**
-     * Finds the themes of active catalog products.
+     * Finds the themes of catalog products.
      *
+     * @param activeOnly true to only include active products
      * @return theme names, alphabetical
      */
     @Query("""
@@ -188,24 +191,26 @@ public interface CatalogRepository extends JpaRepository<Catalog, UUID> {
         FROM Catalog c
         JOIN c.game g
         JOIN g.themes t
-        WHERE c.isActive = true
+        WHERE (:activeOnly = false OR c.isActive = true)
         ORDER BY t.name
         """)
-    List<String> findActiveThemeNames();
+    List<String> findThemeNames(@Param("activeOnly") boolean activeOnly);
 
     /**
-     * Finds the lowest price among active catalog products.
+     * Finds the lowest price among catalog products.
      *
-     * @return the lowest price, or null if there are no active products
+     * @param activeOnly true to only include active products
+     * @return the lowest price, or null if there are no products
      */
-    @Query("SELECT MIN(c.price) FROM Catalog c WHERE c.isActive = true")
-    BigDecimal findActiveMinPrice();
+    @Query("SELECT MIN(c.price) FROM Catalog c WHERE (:activeOnly = false OR c.isActive = true)")
+    BigDecimal findMinPrice(@Param("activeOnly") boolean activeOnly);
 
     /**
-     * Finds the highest price among active catalog products.
+     * Finds the highest price among catalog products.
      *
-     * @return the highest price, or null if there are no active products
+     * @param activeOnly true to only include active products
+     * @return the highest price, or null if there are no products
      */
-    @Query("SELECT MAX(c.price) FROM Catalog c WHERE c.isActive = true")
-    BigDecimal findActiveMaxPrice();
+    @Query("SELECT MAX(c.price) FROM Catalog c WHERE (:activeOnly = false OR c.isActive = true)")
+    BigDecimal findMaxPrice(@Param("activeOnly") boolean activeOnly);
 }

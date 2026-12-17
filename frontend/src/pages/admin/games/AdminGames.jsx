@@ -3,6 +3,8 @@ import "./AdminGames.css";
 import authClient from "../../../api/auth/authClient.js";
 import {useLocalStorage} from "../../../hooks/useLocalStorage.js";
 import {releaseYear,formatRating} from "../../../utils/games.js";
+import {CatalogFilters,FilterChips} from "../../../components/catalog-filters/CatalogFilters.jsx";
+import {EMPTY_FILTERS,ADMIN_SORTS,filterParams,filterChips} from "../../../utils/catalogFilters.js";
 
 //Games per page
 const GAMES_PER_PAGE=15;
@@ -38,6 +40,45 @@ function AdminGames({onAddGame,onEditGame}){
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState("");
   const [stats,setStats]=useState(null);
+  const [filters,setFilters]=useState(EMPTY_FILTERS);
+  const [sortKey,setSortKey]=useState("name");
+  const [options,setOptions]=useState({genres:[],platforms:[],themes:[],minPrice:null,maxPrice:null});
+
+  //Change filters and go back to page 1
+  function updateFilters(changes){
+    //The search chip clears the search box
+    if("query" in changes){
+      setSearch("");
+    }
+    const rest={...changes};
+    delete rest.query;
+    setFilters((prev)=>({...prev,...rest}));
+    setPage(0);
+  }
+
+  function clearFilters(){
+    setFilters(EMPTY_FILTERS);
+    setPage(0);
+  }
+
+  //Load the filter options (includes inactive games)
+  useEffect(()=>{
+    if(!token){
+      return;
+    }
+    authClient.get("admin/catalog/filter-options",{headers:{Authorization:`Bearer ${token}`}})
+      .then((res)=>{
+        const data=res.data?.data||{};
+        setOptions({
+          genres:Array.isArray(data.genres)?data.genres:[],
+          platforms:Array.isArray(data.platforms)?data.platforms:[],
+          themes:Array.isArray(data.themes)?data.themes:[],
+          minPrice:data.minPrice??null,
+          maxPrice:data.maxPrice??null
+        });
+      })
+      .catch((err)=>console.log(err));
+  },[token]);
 
   //Search after typing stops
   useEffect(()=>{
@@ -61,7 +102,8 @@ function AdminGames({onAddGame,onEditGame}){
       }
       setLoading(true);
 
-      const params={page:page,size:GAMES_PER_PAGE};
+      const sort=(ADMIN_SORTS.find((s)=>s.key===sortKey)||ADMIN_SORTS[0]).sort;
+      const params={...filterParams(filters),sort:sort,page:page,size:GAMES_PER_PAGE};
       if(query!==""){
         params.gameName=query;
       }
@@ -96,7 +138,7 @@ function AdminGames({onAddGame,onEditGame}){
     return ()=>{
       ignore=true;
     };
-  },[token,query,page]);
+  },[token,query,page,filters,sortKey]);
 
   //Load the stock totals
   useEffect(()=>{
@@ -168,7 +210,18 @@ function AdminGames({onAddGame,onEditGame}){
 
         <div className="games-filters">
           <input type="text" placeholder="Search games..." value={search} onChange={(e)=>setSearch(e.target.value)}/>
+          <label className="games-sort">
+            <span>Sort by</span>
+            <select value={sortKey} onChange={(e)=>{setSortKey(e.target.value);setPage(0);}}>
+              {ADMIN_SORTS.map((s)=><option key={s.key} value={s.key}>{s.label}</option>)}
+            </select>
+          </label>
         </div>
+
+        <CatalogFilters filters={filters} options={options} onChange={updateFilters} onClear={clearFilters} admin layout="bar"/>
+        <FilterChips chips={filterChips(filters,query)} onRemove={updateFilters}/>
+
+        {!loading&&error===""&&<p className="games-count">{totalMatches} {totalMatches===1?"game":"games"} found</p>}
 
         {error!==""&&<p>{error}</p>}
 

@@ -123,7 +123,7 @@ public class CatalogController {
         return ResponseEntity.ok(
                 ApiResult.success(
                         "Catalog filter options retrieved successfully.",
-                        catalogService.getFilterOptions()
+                        catalogService.getFilterOptions(true)
                 )
         );
     }

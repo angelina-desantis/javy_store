@@ -3,22 +3,15 @@ import {useSearchParams} from "react-router-dom";
 import authClient from "../../api/auth/authClient.js";
 import CustTopbar from "../../components/topbar/CustTopbar";
 import GameCard from "../../components/game-card/GameCard.jsx";
+import {CatalogFilters,FilterChips} from "../../components/catalog-filters/CatalogFilters.jsx";
+import {SORTS,filterParams,countFilters,filterChips} from "../../utils/catalogFilters.js";
 import "./Catalog.css";
 
 //Games per page
 const GAMES_PER_PAGE=12;
 
-//Sort options
-const SORTS=[
-    {key:"name",label:"Name: A to Z",sort:"game.name,asc"},
-    {key:"name-desc",label:"Name: Z to A",sort:"game.name,desc"},
-    {key:"price",label:"Price: low to high",sort:"price,asc"},
-    {key:"price-desc",label:"Price: high to low",sort:"price,desc"},
-    {key:"newest",label:"Newest releases",sort:"game.firstReleaseDate,desc"}
-];
-
 //Filters saved in the url
-const FILTER_KEYS=["query","genre","platform","theme","minPrice","maxPrice","inStock"];
+const FILTER_KEYS=["query","genre","platform","theme","minPrice","maxPrice","stock"];
 
 /* Convert a catalog item for the game card */
 function toGame(item){
@@ -43,17 +36,14 @@ export function Catalog({addToCart}){
     const theme=searchParams.get("theme")||"";
     const minPrice=searchParams.get("minPrice")||"";
     const maxPrice=searchParams.get("maxPrice")||"";
-    const inStock=searchParams.get("inStock")==="true";
+    const stock=searchParams.get("stock")==="in"?"in":"";
+    const filters={genre,platform,theme,minPrice,maxPrice,stock,status:""};
     const sortKey=searchParams.get("sort")||"name";
     const page=Math.max(0,Number(searchParams.get("page"))||0);
 
     //Search box text
     const [searchText,setSearchText]=useState(query);
     const [searchedQuery,setSearchedQuery]=useState(query);
-    //Prices update when you leave the box or press Enter
-    const [minPriceText,setMinPriceText]=useState(minPrice);
-    const [maxPriceText,setMaxPriceText]=useState(maxPrice);
-    const [shownPrices,setShownPrices]=useState({minPrice,maxPrice});
 
     const [options,setOptions]=useState({genres:[],platforms:[],themes:[],minPrice:null,maxPrice:null});
     const [result,setResult]=useState(null);
@@ -66,11 +56,6 @@ export function Catalog({addToCart}){
     if(query!==searchedQuery){
         setSearchedQuery(query);
         setSearchText(query);
-    }
-    if(minPrice!==shownPrices.minPrice||maxPrice!==shownPrices.maxPrice){
-        setShownPrices({minPrice,maxPrice});
-        setMinPriceText(minPrice);
-        setMaxPriceText(maxPrice);
     }
 
     /* Change filters and go back to page 1 */
@@ -103,10 +88,6 @@ export function Catalog({addToCart}){
             next.delete("page");
             return next;
         });
-    }
-
-    function applyPrices(){
-        updateFilters({minPrice:minPriceText.trim(),maxPrice:maxPriceText.trim()});
     }
 
     //Search after typing stops
@@ -149,13 +130,8 @@ export function Catalog({addToCart}){
             try{
                 const res=await authClient.get("catalog/filter",{
                     params:{
+                        ...filterParams({genre,platform,theme,minPrice,maxPrice,stock}),
                         gameName:query||undefined,
-                        genre:genre||undefined,
-                        platform:platform||undefined,
-                        theme:theme||undefined,
-                        minPrice:minPrice||undefined,
-                        maxPrice:maxPrice||undefined,
-                        minQuantity:inStock?1:undefined,
                         sort,
                         page,
                         size:GAMES_PER_PAGE
@@ -180,22 +156,12 @@ export function Catalog({addToCart}){
         return ()=>{
             ignore=true;
         };
-    },[query,genre,platform,theme,minPrice,maxPrice,inStock,sortKey,page]);
+    },[query,genre,platform,theme,minPrice,maxPrice,stock,sortKey,page]);
 
     const games=(result?.content||[]).map(toGame);
     const total=result?.totalElements||0;
     const totalPages=result?.totalPages||0;
-    const activeCount=[genre,platform,theme,minPrice||maxPrice,inStock].filter(Boolean).length;
-
-    //Chips for the filters being used
-    const chips=[
-        query&&{key:"query",label:"“"+query+"”",clear:{query:""}},
-        genre&&{key:"genre",label:genre,clear:{genre:""}},
-        platform&&{key:"platform",label:platform,clear:{platform:""}},
-        theme&&{key:"theme",label:theme,clear:{theme:""}},
-        (minPrice||maxPrice)&&{key:"price",label:minPrice&&maxPrice?"$"+minPrice+" – $"+maxPrice:minPrice?"From $"+minPrice:"Up to $"+maxPrice,clear:{minPrice:"",maxPrice:""}},
-        inStock&&{key:"inStock",label:"In stock",clear:{inStock:""}}
-    ].filter(Boolean);
+    const activeCount=countFilters(filters);
 
     const firstShown=page*GAMES_PER_PAGE+1;
     const lastShown=page*GAMES_PER_PAGE+games.length;
@@ -218,74 +184,7 @@ export function Catalog({addToCart}){
 
                 <div className="catalog-body">
                     {/* Filters */}
-                    <aside className={filtersOpen?"catalog-filters open":"catalog-filters"} aria-label="Filters">
-                        <div className="catalog-filters-header">
-                            <h2>Filters</h2>
-                            {(activeCount>0||query)&&(
-                                <button type="button" className="catalog-link" onClick={clearFilters}>Clear all</button>
-                            )}
-                        </div>
-
-                        <label className="catalog-filter">
-                            <span>Genre</span>
-                            <select value={genre} onChange={(e)=>updateFilters({genre:e.target.value})}>
-                                <option value="">All genres</option>
-                                {options.genres.map((name)=><option key={name} value={name}>{name}</option>)}
-                            </select>
-                        </label>
-
-                        <label className="catalog-filter">
-                            <span>Platform</span>
-                            <select value={platform} onChange={(e)=>updateFilters({platform:e.target.value})}>
-                                <option value="">All platforms</option>
-                                {options.platforms.map((name)=><option key={name} value={name}>{name}</option>)}
-                            </select>
-                        </label>
-
-                        <label className="catalog-filter">
-                            <span>Theme</span>
-                            <select value={theme} onChange={(e)=>updateFilters({theme:e.target.value})}>
-                                <option value="">All themes</option>
-                                {options.themes.map((name)=><option key={name} value={name}>{name}</option>)}
-                            </select>
-                        </label>
-
-                        <fieldset className="catalog-filter">
-                            <legend>Price</legend>
-                            <div className="catalog-price">
-                                <input
-                                    type="number"
-                                    min="0"
-                                    step="0.01"
-                                    inputMode="decimal"
-                                    placeholder={options.minPrice!=null?"$"+Math.floor(options.minPrice):"Min"}
-                                    value={minPriceText}
-                                    onChange={(e)=>setMinPriceText(e.target.value)}
-                                    onBlur={applyPrices}
-                                    onKeyDown={(e)=>e.key==="Enter"&&applyPrices()}
-                                    aria-label="Minimum price"
-                                />
-                                <span aria-hidden="true">–</span>
-                                <input
-                                    type="number"
-                                    min="0"
-                                    step="0.01"
-                                    inputMode="decimal"
-                                    placeholder={options.maxPrice!=null?"$"+Math.ceil(options.maxPrice):"Max"}
-                                    value={maxPriceText}
-                                    onChange={(e)=>setMaxPriceText(e.target.value)}
-                                    onBlur={applyPrices}
-                                    onKeyDown={(e)=>e.key==="Enter"&&applyPrices()}
-                                    aria-label="Maximum price"
-                                />
-                            </div>
-                        </fieldset>
-
-                        <label className="catalog-check">
-                            <input type="checkbox" checked={inStock} onChange={(e)=>updateFilters({inStock:e.target.checked})}/>
-                            <span>In stock only</span>
-                        </label>
-                    </aside>
+                    <CatalogFilters filters={filters} options={options} onChange={updateFilters} onClear={clearFilters} open={filtersOpen}/>
 
                     {/* Results */}
                     <section className="catalog-results" aria-label="Games">
@@ -304,15 +203,7 @@ export function Catalog({addToCart}){
                             </label>
                         </div>
 
-                        {chips.length>0&&(
-                            <div className="catalog-chips">
-                                {chips.map((chip)=>(
-                                    <button key={chip.key} type="button" className="catalog-chip" onClick={()=>updateFilters(chip.clear)} aria-label={"Remove filter "+chip.label}>
-                                        {chip.label} <span aria-hidden="true">×</span>
-                                    </button>
-                                ))}
-                            </div>
-                        )}
+                        <FilterChips chips={filterChips(filters,query)} onRemove={updateFilters}/>
 
                         {error!==""&&<p className="catalog-message">{error}</p>}
                         {error===""&&!result&&loading&&<p className="catalog-message">Loading games...</p>}

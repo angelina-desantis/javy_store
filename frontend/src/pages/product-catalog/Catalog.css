@@ -34,8 +34,6 @@
 }
 
 .catalog-search:focus,
-.catalog-filter select:focus,
-.catalog-price input:focus,
 .catalog-sort select:focus{
     outline:none;
     border-color:var(--accent);
@@ -50,68 +48,7 @@
     align-items:start;
 }
 
-/* Filters */
-
-.catalog-filters{
-    position:sticky;
-    top:20px;
-    display:flex;
-    flex-direction:column;
-    gap:18px;
-    padding:20px;
-    background:var(--bg-sidebar,#231F28);
-    border:1px solid var(--border);
-    border-radius:10px;
-}
-
-.catalog-filters-header{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-}
-
-.catalog-filters-header h2{
-    margin:0;
-    font-size:20px;
-    color:var(--text-h);
-}
-
-.catalog-link{
-    padding:0;
-    border:none;
-    background:none;
-    color:var(--accent);
-    font-family:inherit;
-    font-size:14px;
-    cursor:pointer;
-}
-
-.catalog-link:hover{
-    text-decoration:underline;
-}
-
-.catalog-filter{
-    display:flex;
-    flex-direction:column;
-    gap:6px;
-    margin:0;
-    padding:0;
-    border:none;
-    min-width:0;
-}
-
-.catalog-filter > span,
-.catalog-filter legend{
-    padding:0;
-    margin-bottom:6px;
-    color:var(--text-h);
-    font-size:14px;
-    font-weight:600;
-}
-
-.catalog-filter select,
-.catalog-sort select,
-.catalog-price input{
+.catalog-sort select{
     width:100%;
     padding:9px 10px;
     font-size:14px;
@@ -121,28 +58,6 @@
     background:var(--bg-input);
     color:var(--text-h);
     box-sizing:border-box;
-}
-
-.catalog-price{
-    display:flex;
-    align-items:center;
-    gap:8px;
-    color:var(--text);
-}
-
-.catalog-check{
-    display:flex;
-    align-items:center;
-    gap:10px;
-    color:var(--text-h);
-    font-size:14px;
-    cursor:pointer;
-}
-
-.catalog-check input{
-    width:16px;
-    height:16px;
-    accent-color:var(--accent);
 }
 
 /* Results */
@@ -189,29 +104,6 @@
     font-family:inherit;
     font-size:14px;
     cursor:pointer;
-}
-
-.catalog-chips{
-    display:flex;
-    flex-wrap:wrap;
-    gap:8px;
-    margin-top:14px;
-}
-
-.catalog-chip{
-    padding:5px 12px;
-    border:1px solid var(--accent-border);
-    border-radius:999px;
-    background:var(--accent-bg);
-    color:var(--accent);
-    font-family:inherit;
-    font-size:13px;
-    cursor:pointer;
-}
-
-.catalog-chip:hover{
-    background:var(--accent);
-    color:#1B1920;
 }
 
 .catalog-message{
@@ -274,15 +166,6 @@
 @media (max-width:820px){
     .catalog-body{
         grid-template-columns:1fr;
-    }
-
-    .catalog-filters{
-        display:none;
-        position:static;
-    }
-
-    .catalog-filters.open{
-        display:flex;
     }
 
     .catalog-filters-toggle{

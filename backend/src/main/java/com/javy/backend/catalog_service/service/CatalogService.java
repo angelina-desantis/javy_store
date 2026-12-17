@@ -372,18 +372,19 @@ public class CatalogService {
     }
 
     /**
-     * Retrieves the genres, platforms, themes and price range of active products.
+     * Retrieves the genres, platforms, themes and price range of catalog products.
      *
+     * @param activeOnly true for customers (active products only), false for admins (all products)
      * @return the catalog's filter options
      */
     @Transactional(readOnly = true)
-    public CatalogFilterOptionsResponse getFilterOptions() {
+    public CatalogFilterOptionsResponse getFilterOptions(boolean activeOnly) {
         return new CatalogFilterOptionsResponse(
-                catalogRepository.findActiveGenreNames(),
-                catalogRepository.findActivePlatformNames(),
-                catalogRepository.findActiveThemeNames(),
-                catalogRepository.findActiveMinPrice(),
-                catalogRepository.findActiveMaxPrice()
+                catalogRepository.findGenreNames(activeOnly),
+                catalogRepository.findPlatformNames(activeOnly),
+                catalogRepository.findThemeNames(activeOnly),
+                catalogRepository.findMinPrice(activeOnly),
+                catalogRepository.findMaxPrice(activeOnly)
         );
     }
 }

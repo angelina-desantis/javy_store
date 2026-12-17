@@ -79,6 +79,29 @@
   width: 280px;
 }
 
+/* Sort dropdown */
+.games-sort {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  color: var(--text);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.games-sort select {
+  padding: 10px;
+  font-size: 14px;
+}
+
+/* Number of games found */
+.games-count {
+  margin: 16px 0 0;
+  color: var(--text);
+  font-size: 14px;
+}
+
 .games-table {
   width: 100%;
   border-collapse: collapse;
