@@ -2,13 +2,13 @@
 
 ## Overview
 
-The **JAVY Frontend** is a React + TailwindCSS application that provides the user-facing interface for our ecommerce platform. 
+The **JAVY Frontend** is a React application that provides the user interface for our e-commerce platform. 
 
 ## Development Setup
 
 ### 1. Clone the Repository
 ```
-git clone https://github.com/OwenHZhu/EECS4314-Project.git
+git clone https://github.com/angelina-desantis/javy_store.git
 ```
 
 The project root is `EECS4314-Project`.
