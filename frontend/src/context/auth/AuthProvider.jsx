@@ -2,13 +2,37 @@ import {useEffect,useCallback} from "react";
 import {AuthContext} from "./AuthContext.jsx";
 import {useLocalStorage} from "../../hooks/useLocalStorage.js";
 
-import {login,register,logout,userProfile} from "../../api/auth/authService.js";
+import {login,register,logout} from "../../api/auth/authService.js";
 import authClient from "../../api/auth/authClient.js";
+
+/* Give the guest cart to the user after they log in or sign up */
+async function claimGuestCart(newToken){
+    let guestCartId;
+    try{
+        guestCartId=JSON.parse(localStorage.getItem("guest_cart_id"));
+    }catch{
+        guestCartId=null;
+    }
+    if(!guestCartId){
+        return;
+    }
+    try{
+        await authClient.post("cart/claim",null,{
+            params:{cartId:guestCartId},
+            headers:{Authorization:`Bearer ${newToken}`}
+        });
+    }catch(err){
+        //Still log in if this fails
+        console.log(err);
+    }
+    //Clear the guest cart id
+    localStorage.removeItem("guest_cart_id");
+}
 
 export default function AuthProvider({children}){
     const [user,setUser]=useLocalStorage("user",null);
     const [token,setToken]=useLocalStorage("token",null);
-    const [shoppingCart,setShoppingCart]=useLocalStorage("shopping_cart",null);
+    const [,setShoppingCart]=useLocalStorage("shopping_cart",null);
 
     const isAuthenticated=!!token;
 
@@ -26,6 +50,7 @@ export default function AuthProvider({children}){
         try{
             const result=await login(email,password);
 
+            await claimGuestCart(result.data.data.token);
             setToken(result.data.data.token);
             setUser(result.data.data.user);
 
@@ -47,6 +72,7 @@ export default function AuthProvider({children}){
         try{
             const result=await register(firstName,lastName,email,password);
 
+            await claimGuestCart(result.data.data.token);
             setToken(result.data.data.token);
             setUser(result.data.data.user);
 

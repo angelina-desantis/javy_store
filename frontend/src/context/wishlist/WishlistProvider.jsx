@@ -14,13 +14,16 @@ import {
 export default function WishlistProvider({children}){
     const {token}=useAuth();
 
-    const [wishlist,setWishlist]=useState([]);
+    //Wishlist and the token it was loaded for
+    const [loaded,setLoaded]=useState({token:null,items:[]});
     const [loading,setLoading]=useState(false);
     const [error,setError]=useState(null);
+    //Empty when logged out or before the user's list loads
+    const wishlist=token&&loaded.token===token?loaded.items:[];
+    const shownError=token?error:null;
 
     const getWishlist=useCallback(async()=>{
         if(!token){
-            setWishlist([]); 
             return null;
         }
     
@@ -32,7 +35,7 @@ export default function WishlistProvider({children}){
 
     try{
         const res=await fetchWishlist();
-        setWishlist(res.data.data.items||[]);
+        setLoaded({token,items:res.data.data.items||[]});
         return res.data.data;
     }catch(err){
         if(err.response?.status===404&&err.response?.data?.message==="Wishlist not found."){
@@ -41,9 +44,9 @@ export default function WishlistProvider({children}){
                 await createWishlist();
                 //Reloads the wishlist
                 const res=await fetchWishlist();
-                setWishlist(res.data.data.items ||[]);
+                setLoaded({token,items:res.data.data.items||[]});
                 return res.data.data;
-            }catch(err){
+            }catch{
                 setError("Failed to create wishlist.");
                 return null;
             }
@@ -61,7 +64,7 @@ export default function WishlistProvider({children}){
             const res=await addWishlistItem(catalogId);
             await getWishlist();
             return res.data;
-        }catch(err){
+        }catch{
             setError("Failed to add game to wishlist");
             return null;
         }
@@ -83,11 +86,12 @@ export default function WishlistProvider({children}){
     useEffect(()=>{
         if(!token){
             delete wishlistClient.defaults.headers.common["Authorization"];
-            setWishlist([]);
-            setError(null);
             return;
         }
-        getWishlist();
+        async function loadWishlist(){
+            await getWishlist();
+        }
+        loadWishlist();
     },[token,getWishlist]);
 
     //Provide wishlist data and functions to other pages
@@ -95,7 +99,7 @@ export default function WishlistProvider({children}){
         <WishlistContext.Provider value={{
             wishlist,
             loading,
-            error,
+            error:shownError,
             setError,
             getWishlist,
             addEntry,

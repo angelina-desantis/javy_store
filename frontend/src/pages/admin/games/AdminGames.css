@@ -79,6 +79,29 @@
   width: 280px;
 }
 
+/* Sort dropdown */
+.games-sort {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  color: var(--text);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.games-sort select {
+  padding: 10px;
+  font-size: 14px;
+}
+
+/* Number of games found */
+.games-count {
+  margin: 16px 0 0;
+  color: var(--text);
+  font-size: 14px;
+}
+
 .games-table {
   width: 100%;
   border-collapse: collapse;
@@ -119,4 +142,87 @@
 
 .games-table .edit-game:hover{
   text-decoration:underline;
+}
+/* Pagination */
+.games-pagination{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  margin-top:20px;
+  color:var(--text);
+}
+
+.games-pagination button{
+  background:var(--button-secondary);
+  color:var(--text-h);
+  border:none;
+  border-radius:8px;
+  padding:12px 20px;
+  cursor:pointer;
+}
+
+.games-pagination button:disabled{
+  opacity:0.4;
+  cursor:not-allowed;
+}
+
+/* Cover, name and year */
+.game-cell{
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+
+.game-cell img,
+.game-cell-noimage{
+  width:40px;
+  height:54px;
+  flex-shrink:0;
+  object-fit:cover;
+  border-radius:4px;
+  background:var(--bg-input);
+}
+
+.game-cell-info{
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+}
+
+.game-cell-name{
+  color:var(--text-h);
+  font-weight:600;
+}
+
+.game-cell-meta{
+  color:var(--text);
+  font-size:14px;
+}
+
+/* Smaller rows */
+.games-table td{
+  padding-top:12px;
+  padding-bottom:12px;
+}
+
+/* Active / inactive badge */
+.game-status{
+  display:inline-block;
+  padding:3px 10px;
+  border-radius:999px;
+  font-size:13px;
+  border:1px solid;
+}
+
+.game-status.active{
+  color:#86EFAC;
+  border-color:rgba(134,239,172,0.4);
+  background:rgba(134,239,172,0.1);
+}
+
+.game-status.inactive{
+  color:var(--text);
+  border-color:var(--border);
+  background:var(--bg-input);
 }

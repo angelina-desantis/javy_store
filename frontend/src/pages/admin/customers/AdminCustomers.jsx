@@ -1,14 +1,31 @@
 import {useState} from "react";
 import "./AdminCustomers.css";
 
+//Customers per page
+const CUSTOMERS_PER_PAGE=15;
+
 // Displays the customer list and allows admins to search and view customers.
+//Customers are already all loaded, so page them here
 function AdminCustomers({customers,onViewCustomer}){
   const [search,setSearch]=useState("");
+  const [currentPage,setCurrentPage]=useState(0);
 
   // Filter customers by name or email.
   const filtered=customers.filter((customer)=>{
     return customer.name.toLowerCase().includes(search.toLowerCase())||customer.email.toLowerCase().includes(search.toLowerCase());
   });
+
+  //Get the current page
+  const totalPages=Math.max(1,Math.ceil(filtered.length/CUSTOMERS_PER_PAGE));
+  const page=Math.min(currentPage,totalPages-1);
+  const pageStart=page*CUSTOMERS_PER_PAGE;
+  const pageCustomers=filtered.slice(pageStart,pageStart+CUSTOMERS_PER_PAGE);
+
+  //Go back to page 1 when searching
+  function changeSearch(value){
+    setSearch(value);
+    setCurrentPage(0);
+  }
 
   return (
     <main className="admin-customers">
@@ -20,25 +37,23 @@ function AdminCustomers({customers,onViewCustomer}){
       <div className="customers-table-box">
         <h2>All Customers</h2>
 
-        <input type="text" placeholder="Search customers..." value={search} onChange={(e)=>setSearch(e.target.value)}/>
+        <input type="text" placeholder="Search customers..." value={search} onChange={(e)=>changeSearch(e.target.value)}/>
 
         <table className="customers-table">
           <thead>
             <tr>
               <th>Name</th>
               <th>Email</th>
-              <th>Orders</th>
               <th>Action</th>
             </tr>
           </thead>
 
           <tbody>
-            {/*map to display filtered customer as a row in the table */}
-            {filtered.map((customer)=>(
+            {/* Show the current page of customers */}
+            {pageCustomers.map((customer)=>(
                 <tr key={customer.id}>
                 <td>{customer.name}</td>
                 <td>{customer.email}</td>
-                <td>{customer.orders}</td>
                 <td>
                   <button type="button" className="view-customer" onClick={()=>onViewCustomer(customer)}>
                     View
@@ -48,6 +63,22 @@ function AdminCustomers({customers,onViewCustomer}){
             ))}
           </tbody>
         </table>
+
+        {filtered.length===0&&<p>No customers found.</p>}
+
+        {filtered.length>CUSTOMERS_PER_PAGE&&(
+          <div className="customers-pagination">
+            <button type="button" onClick={()=>setCurrentPage(page-1)} disabled={page===0}>
+              Previous
+            </button>
+            <span>
+              Page {page+1} of {totalPages} · showing {pageStart+1}–{pageStart+pageCustomers.length} of {filtered.length}
+            </span>
+            <button type="button" onClick={()=>setCurrentPage(page+1)} disabled={page>=totalPages-1}>
+              Next
+            </button>
+          </div>
+        )}
       </div>
     </main>
   );

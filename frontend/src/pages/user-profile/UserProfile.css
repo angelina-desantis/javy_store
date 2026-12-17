@@ -1,32 +1,435 @@
-.profile .form {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    width: 400px;
-    max-width: calc(100% - 40px);
-    margin: 40px auto;
-}
-.profile .form input {
-    padding: 12px;
-    background: var(--bg-input, #211D24);
-    color: var(--text-h);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-}
-.profile .form button {
-    background: var(--accent);
-    color: var(--bg);
-    padding: 12px;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-}
+/* Styles for the profile pages */
+
 .profile-layout {
     display: flex;
     flex: 1;
     min-height: 0;
 }
+
 .profile-layout .profile {
     flex: 1;
     min-width: 0;
+    padding: 50px;
+    box-sizing: border-box;
+    text-align: left;
+}
+
+/* Page header */
+
+.profile-header h1 {
+    margin: 0;
+    font-size: 36px;
+    color: var(--text-h);
+}
+
+.profile-header p {
+    margin: 10px 0 0;
+    color: var(--text);
+}
+
+/* Cards */
+
+.profile-card {
+    max-width: 900px;
+    margin-top: 30px;
+    padding: 30px;
+    background: var(--bg-card);
+    border-radius: 12px;
+    box-sizing: border-box;
+}
+
+.profile-card h2 {
+    margin: 0 0 22px;
+    font-size: 24px;
+    color: var(--text-h);
+}
+
+.profile-card-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.profile-card-header h2 {
+    margin: 0;
+}
+
+.profile-muted {
+    margin: 0;
+    color: var(--text);
+}
+
+/* Forms */
+
+.profile-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.profile-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.profile-field.wide {
+    grid-column: 1 / -1;
+}
+
+.profile-field > span {
+    color: var(--text-h);
+    font-size: 15px;
+}
+
+.profile-field input,
+.profile-field select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    background: var(--bg-input);
+    color: var(--text-h);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 16px;
+}
+
+.profile-field input:focus,
+.profile-field select:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+.profile-field input[readonly] {
+    color: var(--text);
+    cursor: not-allowed;
+}
+
+.profile-field small {
+    color: var(--text);
+    font-size: 13px;
+}
+
+.profile-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+/* Buttons */
+
+.profile-btn {
+    border: none;
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-family: inherit;
+    font-size: 16px;
+    cursor: pointer;
+    background: var(--button-secondary);
+    color: var(--text-h);
+}
+
+.profile-btn.primary {
+    background: var(--accent);
+    color: var(--bg);
+}
+
+.profile-btn.small {
+    padding: 8px 14px;
+    font-size: 14px;
+}
+
+.profile-btn.danger {
+    background: none;
+    color: #f87171;
+    border: 1px solid rgba(248, 113, 113, 0.4);
+}
+
+.profile-btn.danger:hover:not(:disabled) {
+    background: rgba(248, 113, 113, 0.12);
+}
+
+.profile-btn:hover:not(:disabled) {
+    filter: brightness(1.1);
+}
+
+.profile-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.profile-link {
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--accent);
+    font-family: inherit;
+    font-size: 15px;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.profile-link:hover {
+    text-decoration: underline;
+}
+
+/* Tables */
+
+.profile-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.profile-table th,
+.profile-table td {
+    padding: 16px 10px;
+    border-bottom: 1px solid var(--border);
+}
+
+.profile-table th {
+    color: var(--text);
+    font-weight: 500;
+}
+
+.profile-table td {
+    color: var(--text-h);
+}
+
+.profile-table .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Badges */
+
+.profile-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    background: var(--bg-input);
+    color: var(--text-h);
+    border: 1px solid var(--border);
+}
+
+.profile-badge.accent {
+    color: var(--accent);
+    background: var(--accent-bg);
+    border-color: var(--accent-border);
+}
+
+.profile-badge.good {
+    color: #4ade80;
+    background: rgba(74, 222, 128, 0.1);
+    border-color: rgba(74, 222, 128, 0.4);
+}
+
+/* Saved cards */
+
+.saved-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 16px;
+}
+
+.saved-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: linear-gradient(135deg, #3a3340 0%, #241f29 100%);
+}
+
+.saved-card p {
+    margin: 0;
+    color: var(--text-h);
+}
+
+.saved-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.saved-card-type {
+    color: var(--text-h);
+    font-weight: 700;
+    font-size: 17px;
+}
+
+.saved-card .saved-card-number {
+    font-size: 19px;
+    letter-spacing: 2px;
+    font-variant-numeric: tabular-nums;
+}
+
+.saved-card-bottom {
+    display: flex;
+    gap: 30px;
+}
+
+.saved-card .saved-card-label {
+    color: var(--text);
+    font-size: 12px;
+    margin-bottom: 2px;
+}
+
+.saved-card .profile-btn {
+    align-self: flex-start;
+}
+
+/* Remove and set default buttons */
+.saved-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.saved-card-default {
+    margin-left: auto;
+    font-size: 14px;
+}
+
+/* Purchase history */
+
+.profile-message {
+    margin-top: 30px;
+}
+
+.profile-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 24px;
+    color: var(--text-h);
+}
+
+/* Wishlist */
+
+.wishlist-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.wishlist-row {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.wishlist-row:last-child {
+    border-bottom: none;
+}
+
+.wishlist-cover {
+    width: 60px;
+    height: 80px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--bg-input);
+}
+
+.wishlist-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.wishlist-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.wishlist-name {
+    color: var(--text-h);
+    font-size: 17px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.wishlist-name:hover {
+    color: var(--accent);
+}
+
+.wishlist-stock {
+    margin: 4px 0 0;
+    font-size: 14px;
+}
+
+.wishlist-stock.in {
+    color: #4ade80;
+}
+
+.wishlist-stock.low {
+    color: var(--accent);
+}
+
+.wishlist-stock.out {
+    color: var(--text);
+}
+
+.wishlist-price {
+    color: var(--text-h);
+    font-size: 18px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.wishlist-actions {
+    display: flex;
+    gap: 8px;
+}
+
+@media (max-width: 700px) {
+    .wishlist-row {
+        flex-wrap: wrap;
+    }
+}
+
+/* Empty pages */
+
+.profile-empty {
+    margin-top: 30px;
+    max-width: 900px;
+    padding: 40px;
+    text-align: center;
+    background: var(--bg-card);
+    border-radius: 12px;
+    color: var(--text-h);
+    box-sizing: border-box;
+}
+
+.profile-empty p {
+    margin: 0 0 12px;
+}
+
+@media (max-width: 900px) {
+    .profile-layout {
+        flex-direction: column;
+    }
+
+    .profile-layout .profile {
+        padding: 30px 20px;
+    }
+
+    .profile-form-grid {
+        grid-template-columns: 1fr;
+    }
 }

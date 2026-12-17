@@ -2,6 +2,7 @@ package com.javy.backend.catalog_service.controller;
 
 import com.javy.backend.catalog_service.dto.request.CreateCatalogRequest;
 import com.javy.backend.catalog_service.dto.request.UpdateCatalogRequest;
+import com.javy.backend.catalog_service.dto.response.CatalogFilterOptionsResponse;
 import com.javy.backend.catalog_service.dto.response.CatalogResponse;
 import com.javy.backend.catalog_service.service.CatalogService;
 import com.javy.backend.shared.dto.ApiResult;
@@ -146,6 +147,30 @@ public class AdminCatalogController {
                 ApiResult.success(
                         "Catalog inventory filter completed successfully.",
                         PaginatedResponse.from(response)
+                )
+        );
+    }
+
+    /**
+     * Retrieves the genres, platforms, themes and price range of all products, active or not.
+     *
+     * @return the catalog's filter options
+     */
+    @GetMapping("/filter-options")
+    @Operation(
+            summary = "Get inventory filter options",
+            description = "Lists the genres, platforms and themes of all catalog products (active and inactive), and the lowest and highest price."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Filter options retrieved successfully."),
+            @ApiResponse(responseCode = "401", description = "Authentication required."),
+            @ApiResponse(responseCode = "403", description = "Administrative access required.")
+    })
+    public ResponseEntity<ApiResult<CatalogFilterOptionsResponse>> getFilterOptions() {
+        return ResponseEntity.ok(
+                ApiResult.success(
+                        "Filter options retrieved successfully.",
+                        catalogService.getFilterOptions(false)
                 )
         );
     }

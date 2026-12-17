@@ -1,24 +1,27 @@
 import {useState} from "react";
 import "./EditGame.css";
+import {useModal} from "../../../hooks/useModal.jsx";
+import GameOverview from "./GameOverview.jsx";
 
 function EditGame({game,onBack,onSave}){
   const [price,setPrice]=useState(game.price);
   const [stock,setStock]=useState(game.stock);
   const [isActive,setIsActive]=useState(game.isActive);
+  const {modal,showMessage}=useModal();
 
   function handleSave(){
     if(price==="" || stock===""){
-      alert("Please fill in the required fields.");
+      showMessage("Missing information","Please fill in the required fields.");
       return;
     }
 
     if(!Number.isFinite(Number(price))||Number(price)<=0 || Number(price)>9999.99||String(price).split(".")[1]?.length>2){
-      alert("Please enter a valid price.");
+      showMessage("Invalid price","Please enter a valid price.");
       return;
     }
 
     if(Number(stock)<0||!Number.isInteger(Number(stock))){
-      alert("Please enter a valid stock quantity.");
+      showMessage("Invalid stock quantity","Please enter a valid stock quantity.");
       return;
     }
 
@@ -33,16 +36,19 @@ function EditGame({game,onBack,onSave}){
 
   return (
     <main className="edit-game-page">
-      <div className="edit-game-header">
+      <div className="edit-game-header admin-header-with-back">
         <div>
           <h1>Edit Game</h1>
           <p>Update game price, stock and status.</p>
         </div>
-        <button type="button" onClick={onBack}>← Back</button>
+        <button type="button" className="admin-back-button" onClick={onBack}>← Back</button>
       </div>
 
+      {/* Game details */}
+      <GameOverview game={game}/>
+
       <div className="edit-game-form">
-        <h2>{game.name}</h2>
+        <h2>Price, Stock and Status</h2>
 
         <label>Price ($)</label>
         <input type="number" min="0.01" max="9999.99" step="0.01" value={price} onChange={(e)=>setPrice(e.target.value)}/>
@@ -62,6 +68,8 @@ function EditGame({game,onBack,onSave}){
           <button type="button" onClick={handleSave}>Save Changes</button>
         </div>
       </div>
+
+      {modal}
     </main>
   );
 }

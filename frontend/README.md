@@ -2,13 +2,13 @@
 
 ## Overview
 
-The **JAVY Frontend** is a React + TailwindCSS application that provides the user-facing interface for our ecommerce platform. 
+The **JAVY Frontend** is a React application that provides the user interface for our e-commerce platform. 
 
 ## Development Setup
 
 ### 1. Clone the Repository
 ```
-git clone https://github.com/OwenHZhu/EECS4314-Project.git
+git clone https://github.com/angelina-desantis/javy_store.git
 ```
 
 The project root is `EECS4314-Project`.
@@ -28,7 +28,7 @@ cp .env.example .env
 
 Set the value for:
 
--   `VITE_BASE_API_URL` — the base URL of the backend API (SpringBoot server).
+-   `VITE_BASE_API_URL` — the base URL of the backend API (SpringBoot server), including `/api`. For example, `http://localhost:8080/api`.
     
 
 ### 4. Install Dependencies
@@ -46,7 +46,19 @@ Open the app in your browser:
 http://localhost:5173
 ```
 
-### 6. Run Tests
+## Running with Docker
+
+Build the image. The backend URL is built into the app, so set it here:
 ```
-npm test
+docker build --build-arg VITE_BASE_API_URL=http://localhost:8080/api -t javy-frontend .
+```
+
+Run the container on port 5173, since that's the address the backend allows requests from:
+```
+docker run -p 5173:80 javy-frontend
+```
+
+Open the app in your browser:
+```
+http://localhost:5173
 ```

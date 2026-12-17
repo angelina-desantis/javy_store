@@ -16,7 +16,8 @@ public record CartItemResponse(
     String imageUrl,
     BigDecimal unitPrice,
     int quantity,
-    BigDecimal lineTotal
+    BigDecimal lineTotal,
+    int availableQuantity
 ) {
 
     //implement after merging with main
@@ -30,7 +31,8 @@ public record CartItemResponse(
                 catalog.getGame().getImageUrl(),
                 unitPrice,
                 cartItem.getQuantity(),
-                unitPrice.multiply(BigDecimal.valueOf(cartItem.getQuantity()))
+                unitPrice.multiply(BigDecimal.valueOf(cartItem.getQuantity())),
+                catalog.getQuantity() == null ? 0 : catalog.getQuantity()
         );
     }
 

@@ -8,8 +8,11 @@ import com.javy.backend.shared.dto.PaginatedResponse;
 import com.javy.backend.shared.exceptions.BadRequestException;
 import com.javy.backend.shared.service.ServiceUtils;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -68,6 +71,26 @@ public class GameService {
                 minPopularity,
                 pageable
         );
+
+        return PaginatedResponse.from(result.map(mapper::toSearchDTO));
+    }
+
+    /**
+     * Retrieves games that are not in the catalog yet, sorted by name.
+     *
+     * @param name optional game name search term (partial match)
+     * @param pageable page number and size
+     * @return a page of games that can still be added to the catalog
+     */
+    @Transactional(readOnly = true)
+    public PaginatedResponse<GameSearchResponse> findNotInCatalog(String name, Pageable pageable) {
+        Pageable sortedByName = PageRequest.of(
+                pageable.getPageNumber(),
+                pageable.getPageSize(),
+                Sort.by(Sort.Order.asc("name"), Sort.Order.asc("id"))
+        );
+
+        Page<Game> result = repository.findNotInCatalog(ServiceUtils.slugify(name), sortedByName);
 
         return PaginatedResponse.from(result.map(mapper::toSearchDTO));
     }

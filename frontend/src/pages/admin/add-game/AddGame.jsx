@@ -1,37 +1,41 @@
 
 import {useState} from "react";
 import "./AddGame.css";
+import {useModal} from "../../../hooks/useModal.jsx";
+import GamePicker from "./GamePicker.jsx";
 
 function AddGame({onBack,onSave}){
-  const [gameId,setGameId]=useState("");
+  //Selected game
+  const [selectedGame,setSelectedGame]=useState(null);
   const [price,setPrice]=useState("");
   const [stock,setStock]=useState("");
   const [isActive,setIsActive]=useState(true);
+  const {modal,showMessage}=useModal();
 
   function handleSave(){
     //check if input is valid
-    if(gameId.trim()==="" || price==="" || stock===""){
-      alert("Please fill in the required fields.");
+    if(!selectedGame){
+      showMessage("No game selected","Please choose the game to add.");
       return;
     }
-    if(gameId.trim().length!==36){
-      alert("Please enter a valid Game ID.");
+    if(price==="" || stock===""){
+      showMessage("Missing information","Please fill in the required fields.");
       return;
     }
 
     if(Number(price)<=0 || Number(price)>9999.99){
-      alert("Please enter a valid price.");
+      showMessage("Invalid price","Please enter a valid price.");
       return;
     }
 
     if(Number(stock)<0||!Number.isInteger(Number(stock))){
-      alert("Please enter a valid stock quantity.");
+      showMessage("Invalid stock quantity","Please enter a valid stock quantity.");
       return;
     }
 
     //Send only fields supported by backend.
     onSave({
-      gameId:gameId.trim(),
+      gameId:selectedGame.id,
       price:Number(price),
       quantity:Number(stock),
       isActive:isActive
@@ -40,20 +44,20 @@ function AddGame({onBack,onSave}){
 
   return (
     <main className="add-game">
-      <div className="add-game-header">
+      <div className="add-game-header admin-header-with-back">
         <div>
           <h1>Add New Game</h1>
           <p>Add an existing game to your store catalog.</p>
         </div>
-        <button type="button" onClick={onBack}>← Back</button>
+        <button type="button" className="admin-back-button" onClick={onBack}>← Back</button>
       </div>
 
       <div className="add-game-form">
         <h2>Game Information</h2>
       
-        {/*Select a game already in the database. */}
-        <label>Game ID</label>
-        <input type="text" placeholder="Enter existing Game UUID" value={gameId} onChange={(e)=>setGameId(e.target.value)}/>
+        {/* Pick a game that isn't in the catalog yet */}
+        <label>Game</label>
+        <GamePicker selected={selectedGame} onSelect={setSelectedGame}/>
 
         <label>Price ($)</label>
         <input type="number" placeholder="0.00" min="0.01" max="9999.99" step="0.01" value={price} onChange={(e)=>setPrice(e.target.value)}/>
@@ -73,6 +77,8 @@ function AddGame({onBack,onSave}){
           <button type="button" onClick={handleSave}>Save Game</button>
         </div>
       </div>
+
+      {modal}
     </main>
   );
 }

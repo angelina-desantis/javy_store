@@ -1,0 +1,29 @@
+# Version control
+.git
+.gitignore
+
+# Dependencies and build output
+node_modules
+dist
+
+# Secrets & environment files
+.env
+.env.*
+!.env.example
+
+# IDE & OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Docker files
+Dockerfile*
+.dockerignore
+
+# Logs
+*.log
+npm-debug.log*
+
+# Documentation
+*.md

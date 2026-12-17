@@ -1,16 +1,23 @@
 import {useState,useEffect} from "react";
 import "./AdminSales.css";
 import authClient from "../../../api/auth/authClient.js";
+import OrderDetails from "../../../components/orders/OrderDetails.jsx";
+import OrderStatusBadge from "../../../components/orders/OrderStatusBadge.jsx";
+import {formatOrderDate,orderCustomerName,ORDER_STATUS} from "../../../utils/orders.js";
+import {useModal} from "../../../hooks/useModal.jsx";
 
-function AdminOrderDetails({order,token,onBack}){
+function AdminOrderDetails({orderId,token,onBack}){
   const [details,setDetails]=useState(null);
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState("");
+  const [savingStatus,setSavingStatus]=useState(false);
+  const [statusSaved,setStatusSaved]=useState(false);
+  const {modal,showMessage}=useModal();
 
   //Load the selected order's details from the backend
   useEffect(()=>{async function loadDetails(){
       try{
-        const res=await authClient.get("orders/admin/"+order.id,{
+        const res=await authClient.get("orders/admin/"+orderId,{
           headers:{Authorization:`Bearer ${token}`}
         });
 
@@ -22,13 +29,33 @@ function AdminOrderDetails({order,token,onBack}){
       setLoading(false);
     }
     loadDetails();
-  },[order.id,token]);
+  },[orderId,token]);
+
+  //Change the order's shipping status
+  async function changeStatus(status){
+    if(status===details?.shippingStatus){
+      return;
+    }
+    setSavingStatus(true);
+    setStatusSaved(false);
+    try{
+      const res=await authClient.patch("orders/admin/"+orderId+"/status",{shippingStatus:status},{
+        headers:{Authorization:`Bearer ${token}`}
+      });
+      setDetails(res.data.data);
+      setStatusSaved(true);
+    }catch(err){
+      console.log(err);
+      showMessage("Couldn't update status",err.response?.data?.message||"Failed to update the order status. Please try again.");
+    }
+    setSavingStatus(false);
+  }
 
   return (
-    <main className="admin-sales">
-      <div className="sales-header">
+    <main className="admin-sales admin-order-page">
+      <div className="sales-header admin-header-with-back">
         <h1>Order Details</h1>
-        <button type="button" onClick={onBack}>← Back</button>
+        <button type="button" className="admin-back-button" onClick={onBack}>← Back</button>
       </div>
 
       {loading&&<p>Loading order details...</p>}
@@ -38,41 +65,33 @@ function AdminOrderDetails({order,token,onBack}){
         <div className="sales-table-box">
           <h2>Order Information</h2>
 
-          <p>Order ID: {details.orderId}</p>
-          <p>Customer: {details.customerFirstName} {details.customerLastName}</p>
-          <p>Email: {details.customerEmail}</p>
-          <p>Date: {details.date.slice(0,10)}</p>
-          <p>Status: {details.shippingStatus}</p>
+          <dl className="admin-order-info">
+            <dt>Order ID</dt><dd>{details.orderId}</dd>
+            <dt>Customer</dt><dd>{orderCustomerName(details)}</dd>
+            <dt>Email</dt><dd>{details.customerEmail}</dd>
+            <dt>Date</dt><dd>{formatOrderDate(details.date)}</dd>
+            <dt>Status</dt>
+            <dd className="admin-order-status">
+              <OrderStatusBadge status={details.shippingStatus}/>
+              <label>
+                <span className="admin-order-status-label">Change to</span>
+                <select value={details.shippingStatus} onChange={(e)=>changeStatus(e.target.value)} disabled={savingStatus} aria-label="Order status">
+                  {Object.entries(ORDER_STATUS).map(([value,info])=>(
+                    <option key={value} value={value}>{info.label}</option>
+                  ))}
+                </select>
+              </label>
+              {savingStatus&&<span className="admin-order-status-note">Saving...</span>}
+              {statusSaved&&!savingStatus&&<span className="admin-order-status-note saved">Saved ✓</span>}
+            </dd>
+          </dl>
 
-          <h2>Purchased Games</h2>
-
-          <table className="sales-table">
-            <thead>
-              <tr>
-                <th>Game</th>
-                <th>Price</th>
-                <th>Quantity</th>
-                <th>Subtotal</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {details.orderItems.map((item,index)=>(
-                <tr key={index}>
-                  <td>{item.gameName}</td>
-                  <td>${Number(item.unitPrice).toFixed(2)}</td>
-                  <td>{item.quantity}</td>
-                  <td>${Number(item.lineTotal).toFixed(2)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-
-          <h3>Subtotal: ${Number(details.subtotal).toFixed(2)}</h3>
-          <p>Tax: ${Number(details.tax).toFixed(2)}</p>
-          <h3>Total: ${Number(details.total).toFixed(2)}</h3>
+          <h2 className="order-items-title">Purchased Games</h2>
+          <OrderDetails details={details}/>
         </div>
       )}
+
+      {modal}
     </main>
   );
 }

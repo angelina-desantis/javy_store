@@ -1,96 +1,15 @@
-import {useState,useEffect} from "react";
 import {useAuth} from "../../hooks/auth/useAuth.js";
-import authClient from "../../api/auth/authClient.js";
 
 import "../../index.css";
 import "../../UserLayout.css";
 import "./UserProfile.css";
 import ProfileSideBar from "../../components/profile_sidebar/ProfileSidebar";
 import CustTopbar from "../../components/topbar/CustTopbar";
+import AddressBook from "../../components/address-book/AddressBook.jsx";
 
+/* Shipping addresses page */
 function UserProfileShipping(){
     const {token}=useAuth();
-
-    const [addressId,setAddressId]=useState(null);
-    const [address,setAddress]=useState("");
-    const [city,setCity]=useState("");
-    const [province,setProvince]=useState("");
-    const [country,setCountry]=useState("");
-    const [postalCode,setPostalCode]=useState("");
-
-    // Load the saved shipping address.
-    useEffect(()=>{async function loadAddress(){
-            if(!token){
-                return;
-            }
-
-            try{
-                const res=await authClient.get("shipping-addresses",{
-                    headers:{Authorization:`Bearer ${token}`}
-                });
-
-                const addresses=res.data.data;
-                const saved=addresses.find((a)=>a.isDefault) || addresses[0];
-
-                if(saved){
-                    setAddressId(saved.id);
-                    setAddress(saved.street);
-                    setCity(saved.city);
-                    setProvince(saved.province);
-                    setCountry(saved.country);
-                    setPostalCode(saved.postalCode);
-                }
-            }catch(err){
-                console.log(err);
-            }
-        }
-
-        loadAddress();
-    },[token]);
-
-    // Save shipping address to backend.
-    async function processForm(){
-        if(address.trim()==="" || city.trim()==="" || province.trim()===""
-            || country.trim()==="" || postalCode.trim()===""){
-            alert("One or more fields are missing. Please try again.");
-            return;
-        }
-
-        if(code.length!==7 ||code[0]<"A" || code[0]>"Z" ||code[2]<"A" ||
-        code[2]>"Z" ||code[3]!==" "||code[4]<"0" || code[4]>"9" || code[5]<"A" || 
-        code[5]>"Z" ||code[6]<"0" || code[6]>"9"){
-            alert("The postal code is in the incorrect format. (E.g. A1A 1A1)");
-            return;
-        }
-
-        const data={
-            street:address.trim(),
-            city:city.trim(),
-            province:province.trim(),
-            country:country.trim(),
-            postalCode:postalCode.toUpperCase(),
-            isDefault:true
-        };
-
-        try{
-            if(addressId){
-                //Update an existing address.
-                await authClient.put("shipping-addresses/"+addressId,data,{
-                    headers:{Authorization:`Bearer ${token}`}
-                });
-            }else{
-                // Add an address if none exists.
-                const res=await authClient.post("shipping-addresses",data,{
-                    headers:{Authorization:`Bearer ${token}`}
-                });
-                setAddressId(res.data.data.id);
-            }
-
-            alert("Shipping information saved successfully.");
-        }catch(err){
-            alert(err.response?.data?.message || "Failed to save shipping information.");
-        }
-    }
 
     return (
         <div className="cust-layout">
@@ -98,26 +17,11 @@ function UserProfileShipping(){
             <main className="profile-layout">
                 <ProfileSideBar/>
                 <section className="profile">
-                    <div className="form">
+                    <div className="profile-header">
                         <h1>Shipping Information</h1>
-
-                        <label>Street Address</label>
-                        <input type="text" value={address} onChange={(e)=>setAddress(e.target.value)}/>
-
-                        <label>City</label>
-                        <input type="text" value={city} onChange={(e)=>setCity(e.target.value)}/>
-
-                        <label>Province</label>
-                        <input type="text" value={province} onChange={(e)=>setProvince(e.target.value)}/>
-
-                        <label>Country</label>
-                        <input type="text" value={country} onChange={(e)=>setCountry(e.target.value)}/>
-
-                        <label>Postal Code</label>
-                        <input type="text" value={postalCode} onChange={(e)=>setPostalCode(e.target.value)}/>
-
-                        <button type="button" onClick={processForm}>Update</button>
+                        <p>Where we send your orders. Your default address is used at checkout.</p>
                     </div>
+                    <AddressBook kind="shipping" token={token}/>
                 </section>
             </main>
         </div>

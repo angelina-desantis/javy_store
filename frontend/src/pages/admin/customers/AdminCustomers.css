@@ -73,3 +73,27 @@
   text-decoration:underline;
 }
 
+
+/* Pagination */
+.customers-pagination{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  margin-top:20px;
+  color:var(--text);
+}
+
+.customers-pagination button{
+  background:var(--button-secondary);
+  color:var(--text-h);
+  border:none;
+  border-radius:8px;
+  padding:12px 20px;
+  cursor:pointer;
+}
+
+.customers-pagination button:disabled{
+  opacity:0.4;
+  cursor:not-allowed;
+}

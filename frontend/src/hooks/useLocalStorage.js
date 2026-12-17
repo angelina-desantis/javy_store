@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 
-/* Write a value to localStorage, removing the key when the value is null */
+/* Save to localStorage, remove if null */
 function persist(key, value) {
     if (value === null) {
         localStorage.removeItem(key);
@@ -30,12 +30,11 @@ export function useLocalStorage(key, initialValue = null) {
         }
     });
      useEffect(() => {
-        // Keep localStorage in sync with the state (null removes the key)
+        //Keep localStorage up to date
         persist(key, value);
     }, [value, key]);
 
-    // Save to localStorage right away as well, so a full page navigation
-    // straight after setting a value (e.g. login -> admin.html) still sees it.
+    //Save right away so it's there if the page changes
     const setStoredValue = useCallback((next) => {
         if (typeof next === "function") {
             setValue((prev) => {

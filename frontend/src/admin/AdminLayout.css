@@ -3,3 +3,48 @@
   min-height: 100vh;
   background: var(--bg);
 }
+
+
+/* Page header with a Back button on the right */
+.admin-header-with-back {
+  position: relative;
+  padding-right: 120px;
+}
+
+/* Back button for admin detail pages */
+.admin-back-button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: var(--button-secondary);
+  color: var(--text-h);
+  border: none;
+  border-radius: 8px;
+  padding: 12px 20px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* Customer name under the page title */
+.admin-customer-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  /* Line between the title and the customer name */
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  /* Make the line go the full width */
+  margin-right: -120px;
+}
+
+.admin-customer-name {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.admin-customer-email {
+  font-size: 16px;
+  color: var(--text);
+}

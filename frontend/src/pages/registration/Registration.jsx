@@ -1,16 +1,22 @@
 import {useState} from "react";
-import {useNavigate} from "react-router-dom";
+import {useNavigate,Link,useSearchParams} from "react-router-dom";
 import {useAuth} from "../../hooks/auth/useAuth.js";
 
 import "../../index.css";
 import "../../UserLayout.css";
 import "./Registration.css";
 import "../login/Login.css";
-import CustTopbar from "../../components/topbar/CustTopbar";
+import AuthCard from "../../components/auth-card/AuthCard.jsx";
+import {useDialog} from "../../hooks/useDialog.js";
+import {safeRedirect} from "../../utils/redirect.js";
 
 function Registration(){
+    const {showMessage}=useDialog();
     const navigate=useNavigate();
     const {userReg}=useAuth();
+    //Page to go to after signing up
+    const [searchParams]=useSearchParams();
+    const redirect=safeRedirect(searchParams.get("redirect"));
 
     const [password,setPassword]=useState("");
     const [firstName,setFirstName]=useState("");
@@ -19,12 +25,12 @@ function Registration(){
 
     async function processForm(){
         if(password==="" || firstName.trim()==="" ||lastName.trim()==="" || email.trim()===""){
-            alert("One or more fields are missing. Please try again.");
+            showMessage("Missing information","One or more fields are missing. Please try again.");
             return;
         }
 
         if(!email.includes("@") || !email.includes(".")){
-            alert("Email address is in the incorrect format.");
+            showMessage("Check your email","Email address is in the incorrect format.");
             return;
         }
 
@@ -37,32 +43,50 @@ function Registration(){
         );
 
         if(result.success){
-            navigate("/registration/card");
+            //From checkout go back there, otherwise go to the card step
+            navigate(redirect||"/registration/card");
         }else{
-            alert(result.message);
+            showMessage("Couldn't create your account",result.message);
         }
     }
+    const loginLink=redirect?"/login?redirect="+encodeURIComponent(redirect):"/login";
+
     return (
-        <main className="login">
-            <CustTopbar/>
-            <div className="form">
-                <h1>Create Account</h1>
+        <AuthCard
+            title="Create your account"
+            subtitle={redirect==="/checkout"?"Create an account to finish checking out. Your cart comes with you.":"Join Javy Store to check out faster and keep a wishlist."}
+            step={redirect?null:1}
+            totalSteps={4}
+        >
+            <form className="auth-form" onSubmit={(e)=>{e.preventDefault();processForm();}} noValidate>
+                <div className="auth-grid">
+                    <label className="auth-field">
+                        <span>First Name</span>
+                        <input type="text" autoComplete="given-name" value={firstName} onChange={(e)=>setFirstName(e.target.value)}/>
+                    </label>
+                    <label className="auth-field">
+                        <span>Last Name</span>
+                        <input type="text" autoComplete="family-name" value={lastName} onChange={(e)=>setLastName(e.target.value)}/>
+                    </label>
+                </div>
 
-                <label>Password</label>
-                <input type="password" value={password} onChange={(e)=>setPassword(e.target.value)}/>
+                <label className="auth-field">
+                    <span>Email Address</span>
+                    <input type="email" autoComplete="email" value={email} onChange={(e)=>setEmail(e.target.value)}/>
+                </label>
 
-                <label>First Name</label>
-                <input type="text" value={firstName} onChange={(e)=>setFirstName(e.target.value)}/>
+                <label className="auth-field">
+                    <span>Password</span>
+                    <input type="password" autoComplete="new-password" value={password} onChange={(e)=>setPassword(e.target.value)}/>
+                </label>
 
-                <label>Last Name</label>
-                <input type="text" value={lastName} onChange={(e)=>setLastName(e.target.value)}/>
+                <button type="submit" className="auth-submit">{redirect?"Create Account":"Next"}</button>
+            </form>
 
-                <label>Email Address</label>
-                <input type="text" value={email} onChange={(e)=>setEmail(e.target.value)}/>
-
-                <button type="button" onClick={processForm}>Next</button>
-            </div>
-        </main>
+            <p className="auth-switch">
+                Already have an account? <Link to={loginLink}>Log in</Link>
+            </p>
+        </AuthCard>
     );
 }
 

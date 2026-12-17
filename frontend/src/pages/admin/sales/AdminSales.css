@@ -40,40 +40,6 @@
   font-size:16px;
 }
 
-.sales-table{
-  width:100%;
-  border-collapse:collapse;
-  text-align:left;
-}
-
-.sales-table th,
-.sales-table td{
-  padding:20px 10px;
-  border-bottom:1px solid var(--border);
-}
-
-.sales-table th{
-  color:var(--text);
-  font-weight:500;
-}
-
-.sales-table td{
-  color:var(--text-h);
-}
-
-.sales-table .view-order{
-  background:none;
-  border:none;
-  color:var(--accent);
-  font-size:16px;
-  cursor:pointer;
-  padding:0;
-}
-
-.sales-table .view-order:hover{
-  text-decoration:underline;
-}
-
 .sales-filters{
   display:flex;
   gap:15px;
@@ -87,4 +53,111 @@
   border-radius:8px;
   padding:12px 20px;
   cursor:pointer;
+}
+
+/* Space above Purchased Games */
+.admin-order-page .order-items-title{
+  margin-top:40px;
+}
+
+/* Order information list */
+.admin-order-info{
+  display:grid;
+  grid-template-columns:max-content 1fr;
+  gap:10px 24px;
+  margin:0;
+}
+
+.admin-order-info dt{
+  color:var(--text);
+}
+
+.admin-order-info dd{
+  margin:0;
+  color:var(--text-h);
+  overflow-wrap:anywhere;
+}
+
+/* Status badge and dropdown */
+.admin-order-status{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:14px;
+}
+
+.admin-order-status label{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.admin-order-status-label{
+  color:var(--text);
+  font-size:14px;
+}
+
+.admin-order-status select{
+  padding:8px 10px;
+  background:var(--bg-input);
+  color:var(--text-h);
+  border:1px solid var(--border);
+  border-radius:8px;
+  font-family:inherit;
+  font-size:14px;
+}
+
+.admin-order-status-note{
+  color:var(--text);
+  font-size:14px;
+}
+
+.admin-order-status-note.saved{
+  color:#4ade80;
+}
+
+/* Filter note */
+.sales-filter-note{
+  margin:0 0 20px;
+  font-size:14px;
+  color:var(--text);
+}
+
+.sales-filters select{
+  background:var(--bg-input);
+  color:var(--text-h);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:12px;
+  max-width:280px;
+  font-size:16px;
+}
+
+/* Pagination */
+.sales-pagination{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  margin-top:20px;
+  color:var(--text);
+}
+
+.sales-pagination button{
+  background:var(--button-secondary);
+  color:var(--text-h);
+  border:none;
+  border-radius:8px;
+  padding:12px 20px;
+  cursor:pointer;
+}
+
+.sales-pagination button:disabled{
+  opacity:0.4;
+  cursor:not-allowed;
+}
+
+/* Let filters wrap on small screens */
+.sales-filters{
+  flex-wrap:wrap;
 }

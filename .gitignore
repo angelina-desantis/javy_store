@@ -34,3 +34,6 @@ node_modules
 
 #Postman
 .postman
+
+# Intellij
+.idea

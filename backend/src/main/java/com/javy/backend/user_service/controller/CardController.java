@@ -2,6 +2,7 @@ package com.javy.backend.user_service.controller;
 
 import com.javy.backend.shared.dto.ApiResult;
 import com.javy.backend.user_service.dto.request.CardRequest;
+import com.javy.backend.user_service.dto.request.UpdateCardRequest;
 import com.javy.backend.user_service.dto.response.CardResponse;
 import com.javy.backend.user_service.service.CardService;
 import com.javy.backend.user_service.service.UserService;
@@ -157,6 +158,54 @@ public class CardController {
 
         return ResponseEntity.status(HttpStatus.CREATED).body(
                 ApiResult.success("Card successfully added.", response)
+        );
+    }
+
+    /**
+     * Updates a card belonging to the authenticated user.
+     * Only whether it's the default card can be changed.
+     *
+     * @param cardId the ID of the card to update
+     * @param request the new default status
+     * @param userDetails the authenticated user's details
+     * @return a standardized response containing the updated card
+     */
+    @PatchMapping("/{cardId}")
+    @Operation(
+            summary = "Update a payment card",
+            description = "Sets a saved payment card as the default card. The card details themselves can't be changed. "
+                    + "The default card can't be unset directly; set another card as the default instead."
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Card successfully updated."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid request, or trying to unset the default card."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Missing, invalid, expired, or revoked JWT."
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Card not found."
+            )
+    })
+    public ResponseEntity<ApiResult<CardResponse>> updateCard(
+            @PathVariable UUID cardId,
+            @Valid @RequestBody UpdateCardRequest request,
+            @AuthenticationPrincipal UserDetails userDetails
+    ) {
+        UUID userId = userService.getUserId(userDetails.getUsername());
+
+        return ResponseEntity.ok(
+                ApiResult.success(
+                        "Card successfully updated.",
+                        cardService.updateCard(userId, cardId, request)
+                )
         );
     }
 

@@ -31,6 +31,10 @@ public record PublicUserResponse(
     }
 
     private static String getFirstInitial(String lastName) {
-        return lastName.substring(0, 1).toUpperCase();
+        // Last name can be null
+        if (lastName == null || lastName.isBlank()) {
+            return null;
+        }
+        return lastName.trim().substring(0, 1).toUpperCase();
     }
 }

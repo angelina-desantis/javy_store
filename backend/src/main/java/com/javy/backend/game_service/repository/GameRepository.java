@@ -68,4 +68,25 @@ public interface GameRepository extends JpaRepository<Game, UUID> {
             Pageable pageable
     );
 
+    /**
+     * Finds games that do not have a catalog entry yet.
+     *
+     * @param slug optional slugified name search term (partial match), or null for all games
+     * @param pageable page number, size and sort
+     * @return a page of games that are not in the catalog
+     */
+    @Query("""
+        SELECT g
+        FROM Game g
+        WHERE NOT EXISTS (
+               SELECT 1 FROM Catalog c
+               WHERE c.game = g)
+          AND (CAST(:slug AS string) IS NULL OR
+               g.slug LIKE CONCAT('%', CAST(:slug AS string), '%'))
+        """)
+    Page<Game> findNotInCatalog(
+            @Param("slug") String slug,
+            Pageable pageable
+    );
+
 }

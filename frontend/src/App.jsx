@@ -1,6 +1,5 @@
 import {useState,useEffect} from "react";
 import "./App.css";
-import HomePage from "./pages/homepage/HomePage";
 
 import {Routes,Route,Navigate} from "react-router-dom";
 import {useAuth} from "./hooks/auth/useAuth.js";
@@ -13,35 +12,59 @@ import RegistrationBillingInfo from "./pages/registration/RegistrationBillingInf
 import RegistrationShippingInfo from "./pages/registration/RegistrationShippingInfo";
 import ShoppingCart from "./pages/shopping-cart/ShoppingCart";
 import Product from "./pages/product/Product";
-import CheckoutBilling from "./pages/checkout/CheckoutBilling";
-import CheckoutShipping from "./pages/checkout/CheckoutShipping";
+import Checkout from "./pages/checkout/Checkout";
 import CheckoutConfirm from "./pages/checkout/CheckoutConfirm";
-import UserProfileBilling from "./pages/user-profile/UserProfileBilling";
+import UserProfileWallet from "./pages/user-profile/UserProfileWallet";
+import UserProfileBillingAddress from "./pages/user-profile/UserProfileBillingAddress";
 import UserProfileHome from "./pages/user-profile/UserProfileHome";
 import UserProfileShipping from "./pages/user-profile/UserProfileShipping";
 import UserProfilePurchaseHistory from "./pages/user-profile/UserProfilePurchaseHistory";
 import UserProfileWishlist from "./pages/user-profile/UserProfileWishlist";
 import UserProfileReviews from "./pages/user-profile/UserProfileReviews";
-import ProductReview from "./pages/product/ProductReview.jsx";
 
 import {getCart,addToCart as addCartItem} from "./api/cart/cartService.js";
 import {useLocalStorage} from "./hooks/useLocalStorage.js";
+import {useDialog} from "./hooks/useDialog.js";
 
 function App(){
-    const {isAuthenticated,token}=useAuth();
+    const {showMessage}=useDialog();
+    const {isAuthenticated,token,user}=useAuth();
+    //Admins only use the admin panel, so send them there from any store page
+    const isAdmin=user?.role==="ADMIN";
     const [cart,setCart]=useState([]);
+    //Tax rate from the backend (ex. 0.13)
+    const [taxRate,setTaxRate]=useState(null);
     const [guestCartId,setGuestCartId]=useLocalStorage("guest_cart_id",null);
 
+    //Keep the cart from the backend response
     function updateCartList(data){
         const games=data.items.map((item)=>({
             id:item.catalogId,
             name:item.gameName,
+            imageUrl:item.imageUrl,
             price:Number(item.unitPrice),
-            quantity:item.quantity
+            quantity:item.quantity,
+            stock:item.availableQuantity
         }));
 
         setCart(games);
+        if(data.taxRate!==null&&data.taxRate!==undefined){
+            setTaxRate(Number(data.taxRate));
+        }
     }
+
+    //After login the guest cart belongs to the account, so clear its id
+    useEffect(()=>{
+        if(isAuthenticated&&guestCartId){
+            setGuestCartId(null);
+        }
+    },[isAuthenticated,guestCartId,setGuestCartId]);
+
+    useEffect(()=>{
+        if(isAdmin){
+            window.location.replace("/admin.html");
+        }
+    },[isAdmin]);
 
     //Load cart from backend
     useEffect(()=>{async function loadCart(){
@@ -54,7 +77,7 @@ function App(){
         }
 
         loadCart();
-    },[token,guestCartId]);
+    },[token,guestCartId,isAuthenticated]);
 
     async function addToCart(game){
         try{
@@ -71,18 +94,25 @@ function App(){
             }
 
             updateCartList(data);
+            return true;
         }catch(err){
             console.log(err);
-            alert("Failed to add game to cart.");
+            showMessage("Couldn't add to cart","Failed to add game to cart.");
+            return false;
         }
+    }
+
+    //Show nothing while an admin is being sent to the admin panel
+    if(isAdmin){
+        return null;
     }
 
     return (
         <Routes>
-            <Route path="/" element={<HomePage/>}/>
-            <Route path="/home" element={<HomePage/>}/>
-            <Route path="/catalog" element={<Catalog addToCart={addToCart}/>}/>
-            <Route path="/shopping_cart" element={<ShoppingCart cart={cart} setCart={setCart}/>}/>
+            <Route path="/" element={<Catalog addToCart={addToCart}/>}/>
+            <Route path="/home" element={<Navigate to="/" replace/>}/>
+            <Route path="/catalog" element={<Navigate to="/" replace/>}/>
+            <Route path="/shopping_cart" element={<ShoppingCart cart={cart} taxRate={taxRate} onCartChange={updateCartList}/>}/>
 
             <Route path="/login" element={<Login/>}/>
             <Route path="/registration" element={<Registration/>}/>
@@ -91,21 +121,23 @@ function App(){
             <Route path="/registration/shipping" element={<RegistrationShippingInfo/>}/>
 
             <Route path="/product/:id" element={<Product addToCart={addToCart}/>}/>
-            <Route path="/product_review" element={<ProductReview/>}/>
+            <Route path="/product_review" element={<Navigate to="/" replace/>}/>
 
-            <Route path="/checkout" element={<h1>Checkout Page</h1>}/>
-            <Route path="/checkout/billing" element={<CheckoutBilling/>}/>
-            <Route path="/checkout/shipping" element={<CheckoutShipping setCart={setCart}/>}/>
+            <Route path="/checkout" element={<Checkout cart={cart} taxRate={taxRate} setCart={setCart}/>}/>
+            <Route path="/checkout/billing" element={<Navigate to="/checkout" replace/>}/>
+            <Route path="/checkout/shipping" element={<Navigate to="/checkout" replace/>}/>
             <Route path="/checkout/confirmation" element={<CheckoutConfirm/>}/>
 
             <Route path="/edit_game" element={<h1>Edit Game Page</h1>}/>
 
             <Route path="/profile" element={isAuthenticated?<UserProfileHome/>:<Navigate to="/login" replace/>}/>
             <Route path="/profile_home" element={isAuthenticated?<UserProfileHome/>:<Navigate to="/login" replace/>}/>
-            <Route path="/profile_billing" element={isAuthenticated?<UserProfileBilling/>:<Navigate to="/login" replace/>}/>
+            <Route path="/profile_wallet" element={isAuthenticated?<UserProfileWallet/>:<Navigate to="/login" replace/>}/>
+            <Route path="/profile_billing" element={<Navigate to="/profile_wallet" replace/>}/>
+            <Route path="/profile_billing_address" element={isAuthenticated?<UserProfileBillingAddress/>:<Navigate to="/login" replace/>}/>
             <Route path="/profile_shipping" element={isAuthenticated?<UserProfileShipping/>:<Navigate to="/login" replace/>}/>
             <Route path="/profile_purchase_history" element={isAuthenticated?<UserProfilePurchaseHistory/>:<Navigate to="/login" replace/>}/>
-            <Route path="/profile_wishlist" element={isAuthenticated?<UserProfileWishlist/>:<Navigate to="/login" replace/>}/>
+            <Route path="/profile_wishlist" element={isAuthenticated?<UserProfileWishlist addToCart={addToCart}/>:<Navigate to="/login" replace/>}/>
             <Route path="/profile_reviews" element={isAuthenticated?<UserProfileReviews/>:<Navigate to="/login" replace/>}/>
         </Routes>
     );

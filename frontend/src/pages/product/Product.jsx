@@ -1,100 +1,172 @@
 import {useAuth} from "../../hooks/auth/useAuth.js";
-import {useParams,useNavigate} from "react-router-dom";
+import {useParams,useNavigate,Link} from "react-router-dom";
 import CustTopbar from "../../components/topbar/CustTopbar";
 import "./Product.css";
 import {useState,useEffect} from "react";
 import {getGameById} from "../../api/games/gameService.js";
 import {useWishlist} from "../../hooks/wishlist/useWishlist.js";
+import {useDialog} from "../../hooks/useDialog.js";
+import {stockStatus} from "../../utils/games.js";
+import GameDetails from "../../components/game-details/GameDetails.jsx";
+import GameCard from "../../components/game-card/GameCard.jsx";
+import ProductReviews from "./ProductReviews.jsx";
 
-function Product({games,addToCart,addToWishlist}){
+//Number of similar games
+const SIMILAR_GAMES=4;
+
+/* Product page */
+function Product({addToCart}){
     const {id}=useParams();
     const navigate=useNavigate();
     const {isAuthenticated,token}=useAuth();
     const {addEntry}=useWishlist();
+    const {showMessage}=useDialog();
 
-    // Find the game using the URL ID.
-    const [game,setGame]=useState(null);
+    const [details,setDetails]=useState(null);
     const [loading,setLoading]=useState(true);
+    const [notFound,setNotFound]=useState(false);
+    const [added,setAdded]=useState(false);
 
-    useEffect(()=>{async function loadGame(){
-        setLoading(true);
+    useEffect(()=>{
+        let ignore=false;
 
+        async function loadGame(){
+            setLoading(true);
+            setNotFound(false);
+            setDetails(null);
+            try{
+                const data=await getGameById(id,token);
+                if(!ignore){
+                    setDetails(data);
+                }
+            }catch(err){
+                console.log(err);
+                if(!ignore){
+                    setNotFound(true);
+                }
+            }
+            if(!ignore){
+                setLoading(false);
+            }
+        }
+        loadGame();
+
+        return ()=>{
+            ignore=true;
+        };
+    },[id,token]);
+
+    //Reload the game after a review so the rating updates
+    async function refreshRating(){
         try{
             const data=await getGameById(id,token);
-            setGame({
-                id:data.catalogId,
-                name:data.gameName,
-                price:Number(data.price),
-                genre:data.genres.map((g)=>g.name).join(", ")
-            });
+            setDetails(data);
         }catch(err){
             console.log(err);
-            setGame(null);
         }
-        setLoading(false);
     }
-    loadGame();
-},[id,token]);
+
+    //Cart only needs the catalog id
+    const game=details?{id:details.catalogId,name:details.gameName,price:Number(details.price)}:null;
+
+    async function handleAddToCart(){
+        const ok=await addToCart(game);
+        if(ok){
+            setAdded(true);
+            setTimeout(()=>setAdded(false),1800);
+        }
+    }
 
     async function handleWishlist(){
-        if(!game){
-            return;
-        }
         const result=await addEntry(game.id);
         if(result){
             navigate("/profile_wishlist");
         }else{
-            alert("Failed to add game to wishlist.");
+            showMessage("Couldn't add to wishlist","Failed to add this game to your wishlist. Please try again.");
         }
     }
-    //Show loading msg;
-    if(loading){
-        return <p>Loading game...</p>;
-    }
-    //Show error if game not found
-    if(!game){
+
+    const backLink=<Link to="/" className="product-back">← Back to catalog</Link>;
+
+    if(notFound){
         return (
             <div className="cust-layout">
                 <CustTopbar/>
-                <h1>Game not found.</h1>
-                <button onClick={()=>navigate("/catalog")}>
-                    Back to Catalog
-                </button>
+                <main className="product-page">
+                    {backLink}
+                    <div className="product-missing">
+                        <h1>Game not found.</h1>
+                        <p>This game may have been removed from the store.</p>
+                    </div>
+                </main>
             </div>
         );
     }
-    
+
+    const stock=stockStatus(details?.quantity);
+    //Only show similar games that are in the catalog
+    const similarGames=(details?.similarGames||[]).filter((g)=>g.catalogId&&g.isActive!==false).slice(0,SIMILAR_GAMES).map((g)=>({
+        id:g.catalogId,
+        name:g.gameName,
+        imageUrl:g.imageUrl,
+        firstReleaseDate:g.firstReleaseDate,
+        averageRating:g.averageRating,
+        price:Number(g.price),
+        quantity:g.quantity
+    }));
+
     return (
-    <div className="cust-layout">
-        <CustTopbar/>
+        <div className="cust-layout">
+            <CustTopbar/>
 
-        <main className="product-page">
-            <h1>{game.name}</h1>
-            <p>Genre: {game.genre}</p>
-            <p>Price: ${game.price.toFixed(2)}</p>
+            <main className="product-page">
+                {backLink}
 
-            {isAuthenticated &&(
-                <>
-                <button onClick={()=>navigate("/product_review",{state:{catalogId:game.id}})}>
-                    Add a Review
-                </button>
-                <button onClick={handleWishlist}>
-                    Add to Wishlist
-                </button>
-                </>
-        )}
+                {loading&&!details?(
+                    <p className="product-loading">Loading game...</p>
+                ):(
+                    <GameDetails game={{name:details.gameName}} details={details} loading={false}>
+                        {/* Price, stock and buttons */}
+                        <div className="product-buy">
+                            <p className="product-price">${game.price.toFixed(2)}</p>
+                            <p className={"product-stock "+stock.level}>
+                                <span className="product-stock-dot" aria-hidden="true"/>
+                                {stock.level==="low"?"Low stock: only "+details.quantity+" left":stock.label}
+                            </p>
 
+                            <div className="product-actions">
+                                <button type="button" className="product-primary" onClick={handleAddToCart} disabled={stock.level==="out"}>
+                                    {stock.level==="out"?"Sold out":added?"Added to cart ✓":"Add to Cart"}
+                                </button>
+                                {isAuthenticated&&(
+                                    <button type="button" className="product-secondary" onClick={handleWishlist}>
+                                        ♡ Add to Wishlist
+                                    </button>
+                                )}
+                            </div>
+                            {added&&<Link to="/shopping_cart" className="product-cart-link">View cart →</Link>}
+                        </div>
+                    </GameDetails>
+                )}
 
-            <button onClick={()=>{addToCart(game);navigate("/shopping_cart");}}>
-                Add to Cart
-            </button>
+                {similarGames.length>0&&(
+                    <section className="product-section">
+                        <h2>You might also like</h2>
+                        <div className="product-similar">
+                            {similarGames.map((g)=><GameCard key={g.id} game={g} addToCart={addToCart}/>)}
+                        </div>
+                    </section>
+                )}
 
-            {/* Return to the Catalog page. */}
-            <button onClick={()=>navigate("/catalog")}>
-                Back to Catalog
-            </button>
-        </main>
-    </div>
-);
+                <ProductReviews
+                    catalogId={id}
+                    averageRating={details?.averageRating}
+                    isAuthenticated={isAuthenticated}
+                    token={token}
+                    onReviewPosted={refreshRating}
+                />
+            </main>
+        </div>
+    );
 }
 export default Product;

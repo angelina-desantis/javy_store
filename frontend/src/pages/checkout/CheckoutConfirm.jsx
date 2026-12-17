@@ -1,50 +1,81 @@
-import {useLocation,useNavigate} from "react-router-dom";
+import {Link,useLocation} from "react-router-dom";
 import "../../index.css";
 import "../../UserLayout.css";
 import "./Checkout.css";
 import CustTopbar from "../../components/topbar/CustTopbar";
+import {igdbImage} from "../../utils/games.js";
 
+function money(value){
+    return "$"+Number(value||0).toFixed(2);
+}
+
+/* Order confirmation page */
 function CheckoutConfirm(){
-    const navigate=useNavigate();
     const location=useLocation();
     const order=location.state?.order;
-    return (
-        <main className="checkout">
-            <div>
+
+    if(!order){
+        return (
+            <div className="cust-layout">
                 <CustTopbar/>
-                {order?(
-                    <div className="checkout-summary">
-                        <h1>Order Submitted Successfully!</h1>
-                        <p>Thank you for shopping at Javy Store!</p>
-                        <h2>Order Summary</h2>
-                        <p>Order ID:{order.orderId}</p>
-
-                        {order.items.map((game)=>(
-                            <div className="checkout-item" key={game.catalogId}>
-                                <p>{game.gameName}</p>
-                                <p>Quantity:{game.quantity}</p>
-                                <p>Subtotal:${Number(game.lineTotal).toFixed(2)}</p>
-                            </div>
-                        ))}
-
-                        {/*Show backend order totals.*/}
-                        <p>Subtotal: ${Number(order.subtotal).toFixed(2)}</p>
-                        <p>Tax: ${(Number(order.total)-Number(order.subtotal)).toFixed(2)}</p>
-                        <h2>Total: ${Number(order.total).toFixed(2)}</h2>
-                        <button type="button" onClick={()=>navigate("/home")}>
-                            Back to Home
-                        </button>
-                    </div>
-                ):(
-                    <div className="text-center">
+                <main className="checkout-page">
+                    <div className="checkout-message">
                         <h1>Order information not found.</h1>
-                        <button type="button" onClick={()=>navigate("/shopping_cart")}>
-                            Return to Shopping Cart
-                        </button>
+                        <p>Your past orders are listed under Purchase History in your profile.</p>
+                        <Link to="/profile_purchase_history" className="checkout-primary">View purchase history</Link>
                     </div>
-                )}
+                </main>
             </div>
-        </main>
+        );
+    }
+
+    const subtotal=Number(order.subtotal);
+    const total=Number(order.total);
+    const taxPercent=order.taxRate!=null?Math.round(Number(order.taxRate)*10000)/100:null;
+
+    return (
+        <div className="cust-layout">
+            <CustTopbar/>
+            <main className="checkout-page">
+                <div className="confirm-card">
+                    <div className="confirm-top">
+                        <div className="confirm-check" aria-hidden="true">✓</div>
+                        <h1>Thank you for your order!</h1>
+                        <p>Order <span className="confirm-order-number">#{String(order.orderId).slice(0,8).toUpperCase()}</span> has been placed.</p>
+                    </div>
+
+                    <ul className="checkout-items">
+                        {(order.items||[]).map((game)=>{
+                            const cover=igdbImage(game.imageUrl,"t_cover_big");
+                            return (
+                                <li key={game.catalogId}>
+                                    {cover?<img src={cover} alt=""/>:<span className="checkout-item-nocover"/>}
+                                    <span className="checkout-item-info">
+                                        <span className="checkout-item-name">{game.gameName}</span>
+                                        <span className="checkout-item-qty">Qty {game.quantity} × {money(game.unitPrice)}</span>
+                                    </span>
+                                    <span className="checkout-item-total">{money(game.lineTotal)}</span>
+                                </li>
+                            );
+                        })}
+                    </ul>
+
+                    <dl>
+                        <dt>Subtotal</dt>
+                        <dd>{money(subtotal)}</dd>
+                        <dt>Tax{taxPercent!==null?" ("+taxPercent+"%)":""}</dt>
+                        <dd>{money(total-subtotal)}</dd>
+                        <dt className="checkout-total">Total</dt>
+                        <dd className="checkout-total">{money(total)}</dd>
+                    </dl>
+
+                    <div className="confirm-actions">
+                        <Link to="/profile_purchase_history" className="confirm-secondary">View my orders</Link>
+                        <Link to="/" className="checkout-primary">Continue shopping</Link>
+                    </div>
+                </div>
+            </main>
+        </div>
     );
 }
 

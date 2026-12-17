@@ -3,12 +3,14 @@ import "./CustomerDetails.css";
 import {useState,useEffect} from "react";
 import authClient from "../../../api/auth/authClient.js";
 import {useLocalStorage} from "../../../hooks/useLocalStorage.js";
+import {useModal} from "../../../hooks/useModal.jsx";
+import OrderTable from "../../../components/orders/OrderTable.jsx";
 
-function CustomerDetails({customer,onBack,onSave,onViewAddresses}){
+function CustomerDetails({customer,onBack,onSave,onViewAddresses,onViewOrder}){
   const [editing,setEditing]=useState(false);
   const [name,setName]=useState(customer.name);
-  const [email,setEmail]=useState(customer.email);
   const [token]=useLocalStorage("token",null);
+  const {modal,showMessage}=useModal();
 
   //Store real customer orders
   const [history,setHistory]=useState([]);
@@ -45,14 +47,8 @@ function CustomerDetails({customer,onBack,onSave,onViewAddresses}){
         page++;
       }while(allOrders.length<total&&received>0);
 
-        const orderList=allOrders.map((order)=>({
-          id:order.orderId,
-          date:new Date(order.date).toLocaleDateString(),
-          total:Number(order.total),
-          status:order.shippingStatus
-        }));
-
-        setHistory(orderList);
+        //Newest first
+        setHistory(allOrders.slice().sort((a,b)=>new Date(b.date)-new Date(a.date)));
       }catch(err){
         console.log(err);
         setError(err.response?.data?.message || "Failed to load orders.");
@@ -66,7 +62,7 @@ function CustomerDetails({customer,onBack,onSave,onViewAddresses}){
     //handle change n save customers name
     async function handleSave(){
     if(!name.trim()){
-      alert("Please enter a name.");
+      showMessage("Missing name","Please enter a name.");
       return;
     }
     const success=await onSave({...customer,name:name.trim()});
@@ -84,10 +80,13 @@ function CustomerDetails({customer,onBack,onSave,onViewAddresses}){
   }
   return (
     <main className="customer-details">
-      <div className="customers-header">
+      <div className="customers-header admin-header-with-back">
         <h1>Customer Details</h1>
-        <p>View customer information and purchase history.</p>
-        <button type="button" onClick={onBack}>← Back</button>
+        <div className="admin-customer-identity">
+          <span className="admin-customer-name">{customer.name}</span>
+          <span className="admin-customer-email">{customer.email}</span>
+        </div>
+        <button type="button" className="admin-back-button" onClick={onBack}>← Back</button>
       </div>
 
       <div className="customer-info">
@@ -99,7 +98,7 @@ function CustomerDetails({customer,onBack,onSave,onViewAddresses}){
             <input type="text" value={name} onChange={(e)=>setName(e.target.value)}/>
 
             <label>Email</label>
-            <input type="email" value={email} disabled/>
+            <input type="email" value={customer.email} disabled/>
 
             <div className="customer-edit-buttons">
               <button type="button" onClick={()=>{
@@ -139,32 +138,14 @@ function CustomerDetails({customer,onBack,onSave,onViewAddresses}){
 
         {!loading && error==="" &&(
           <>
-            <table className="customers-table">
-              <thead>
-                <tr>
-                  <th>Order ID</th>
-                  <th>Date</th>
-                  <th>Total</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {history.map((order)=>(
-                  <tr key={order.id}>
-                    <td>#{order.id}</td>
-                    <td>{order.date}</td>
-                    <td>${order.total.toFixed(2)}</td>
-                    <td>{order.status}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <OrderTable orders={history} showShipTo onView={onViewOrder}/>
 
             {history.length===0&&<p>No orders found.</p>}
           </>
         )}
       </div>
+
+      {modal}
     </main>
   );
 }

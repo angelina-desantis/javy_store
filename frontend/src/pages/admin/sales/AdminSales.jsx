@@ -1,74 +1,112 @@
 import {useState,useEffect} from "react";
 import "./AdminSales.css";
+import OrderTable from "../../../components/orders/OrderTable.jsx";
 import authClient from "../../../api/auth/authClient.js";
 import {useLocalStorage} from "../../../hooks/useLocalStorage.js";
 
-function AdminSales({games,onViewOrder}){
-  const [search,setSearch]=useState("");
+//Orders per page
+const ORDERS_PER_PAGE=15;
+
+function AdminSales({games,customers,onViewOrder}){
+  const [customer,setCustomer]=useState("");
+  const [product,setProduct]=useState("");
   const [date,setDate]=useState("");
+  const [page,setPage]=useState(0);
   const [orders,setOrders]=useState([]);
+  const [totalPages,setTotalPages]=useState(0);
+  const [totalOrders,setTotalOrders]=useState(0);
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState("");
   const [token]=useLocalStorage("token",null);
-  const [product,setProduct]=useState("");
-  //Load all customer orders from backend
-  useEffect(()=>{async function loadOrders(){
+
+  //Load one page of orders with the filters
+  useEffect(()=>{
+    //Ignore old responses
+    let ignore=false;
+
+    async function loadOrders(){
       if(!token){
         setError("Please log in with an admin account.");
         setLoading(false);
         return;
       }
       setLoading(true);
+
+      //Backend filters by customer or game, not both
+      let url="orders/admin";
+      if(customer!==""){
+        url="orders/admin/user/"+customer;
+      }else if(product!==""){
+        url="orders/admin/catalog/"+product;
+      }
+
+      //Dates are in store time
+      const params={page:page,size:ORDERS_PER_PAGE};
+      if(date!==""){
+        params.from=date;
+        params.to=date;
+      }
+
       try{
-        let allOrders=[];
-        let page=0;
-        let total=0;
-        let received=0;
-        // Get all pages of orders.
-        do{
-          let url="orders/admin";
-          if(product!==""){
-            url="orders/admin/catalog/"+product;
-          }
+        const res=await authClient.get(url,{
+          params:params,
+          headers:{Authorization:`Bearer ${token}`}
+        });
+        if(ignore){
+          return;
+        }
 
-          const res=await authClient.get(url,{
-            params:{page:page,size:100},
-            headers:{Authorization:`Bearer ${token}`}
-          });
-
-          const data=res.data.data;
-          received=data.content.length;
-          allOrders=allOrders.concat(data.content);
-          total=data.totalElements;
-          page++;
-        }while(allOrders.length<total&&received>0);
-
-        const orderList=allOrders.map((order)=>({
-          id:order.orderId,
-          customer:order.customerFirstName+" "+order.customerLastName,
-          total:Number(order.total),
-          date:order.date.slice(0,10),
-          status:order.shippingStatus
-        }));
-        setOrders(orderList);
+        const data=res.data.data;
+        setOrders(data.content);
+        setTotalPages(data.totalPages);
+        setTotalOrders(data.totalElements);
         setError("");
       }catch(err){
+        if(ignore){
+          return;
+        }
         console.log(err);
+        setOrders([]);
+        setTotalPages(0);
+        setTotalOrders(0);
         setError(err.response?.data?.message||"Failed to load orders.");
       }
       setLoading(false);
     }
     loadOrders();
-  },[token,product]);
 
-  //Filter orders by customer name ID or date
-  const filtered=orders.filter((order)=>{
-    const matchSearch=order.customer.toLowerCase().includes(search.toLowerCase())||
-      String(order.id).toLowerCase().includes(search.toLowerCase());
-    const matchDate=date===""||order.date===date;
+    return ()=>{
+      ignore=true;
+    };
+  },[token,customer,product,date,page]);
 
-    return matchSearch&&matchDate;
-  });
+  //Go back to page 1 when a filter changes
+  function changeCustomer(value){
+    setCustomer(value);
+    if(value!==""){
+      setProduct("");
+    }
+    setPage(0);
+  }
+
+  function changeProduct(value){
+    setProduct(value);
+    if(value!==""){
+      setCustomer("");
+    }
+    setPage(0);
+  }
+
+  function changeDate(value){
+    setDate(value);
+    setPage(0);
+  }
+
+  //Sort customers by name
+  const customerOptions=customers.slice().sort((a,b)=>a.name.localeCompare(b.name));
+
+  const firstShown=page*ORDERS_PER_PAGE+1;
+  const lastShown=page*ORDERS_PER_PAGE+orders.length;
 
   return (
     <main className="admin-sales">
@@ -81,9 +119,16 @@ function AdminSales({games,onViewOrder}){
         <h2>All Orders</h2>
 
         <div className="sales-filters">
-          <input type="text" placeholder="Search customer or order ID..." value={search} onChange={(e)=>setSearch(e.target.value)}/>
+          <select value={customer} onChange={(e)=>changeCustomer(e.target.value)}>
+            <option value="">All Customers</option>
+            {customerOptions.map((c)=>(
+              <option key={c.id} value={c.id}>
+                {c.name} ({c.email})
+              </option>
+            ))}
+          </select>
 
-          <select value={product} onChange={(e)=>setProduct(e.target.value)}>
+          <select value={product} onChange={(e)=>changeProduct(e.target.value)}>
             <option value="">All Games</option>
               {games.map((game)=>(
             <option key={game.id} value={game.id}>
@@ -92,48 +137,36 @@ function AdminSales({games,onViewOrder}){
           ))}
           </select>
 
-          <input type="date" value={date} onChange={(e)=>setDate(e.target.value)}/>
-          <button type="button" onClick={()=>setDate("")}>
+          <input type="date" value={date} onChange={(e)=>changeDate(e.target.value)}/>
+          <button type="button" onClick={()=>changeDate("")}>
             Clear Date
           </button>
         </div>
+        <p className="sales-filter-note">Filter by a customer or a game (not both), plus a date.</p>
 
         {loading&&<p>Loading orders...</p>}
         {error!==""&&<p>{error}</p>}
         {!loading&&error===""&&(
           <>
-            <table className="sales-table">
-              <thead>
-                <tr>
-                  <th>Order ID</th>
-                  <th>Customer</th>
-                  <th>Total</th>
-                  <th>Date</th>
-                  <th>Status</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
+            <OrderTable orders={orders} showCustomer onView={onViewOrder}/>
 
-              <tbody>
-                {filtered.map((order)=>(
-                  <tr key={order.id}>
-                    <td>#{order.id}</td>
-                    <td>{order.customer}</td>
-                    <td>${order.total.toFixed(2)}</td>
-                    <td>{order.date}</td>
-                    <td>{order.status}</td>
-                    <td>
-                      <button type="button" className="view-order" onClick={()=>onViewOrder(order)}>
-                        View Details
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-
-            {filtered.length===0&&<p>No orders found.</p>}
+            {orders.length===0&&<p>No orders found.</p>}
           </>
+        )}
+
+        {error===""&&totalPages>1&&(
+          <div className="sales-pagination">
+            <button type="button" onClick={()=>setPage(page-1)} disabled={loading||page===0}>
+              Previous
+            </button>
+            <span>
+              Page {page+1} of {totalPages}
+              {orders.length>0&&<> · showing {firstShown}–{lastShown} of {totalOrders}</>}
+            </span>
+            <button type="button" onClick={()=>setPage(page+1)} disabled={loading||page>=totalPages-1}>
+              Next
+            </button>
+          </div>
         )}
       </div>
     </main>

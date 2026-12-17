@@ -3,6 +3,7 @@ package com.javy.backend.catalog_service.service;
 import com.javy.backend.catalog_service.dto.request.CreateCatalogRequest;
 import com.javy.backend.catalog_service.dto.request.UpdateCatalogRequest;
 import com.javy.backend.catalog_service.dto.response.CatalogDetailResponse;
+import com.javy.backend.catalog_service.dto.response.CatalogFilterOptionsResponse;
 import com.javy.backend.catalog_service.dto.response.CatalogResponse;
 import com.javy.backend.catalog_service.model.Catalog;
 import com.javy.backend.catalog_service.repository.CatalogRepository;
@@ -368,5 +369,22 @@ public class CatalogService {
     private Catalog getCatalog(UUID catalogId) {
         return catalogRepository.findById(catalogId)
                 .orElseThrow(() -> new NotFoundException("Catalog product not found."));
+    }
+
+    /**
+     * Retrieves the genres, platforms, themes and price range of catalog products.
+     *
+     * @param activeOnly true for customers (active products only), false for admins (all products)
+     * @return the catalog's filter options
+     */
+    @Transactional(readOnly = true)
+    public CatalogFilterOptionsResponse getFilterOptions(boolean activeOnly) {
+        return new CatalogFilterOptionsResponse(
+                catalogRepository.findGenreNames(activeOnly),
+                catalogRepository.findPlatformNames(activeOnly),
+                catalogRepository.findThemeNames(activeOnly),
+                catalogRepository.findMinPrice(activeOnly),
+                catalogRepository.findMaxPrice(activeOnly)
+        );
     }
 }

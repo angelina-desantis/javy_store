@@ -1,6 +1,13 @@
 .admin-sidebar {
   width: 280px;
-  min-height: 100vh;
+  /* Keep the sidebar in view when scrolling */
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
   flex-shrink: 0;
   background: var(--bg-sidebar);
   padding: 40px 20px;
@@ -40,4 +47,83 @@
 .admin-nav button.active{
   background:var(--accent);
   color:var(--bg);
+}
+/* Profile and logout at the bottom */
+
+.admin-sidebar-footer{
+  margin-top:auto;
+  padding-top:20px;
+  border-top:1px solid rgba(255,255,255,0.08);
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.admin-profile-button{
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:2px;
+  padding:10px 15px;
+  border:none;
+  border-radius:8px;
+  background:none;
+  font-family:inherit;
+  text-align:left;
+  cursor:pointer;
+}
+
+.admin-profile-button:hover{
+  background:var(--button-secondary);
+}
+
+/* Same highlight as the nav */
+.admin-profile-button.active{
+  background:var(--accent);
+}
+
+.admin-profile-label{
+  color:var(--text);
+  font-size:20px;
+}
+
+.admin-profile-name{
+  max-width:100%;
+  color:var(--text);
+  font-size:13px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.admin-profile-button.active .admin-profile-label,
+.admin-profile-button.active .admin-profile-name{
+  color:var(--bg);
+}
+
+.admin-logout-button{
+  width:40px;
+  height:40px;
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:none;
+  border-radius:8px;
+  background:none;
+  color:var(--text);
+  cursor:pointer;
+}
+
+.admin-logout-button:hover{
+  background:var(--button-secondary);
+  color:var(--text-h);
+}
+
+.admin-profile-button:focus-visible,
+.admin-logout-button:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:2px;
 }

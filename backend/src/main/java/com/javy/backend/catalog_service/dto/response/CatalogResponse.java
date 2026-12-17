@@ -4,6 +4,7 @@ import com.javy.backend.catalog_service.model.Catalog;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.UUID;
 
 /**
@@ -15,6 +16,7 @@ import java.util.UUID;
  * @param slug URL-friendly identifier of the game
  * @param summary description of the game
  * @param imageUrl URL of the game's cover image
+ * @param firstReleaseDate when the game was first released, or null if unknown
  * @param price current selling price
  * @param quantity current stock amount
  * @param averageRating average customer rating
@@ -40,6 +42,9 @@ public record CatalogResponse(
 
         @Schema(description = "URL of the game's cover image.")
         String imageUrl,
+
+        @Schema(description = "When the game was first released, or null if unknown.", example = "2017-03-03T00:00:00Z")
+        Instant firstReleaseDate,
 
         @Schema(description = "Current selling price.")
         BigDecimal price,
@@ -82,6 +87,7 @@ public record CatalogResponse(
                 game.getSlug(),
                 game.getSummary(),
                 game.getImageUrl(),
+                game.getFirstReleaseDate(),
                 catalog.getPrice(),
                 catalog.getQuantity(),
                 averageRating,

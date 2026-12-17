@@ -1,5 +1,4 @@
-/* Decode the payload of a JWT without verifying its signature.
-   Returns null if the token is not a well-formed JWT. */
+/* Decode the token */
 export function decodeJwtPayload(token){
     if(typeof token!=="string"){
         return null;
@@ -9,7 +8,7 @@ export function decodeJwtPayload(token){
         return null;
     }
     try{
-        // JWTs use base64url; convert to standard base64 before decoding.
+        //Convert base64url to base64
         const base64=parts[1].replace(/-/g,"+").replace(/_/g,"/");
         const padded=base64.padEnd(base64.length+(4-base64.length%4)%4,"=");
         return JSON.parse(atob(padded));
@@ -18,8 +17,7 @@ export function decodeJwtPayload(token){
     }
 }
 
-/* True if the token is missing, malformed, or past its "exp" time.
-   The backend still verifies the signature; this only avoids sending a token we know is dead. */
+/* Check if the token is expired */
 export function isTokenExpired(token){
     const payload=decodeJwtPayload(token);
     if(!payload||typeof payload.exp!=="number"){
