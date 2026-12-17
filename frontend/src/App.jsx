@@ -12,8 +12,7 @@ import RegistrationBillingInfo from "./pages/registration/RegistrationBillingInf
 import RegistrationShippingInfo from "./pages/registration/RegistrationShippingInfo";
 import ShoppingCart from "./pages/shopping-cart/ShoppingCart";
 import Product from "./pages/product/Product";
-import CheckoutBilling from "./pages/checkout/CheckoutBilling";
-import CheckoutShipping from "./pages/checkout/CheckoutShipping";
+import Checkout from "./pages/checkout/Checkout";
 import CheckoutConfirm from "./pages/checkout/CheckoutConfirm";
 import UserProfileWallet from "./pages/user-profile/UserProfileWallet";
 import UserProfileBillingAddress from "./pages/user-profile/UserProfileBillingAddress";
@@ -31,17 +30,24 @@ function App(){
     const {showMessage}=useDialog();
     const {isAuthenticated,token}=useAuth();
     const [cart,setCart]=useState([]);
+    // The backend's tax rate (e.g. 0.13), for the cart and checkout summaries.
+    const [taxRate,setTaxRate]=useState(null);
     const [guestCartId,setGuestCartId]=useLocalStorage("guest_cart_id",null);
 
+    //Keep the cart from a backend cart response
     function updateCartList(data){
         const games=data.items.map((item)=>({
             id:item.catalogId,
             name:item.gameName,
+            imageUrl:item.imageUrl,
             price:Number(item.unitPrice),
             quantity:item.quantity
         }));
 
         setCart(games);
+        if(data.taxRate!==null&&data.taxRate!==undefined){
+            setTaxRate(Number(data.taxRate));
+        }
     }
 
     //Load cart from backend
@@ -86,7 +92,7 @@ function App(){
             <Route path="/" element={<Catalog addToCart={addToCart}/>}/>
             <Route path="/home" element={<Navigate to="/" replace/>}/>
             <Route path="/catalog" element={<Navigate to="/" replace/>}/>
-            <Route path="/shopping_cart" element={<ShoppingCart cart={cart} setCart={setCart}/>}/>
+            <Route path="/shopping_cart" element={<ShoppingCart cart={cart} taxRate={taxRate} onCartChange={updateCartList}/>}/>
 
             <Route path="/login" element={<Login/>}/>
             <Route path="/registration" element={<Registration/>}/>
@@ -98,9 +104,10 @@ function App(){
             {/* Reviews are now written on the product page itself */}
             <Route path="/product_review" element={<Navigate to="/" replace/>}/>
 
-            <Route path="/checkout" element={<h1>Checkout Page</h1>}/>
-            <Route path="/checkout/billing" element={<CheckoutBilling/>}/>
-            <Route path="/checkout/shipping" element={<CheckoutShipping setCart={setCart}/>}/>
+            {/* Checkout is one page; the old step-by-step addresses lead there */}
+            <Route path="/checkout" element={<Checkout cart={cart} taxRate={taxRate} setCart={setCart}/>}/>
+            <Route path="/checkout/billing" element={<Navigate to="/checkout" replace/>}/>
+            <Route path="/checkout/shipping" element={<Navigate to="/checkout" replace/>}/>
             <Route path="/checkout/confirmation" element={<CheckoutConfirm/>}/>
 
             <Route path="/edit_game" element={<h1>Edit Game Page</h1>}/>

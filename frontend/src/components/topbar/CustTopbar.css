@@ -1,43 +1,87 @@
 .cust-topbar {
     width: 100%;
-    min-height: 80px;
+    min-height: 72px;
     flex-shrink: 0;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-
+    gap: 12px;
     background: var(--bg-sidebar);
-    padding: 15px 30px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    padding: 12px 30px;
     box-sizing: border-box;
 }
 
+/* Logo in the heading colour, with the accent on hover (no default link blue/underline) */
 .page-logo {
     color: var(--text-h);
-    font-size: 28px;
-    margin: 0;
+    font-size: 26px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.page-logo:hover {
+    color: var(--accent);
 }
 
 .page-nav {
     display: flex;
-    flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 16px;
+    gap: 6px;
 }
 
-.page-nav a {
+.page-nav a,
+.page-nav-logout {
     color: var(--text);
     text-decoration: none;
-    font-size: 20px;
-    padding: 14px 15px;
+    font-family: inherit;
+    font-size: 17px;
+    padding: 10px 16px;
     border-radius: 8px;
     cursor: pointer;
 }
 
 .page-nav a:hover {
     background: var(--button-secondary);
+    color: var(--text-h);
 }
 
-.page-nav a:active {
+/* The tab for the current page */
+.page-nav a.active {
     background: var(--accent);
     color: var(--bg);
+    font-weight: 600;
+}
+
+.page-nav a:focus-visible,
+.page-nav-logout:focus-visible,
+.page-logo:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* Logout is an action, not a page: an outlined button set slightly apart */
+.page-nav-logout {
+    margin-left: 6px;
+    background: none;
+    border: 1px solid var(--border);
+}
+
+.page-nav-logout:hover {
+    border-color: var(--text);
+    color: var(--text-h);
+}
+
+@media (max-width: 640px) {
+    .cust-topbar {
+        padding: 12px 16px;
+    }
+
+    .page-nav a,
+    .page-nav-logout {
+        font-size: 15px;
+        padding: 8px 12px;
+    }
 }
