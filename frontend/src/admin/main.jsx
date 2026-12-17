@@ -95,8 +95,7 @@ function AdminApp(){
         const customerList=allUsers.filter((user)=>user.role==="CUSTOMER").map((user)=>({
             id:user.id,
             name:user.firstName+" "+user.lastName,
-            email:user.email,
-            orders:"—"
+            email:user.email
           }));
         setCustomers(customerList);
       }catch(err){

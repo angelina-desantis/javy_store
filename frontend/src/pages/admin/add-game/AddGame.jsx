@@ -40,12 +40,12 @@ function AddGame({onBack,onSave}){
 
   return (
     <main className="add-game">
-      <div className="add-game-header">
+      <div className="add-game-header admin-header-with-back">
         <div>
           <h1>Add New Game</h1>
           <p>Add an existing game to your store catalog.</p>
         </div>
-        <button type="button" onClick={onBack}>← Back</button>
+        <button type="button" className="admin-back-button" onClick={onBack}>← Back</button>
       </div>
 
       <div className="add-game-form">

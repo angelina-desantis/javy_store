@@ -22,15 +22,6 @@
   margin-top:10px;
 }
 
-.edit-game-header button{
-  background:var(--button-secondary);
-  color:var(--text-h);
-  border:none;
-  border-radius:8px;
-  padding:12px 20px;
-  cursor:pointer;
-}
-
 .edit-game-form{
   background:var(--bg-card);
   padding:30px;

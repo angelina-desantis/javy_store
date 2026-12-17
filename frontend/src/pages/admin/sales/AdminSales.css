@@ -89,11 +89,6 @@
   cursor:pointer;
 }
 
-/* Order details page: space between the title and the Back button */
-.order-details .sales-header button{
-  margin-top:16px;
-}
-
 /* Order details page: space between the order information and the Purchased Games heading */
 .order-details .order-items-title{
   margin-top:40px;

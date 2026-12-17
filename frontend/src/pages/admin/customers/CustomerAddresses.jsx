@@ -2,6 +2,7 @@ import {useState,useEffect} from "react";
 import "./CustomerDetails.css";
 import authClient from "../../../api/auth/authClient.js";
 import {useLocalStorage} from "../../../hooks/useLocalStorage.js";
+import {useModal} from "../../../hooks/useModal.jsx";
 function CustomerAddresses({customer,onBack}){
   const [token]=useLocalStorage("token",null);
   const [shipping,setShipping]=useState([]);
@@ -11,6 +12,7 @@ function CustomerAddresses({customer,onBack}){
   const [editingType,setEditingType]=useState("");
   const [editingId,setEditingId]=useState(null);
   const [saving,setSaving]=useState(false);
+  const {modal,showMessage,confirm}=useModal();
 
   const [form,setForm]=useState({
     street:"",
@@ -95,7 +97,7 @@ function CustomerAddresses({customer,onBack}){
     };
 
     if(!data.street||!data.city||!data.province||!data.country||!data.postalCode){
-      alert("Please fill in all address fields.");
+      showMessage("Missing information","Please fill in all address fields.");
       return;
     }
     setSaving(true);
@@ -121,17 +123,22 @@ function CustomerAddresses({customer,onBack}){
         }
         setEditingType("");
         setEditingId(null);
-        alert("Address saved successfully.");
+        showMessage("Address saved","The address was saved successfully.");
       }
     }catch(err){
       console.log(err);
-      alert(err.response?.data?.message||"Failed to save address.");
+      showMessage("Couldn't save address",err.response?.data?.message||"Failed to save address.");
     }
     setSaving(false);
   }
   //Delete an address
   async function deleteAddress(type,addressId){
-    if(!window.confirm("Delete this address?")){
+    const confirmed=await confirm({
+      title:"Delete address?",
+      message:"This address will be removed from the customer's account.",
+      confirmLabel:"Delete"
+    });
+    if(!confirmed){
       return;
     }
     try{
@@ -151,19 +158,22 @@ function CustomerAddresses({customer,onBack}){
         setEditingType("");
         setEditingId(null);
       }
-      alert("Address deleted successfully.");
+      showMessage("Address deleted","The address was deleted successfully.");
     }catch(err){
       console.log(err);
-      alert(err.response?.data?.message||"Failed to delete address.");
+      showMessage("Couldn't delete address",err.response?.data?.message||"Failed to delete address.");
     }
   }
 
   return (
     <main className="customer-addresses">
-      <div className="addresses-header">
+      <div className="customers-header addresses-header admin-header-with-back">
         <h1>Customer Addresses</h1>
-        <p>{customer.name}</p>
-        <button type="button" className="customer-edit-btn" onClick={onBack}>Back</button>
+        <div className="admin-customer-identity">
+          <span className="admin-customer-name">{customer.name}</span>
+          <span className="admin-customer-email">{customer.email}</span>
+        </div>
+        <button type="button" className="admin-back-button" onClick={onBack}>← Back</button>
       </div>
 
       {loading&&<p>Loading addresses...</p>}
@@ -176,21 +186,25 @@ function CustomerAddresses({customer,onBack}){
 
             {shipping.length===0&&<p>No shipping addresses found.</p>}
 
+            <div className="address-list">
             {shipping.map((address)=>(
               <div className="address-item" key={address.id}>
-                <p>{address.street}</p>
+                <p className="address-street">{address.street}</p>
                 <p>{address.city}, {address.province}, {address.postalCode}</p>
                 <p>{address.country}</p>
-                {address.isDefault&&<p>Default Address</p>}
+                {address.isDefault&&<span className="address-default">Default Address</span>}
 
-                <button type="button" className="customer-edit-btn" onClick={()=>openForm("shipping-addresses",address)}>
-                  Edit
-                </button>
-                <button type="button" className="customer-edit-btn" onClick={()=>deleteAddress("shipping-addresses",address.id)}>
-                  Delete
-                </button>
+                <div className="address-actions">
+                  <button type="button" onClick={()=>openForm("shipping-addresses",address)}>
+                    Edit
+                  </button>
+                  <button type="button" onClick={()=>deleteAddress("shipping-addresses",address.id)}>
+                    Delete
+                  </button>
+                </div>
               </div>
             ))}
+            </div>
 
             {shipping.length<3&&(
               <button type="button" className="customer-edit-btn" onClick={()=>openForm("shipping-addresses")}>
@@ -202,22 +216,25 @@ function CustomerAddresses({customer,onBack}){
           <div className="addresses-box">
             <h2>Billing Addresses</h2>
             {billing.length===0&&<p>No billing addresses found.</p>}
+            <div className="address-list">
             {billing.map((address)=>(
               <div className="address-item" key={address.id}>
-                <p>{address.street}</p>
+                <p className="address-street">{address.street}</p>
                 <p>{address.city}, {address.province}, {address.postalCode}</p>
                 <p>{address.country}</p>
-                {address.isDefault&&<p>Default Address</p>}
+                {address.isDefault&&<span className="address-default">Default Address</span>}
 
-                <button type="button"  className="customer-edit-btn" onClick={()=>openForm("billing-addresses",address)}>
-                  Edit
-                </button>
-
-                <button type="button"  className="customer-edit-btn" onClick={()=>deleteAddress("billing-addresses",address.id)}>
-                  Delete
-                </button>
+                <div className="address-actions">
+                  <button type="button" onClick={()=>openForm("billing-addresses",address)}>
+                    Edit
+                  </button>
+                  <button type="button" onClick={()=>deleteAddress("billing-addresses",address.id)}>
+                    Delete
+                  </button>
+                </div>
               </div>
             ))}
+            </div>
             {billing.length<3&&(
               <button type="button"  className="customer-edit-btn" onClick={()=>openForm("billing-addresses")}>
                 Add Billing Address
@@ -236,13 +253,13 @@ function CustomerAddresses({customer,onBack}){
                 <input name="country" placeholder="Country" value={form.country} maxLength={50} required onChange={changeField}/>
                 <input name="postalCode" placeholder="Postal Code" value={form.postalCode} maxLength={10} required onChange={changeField}/>
 
-                <div>
-                  <button type="submit" className="customer-edit-btn" disabled={saving}>
-                    {saving?"Saving...":"Save"}
+                <div className="customer-edit-buttons">
+                  <button type="button" onClick={()=>setEditingType("")}>
+                    Cancel
                   </button>
 
-                  <button type="button" className="customer-edit-btn" onClick={()=>setEditingType("")}>
-                    Cancel
+                  <button type="submit" disabled={saving}>
+                    {saving?"Saving...":"Save"}
                   </button>
                 </div>
               </form>
@@ -250,6 +267,8 @@ function CustomerAddresses({customer,onBack}){
           )}
         </>
       )}
+
+      {modal}
     </main>
   );
 }

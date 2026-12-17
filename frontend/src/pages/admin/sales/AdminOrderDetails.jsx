@@ -27,9 +27,9 @@ function AdminOrderDetails({order,token,onBack}){
 
   return (
     <main className="admin-sales order-details">
-      <div className="sales-header">
+      <div className="sales-header admin-header-with-back">
         <h1>Order Details</h1>
-        <button type="button" onClick={onBack}>← Back</button>
+        <button type="button" className="admin-back-button" onClick={onBack}>← Back</button>
       </div>
 
       {loading&&<p>Loading order details...</p>}

@@ -33,12 +33,12 @@ function EditGame({game,onBack,onSave}){
 
   return (
     <main className="edit-game-page">
-      <div className="edit-game-header">
+      <div className="edit-game-header admin-header-with-back">
         <div>
           <h1>Edit Game</h1>
           <p>Update game price, stock and status.</p>
         </div>
-        <button type="button" onClick={onBack}>← Back</button>
+        <button type="button" className="admin-back-button" onClick={onBack}>← Back</button>
       </div>
 
       <div className="edit-game-form">

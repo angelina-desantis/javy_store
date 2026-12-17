@@ -84,10 +84,13 @@ function CustomerDetails({customer,onBack,onSave,onViewAddresses}){
   }
   return (
     <main className="customer-details">
-      <div className="customers-header">
+      <div className="customers-header admin-header-with-back">
         <h1>Customer Details</h1>
-        <p>View customer information and purchase history.</p>
-        <button type="button" onClick={onBack}>← Back</button>
+        <div className="admin-customer-identity">
+          <span className="admin-customer-name">{customer.name}</span>
+          <span className="admin-customer-email">{customer.email}</span>
+        </div>
+        <button type="button" className="admin-back-button" onClick={onBack}>← Back</button>
       </div>
 
       <div className="customer-info">

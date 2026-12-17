@@ -24,16 +24,6 @@
   color: var(--text);
 }
 
-.add-game-header button {
-  background: var(--button-secondary);
-  color: var(--text-h);
-  border: none;
-  border-radius: 6px;
-  padding: 11px 18px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
 .add-game-form {
   background: var(--bg-card);
   padding: 28px;
