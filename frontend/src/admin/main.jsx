@@ -221,7 +221,7 @@ async function updateGame(updatedGame){
       {page==="games"&& (
         <>
           {error!=="" && <p>{error}</p>}
-          <AdminGames games={games} onAddGame={()=>setPage("add")} onEditGame={editGame}/>
+          <AdminGames onAddGame={()=>setPage("add")} onEditGame={editGame}/>
         </>
       )}
 

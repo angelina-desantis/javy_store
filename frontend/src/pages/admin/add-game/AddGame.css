@@ -96,3 +96,126 @@
     padding: 20px;
   }
 }
+/* ---------- Game picker (choose a game that is not in the catalog yet) ---------- */
+
+.game-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.game-picker-message {
+  margin: 4px 0;
+  color: var(--text);
+  font-size: 15px;
+}
+
+.game-picker-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+}
+
+/* Dim the old results while the next page or search is loading */
+.game-picker-list.loading {
+  opacity: 0.5;
+}
+
+.game-picker-list button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-h);
+  text-align: left;
+  cursor: pointer;
+}
+
+.game-picker-list button:hover,
+.game-picker-list button:focus-visible {
+  border-color: var(--accent);
+}
+
+.game-picker-list img,
+.game-picker-noimage {
+  width: 40px;
+  height: 54px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 4px;
+  background: var(--bg-card);
+}
+
+.game-picker-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.game-picker-name {
+  color: var(--text-h);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.game-picker-meta {
+  color: var(--text);
+  font-size: 13px;
+}
+
+.game-picker-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.game-picker-pagination button,
+.game-picker-change {
+  background: var(--button-secondary);
+  color: var(--text-h);
+  border: none;
+  border-radius: 6px;
+  padding: 9px 16px;
+  cursor: pointer;
+}
+
+.game-picker-pagination button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* The chosen game, with a button to pick a different one */
+.game-picker-selected {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  background: var(--bg-input);
+  border: 1px solid var(--accent-border);
+  border-radius: 8px;
+}
+
+.game-picker-selected img {
+  width: 54px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.game-picker-selected .game-picker-name {
+  font-size: 17px;
+}
+
+.game-picker-change {
+  margin-left: auto;
+}

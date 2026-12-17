@@ -2,9 +2,11 @@
 import {useState} from "react";
 import "./AddGame.css";
 import {useModal} from "../../../hooks/useModal.jsx";
+import GamePicker from "./GamePicker.jsx";
 
 function AddGame({onBack,onSave}){
-  const [gameId,setGameId]=useState("");
+  // The game chosen from the library (not in the catalog yet), or null.
+  const [selectedGame,setSelectedGame]=useState(null);
   const [price,setPrice]=useState("");
   const [stock,setStock]=useState("");
   const [isActive,setIsActive]=useState(true);
@@ -12,12 +14,12 @@ function AddGame({onBack,onSave}){
 
   function handleSave(){
     //check if input is valid
-    if(gameId.trim()==="" || price==="" || stock===""){
-      showMessage("Missing information","Please fill in the required fields.");
+    if(!selectedGame){
+      showMessage("No game selected","Please choose the game to add.");
       return;
     }
-    if(gameId.trim().length!==36){
-      showMessage("Invalid Game ID","Please enter a valid Game ID.");
+    if(price==="" || stock===""){
+      showMessage("Missing information","Please fill in the required fields.");
       return;
     }
 
@@ -33,7 +35,7 @@ function AddGame({onBack,onSave}){
 
     //Send only fields supported by backend.
     onSave({
-      gameId:gameId.trim(),
+      gameId:selectedGame.id,
       price:Number(price),
       quantity:Number(stock),
       isActive:isActive
@@ -53,9 +55,9 @@ function AddGame({onBack,onSave}){
       <div className="add-game-form">
         <h2>Game Information</h2>
       
-        {/*Select a game already in the database. */}
-        <label>Game ID</label>
-        <input type="text" placeholder="Enter existing Game UUID" value={gameId} onChange={(e)=>setGameId(e.target.value)}/>
+        {/*Choose a game from the library that is not in the catalog yet. */}
+        <label>Game</label>
+        <GamePicker selected={selectedGame} onSelect={setSelectedGame}/>
 
         <label>Price ($)</label>
         <input type="number" placeholder="0.00" min="0.01" max="9999.99" step="0.01" value={price} onChange={(e)=>setPrice(e.target.value)}/>
