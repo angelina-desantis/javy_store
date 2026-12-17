@@ -2,7 +2,7 @@ import {NavLink,useLocation} from "react-router-dom";
 
 import "./ProfileSidebar.css";
 
-// The profile tabs, in sidebar order.
+//Profile tabs
 const TABS=[
     {to:"/profile_home",label:"User Information",also:["/profile"]},
     {to:"/profile_wallet",label:"Wallet"},
@@ -13,7 +13,7 @@ const TABS=[
     {to:"/profile_reviews",label:"Reviews"}
 ];
 
-/* Links to the profile tabs; the current tab is highlighted like the admin sidebar. */
+/* Profile sidebar, highlights the current tab */
 function ProfileSideBar(){
     const {pathname}=useLocation();
     return (

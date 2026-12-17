@@ -12,7 +12,7 @@ import {normalizePostalCode} from "../../utils/postalCode.js";
 import {validateCard,CARD_TYPE_NAMES} from "../../utils/cardValidation.js";
 import {igdbImage} from "../../utils/games.js";
 
-// The backend saves new addresses and cards to the account only while there are fewer than this many.
+//Backend only saves new addresses and cards if there are less than 3
 const MAX_SAVED=3;
 
 const EMPTY_ADDRESS={street:"",city:"",province:"",country:"",postalCode:""};
@@ -22,7 +22,7 @@ function money(value){
     return "$"+Number(value||0).toFixed(2);
 }
 
-/* The saved item to start with: the default one, else the first, else "new" */
+/* Pick the default, or the first one, or new */
 function initialChoice(list){
     if(!list||list.length===0){
         return "new";
@@ -30,7 +30,7 @@ function initialChoice(list){
     return (list.find((item)=>item.isDefault)||list[0]).id;
 }
 
-/* Check a new address; returns an error message or null */
+/* Check the address, returns an error or null */
 function addressError(address){
     if(Object.values(address).some((value)=>value.trim()==="")){
         return "Please fill in every field of the address.";
@@ -41,7 +41,7 @@ function addressError(address){
     return null;
 }
 
-/* An address as the backend expects it */
+/* Address for the backend */
 function toAddressRequest(address,isDefault){
     return {
         street:address.street.trim(),
@@ -53,13 +53,13 @@ function toAddressRequest(address,isDefault){
     };
 }
 
-/* True when two addresses are the same place (ignoring case and extra spaces) */
+/* Check if two addresses are the same */
 function sameAddress(a,b){
     return ["street","city","province","country","postalCode"].every((field)=>
         String(a[field]||"").trim().toLowerCase()===String(b[field]||"").trim().toLowerCase());
 }
 
-/* Fields for a new address */
+/* New address fields */
 function AddressFields({value,onChange,idPrefix}){
     function set(field,v){
         onChange({...value,[field]:v});
@@ -90,7 +90,7 @@ function AddressFields({value,onChange,idPrefix}){
     );
 }
 
-/* Radio tiles for the saved addresses, plus "Use a new address" */
+/* Saved addresses plus a new address option */
 function AddressChoices({name,addresses,choice,onChoose,newLabel}){
     return (
         <div className="checkout-options" role="radiogroup">
@@ -116,19 +116,13 @@ function AddressChoices({name,addresses,choice,onChoose,newLabel}){
     );
 }
 
-/* One-page checkout: shipping address, billing address and payment card (each a saved one or new),
-   next to the order summary.
-
-   Props:
-   - cart: [{id, name, imageUrl, price, quantity}]
-   - taxRate: the backend's tax rate (e.g. 0.13)
-   - setCart: used to empty the cart after the order is placed */
+/* Checkout page */
 function Checkout({cart,taxRate,setCart}){
     const navigate=useNavigate();
     const {showMessage}=useDialog();
     const {isAuthenticated,token}=useAuth();
 
-    // Saved addresses and cards (null while loading).
+    //Saved addresses and cards
     const [saved,setSaved]=useState(null);
     const [loadError,setLoadError]=useState("");
 
@@ -141,7 +135,7 @@ function Checkout({cart,taxRate,setCart}){
     const [newCard,setNewCard]=useState(EMPTY_CARD);
     const [placing,setPlacing]=useState(false);
 
-    // Load the customer's saved shipping addresses, billing addresses and cards.
+    //Load saved addresses and cards
     useEffect(()=>{
         if(!token){
             return;
@@ -169,7 +163,7 @@ function Checkout({cart,taxRate,setCart}){
         }).catch((err)=>{
             console.log(err);
             if(!ignore){
-                // Still allow entering new details if the saved ones can't be loaded.
+                //Still let them enter new info if this fails
                 setSaved({shipping:[],billing:[],cards:[]});
                 setLoadError("Couldn't load your saved addresses and cards. You can still enter new ones.");
             }
@@ -195,7 +189,7 @@ function Checkout({cart,taxRate,setCart}){
         e.preventDefault();
         const request={};
 
-        // Shipping address: a saved one, or new details.
+        //Shipping address
         let shippingAddress;
         if(shippingChoice==="new"){
             const error=addressError(newShipping);
@@ -210,8 +204,7 @@ function Checkout({cart,taxRate,setCart}){
             request.shippingAddressId=shippingChoice;
         }
 
-        // Billing address: the same as shipping (reusing a matching saved billing address if there is one),
-        // a saved one, or new details.
+        //Billing address
         if(billingSame){
             const match=saved.billing.find((a)=>sameAddress(a,shippingAddress));
             if(match){
@@ -230,7 +223,7 @@ function Checkout({cart,taxRate,setCart}){
             request.billingAddressId=billingChoice;
         }
 
-        // Payment card: a saved one, or new details.
+        //Payment card
         if(cardChoice==="new"){
             const error=validateCard(newCard);
             if(error){
@@ -307,7 +300,7 @@ function Checkout({cart,taxRate,setCart}){
                     <div className="checkout-sections">
                         {loadError&&<p className="checkout-warning">{loadError}</p>}
 
-                        {/* 1. Shipping address */}
+                        {/* Shipping address */}
                         <section className="checkout-section">
                             <h2><span className="checkout-step">1</span> Shipping Address</h2>
                             {saved.shipping.length>0&&(
@@ -323,7 +316,7 @@ function Checkout({cart,taxRate,setCart}){
                             )}
                         </section>
 
-                        {/* 2. Billing address */}
+                        {/* Billing address */}
                         <section className="checkout-section">
                             <h2><span className="checkout-step">2</span> Billing Address</h2>
                             <label className="checkout-check">
@@ -347,7 +340,7 @@ function Checkout({cart,taxRate,setCart}){
                             )}
                         </section>
 
-                        {/* 3. Payment */}
+                        {/* Payment */}
                         <section className="checkout-section">
                             <h2><span className="checkout-step">3</span> Payment</h2>
                             {saved.cards.length>0&&(

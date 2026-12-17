@@ -1,7 +1,7 @@
 import "./AdminSidebar.css";
 
 function AdminSidebar({page,setPage,user,onLogout}){
-  // The admin's name, or their email when no name is saved yet (first and last name can be null).
+  //Show the admin's name, or email if there is no name
   const displayName=[user?.firstName,user?.lastName].map((part)=>(part||"").trim()).filter(Boolean).join(" ")||user?.email||"";
 
   return (
@@ -30,7 +30,7 @@ function AdminSidebar({page,setPage,user,onLogout}){
         </button>
       </nav>
 
-      {/* Signed-in admin: open their profile, or log out */}
+      {/* Profile and logout buttons */}
       <div className="admin-sidebar-footer">
         <button type="button" className={page==="profile" ? "admin-profile-button active" : "admin-profile-button"} onClick={()=>setPage("profile")} title="Edit your profile">
           <span className="admin-profile-label">My Profile</span>

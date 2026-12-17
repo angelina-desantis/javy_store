@@ -10,14 +10,13 @@ import {AuthContext} from "../../context/auth/AuthContext.jsx";
 import authClient from "../../api/auth/authClient.js";
 import {useDialog} from "../../hooks/useDialog.js";
 
-/* The customer's account details. First and last name can be edited; the email is used to log in
-   and is shown but can't be changed. */
+/* User info page, email can't be changed */
 function UserProfileHome(){
     const {showMessage}=useDialog();
     const {user,setUser}=useContext(AuthContext);
 
-    // Form values, filled from the user and reset whenever a new version of the user arrives.
-    // A first or last name can be null, which shows as an empty field.
+    //Form values
+    //Null names show as empty
     const [firstName,setFirstName]=useState(user?.firstName||"");
     const [lastName,setLastName]=useState(user?.lastName||"");
     const [loadedUser,setLoadedUser]=useState(user);

@@ -1,4 +1,4 @@
-/* Payment card checks used at checkout (same rules as the original checkout billing step). */
+/* Card checks for checkout */
 
 export const CARD_TYPE_NAMES={VISA:"Visa",MASTERCARD:"Mastercard",AMERICAN_EXPRESS:"American Express"};
 
@@ -6,9 +6,7 @@ function onlyDigits(value){
     return value.length>0&&/^\d+$/.test(value);
 }
 
-/* Check a new card's details.
-   card: {cardType, cardNo, nameOnCard, expiryMonth, expiryYear, securityCode} (strings)
-   Returns an error message, or null when the card is valid. */
+/* Check the card, returns an error or null */
 export function validateCard(card){
     const cardType=card.cardType;
     const cardNo=(card.cardNo||"").replace(/\s+/g,"");

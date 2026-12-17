@@ -81,7 +81,7 @@ public class SecurityConfig {
                                 "/api/games/filter",
                                 "/api/cart/**"
                         ).permitAll()
-                        // Anyone can read a game's reviews on its product page.
+                        //game reviews are public
                         .requestMatchers(HttpMethod.GET, "/api/reviews/catalog/**").permitAll()
                         .requestMatchers(
                                 "/api/admin/**",

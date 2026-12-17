@@ -4,13 +4,13 @@ import authClient from "../../../api/auth/authClient.js";
 import {useLocalStorage} from "../../../hooks/useLocalStorage.js";
 import {releaseYear,formatRating} from "../../../utils/games.js";
 
-// Number of catalog games requested from the backend per page.
+//Games per page
 const GAMES_PER_PAGE=15;
 
-// Wait this long after the admin stops typing before searching.
+//Wait before searching
 const SEARCH_DELAY_MS=300;
 
-/* Turn a catalog entry from the backend into the shape the admin pages use */
+/* Convert a catalog item for the admin pages */
 function toGame(item){
   return {
     id:item.catalogId,
@@ -26,7 +26,7 @@ function toGame(item){
   };
 }
 
-// Lists the store's catalog one page at a time, with search and stock totals.
+//Catalog list with search and stock totals
 function AdminGames({onAddGame,onEditGame}){
   const [token]=useLocalStorage("token",null);
   const [search,setSearch]=useState("");
@@ -39,7 +39,7 @@ function AdminGames({onAddGame,onEditGame}){
   const [error,setError]=useState("");
   const [stats,setStats]=useState(null);
 
-  // Search only once the admin pauses typing, and start again from the first page.
+  //Search after typing stops
   useEffect(()=>{
     const timer=setTimeout(()=>{
       setQuery(search.trim());
@@ -48,9 +48,9 @@ function AdminGames({onAddGame,onEditGame}){
     return ()=>clearTimeout(timer);
   },[search]);
 
-  //Load one page of catalog games from the backend.
+  //Load one page of games
   useEffect(()=>{
-    // Ignore a response that arrives after the search or page has changed again.
+    //Ignore old responses
     let ignore=false;
 
     async function loadGames(){
@@ -98,7 +98,7 @@ function AdminGames({onAddGame,onEditGame}){
     };
   },[token,query,page]);
 
-  //Load the stock totals for the whole catalog (only the counts are needed, so ask for 1 item each).
+  //Load the stock totals
   useEffect(()=>{
     let ignore=false;
 
@@ -185,7 +185,7 @@ function AdminGames({onAddGame,onEditGame}){
                   <th>Action</th>
                 </tr>
               </thead>
-              {/* Display the current page of games, one per table row. */}
+              {/* Show the current page of games */}
               <tbody>
                 {games.map((game)=>(
                   <tr key={game.id}>

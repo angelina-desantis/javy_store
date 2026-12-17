@@ -14,7 +14,7 @@ function Registration(){
     const {showMessage}=useDialog();
     const navigate=useNavigate();
     const {userReg}=useAuth();
-    // Set when signing up from checkout (?redirect=/checkout).
+    //Page to go to after signing up
     const [searchParams]=useSearchParams();
     const redirect=safeRedirect(searchParams.get("redirect"));
 
@@ -43,8 +43,7 @@ function Registration(){
         );
 
         if(result.success){
-            // From checkout, go straight back: checkout asks for the card and addresses itself.
-            // Otherwise continue to the card and address steps.
+            //From checkout go back there, otherwise go to the card step
             navigate(redirect||"/registration/card");
         }else{
             showMessage("Couldn't create your account",result.message);

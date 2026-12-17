@@ -5,10 +5,10 @@ import CustTopbar from "../../components/topbar/CustTopbar";
 import GameCard from "../../components/game-card/GameCard.jsx";
 import "./Catalog.css";
 
-// How many games to show per page.
+//Games per page
 const GAMES_PER_PAGE=12;
 
-// Sort choices, sent to the backend as Spring's sort parameter.
+//Sort options
 const SORTS=[
     {key:"name",label:"Name: A to Z",sort:"game.name,asc"},
     {key:"name-desc",label:"Name: Z to A",sort:"game.name,desc"},
@@ -17,10 +17,10 @@ const SORTS=[
     {key:"newest",label:"Newest releases",sort:"game.firstReleaseDate,desc"}
 ];
 
-// Filters kept in the address bar (so Back, refresh and shared links keep them).
+//Filters saved in the url
 const FILTER_KEYS=["query","genre","platform","theme","minPrice","maxPrice","inStock"];
 
-/* Turn a catalog item from the backend into what a GameCard shows */
+/* Convert a catalog item for the game card */
 function toGame(item){
     return {
         id:item.catalogId,
@@ -36,7 +36,7 @@ function toGame(item){
 export function Catalog({addToCart}){
     const [searchParams,setSearchParams]=useSearchParams();
 
-    // Current filters, read from the address bar.
+    //Get the filters from the url
     const query=searchParams.get("query")||"";
     const genre=searchParams.get("genre")||"";
     const platform=searchParams.get("platform")||"";
@@ -47,10 +47,10 @@ export function Catalog({addToCart}){
     const sortKey=searchParams.get("sort")||"name";
     const page=Math.max(0,Number(searchParams.get("page"))||0);
 
-    // What's typed in the search box; it updates the address bar after a short pause.
+    //Search box text
     const [searchText,setSearchText]=useState(query);
     const [searchedQuery,setSearchedQuery]=useState(query);
-    // Prices are applied when the field loses focus or Enter is pressed, not on every keystroke.
+    //Prices update when you leave the box or press Enter
     const [minPriceText,setMinPriceText]=useState(minPrice);
     const [maxPriceText,setMaxPriceText]=useState(maxPrice);
     const [shownPrices,setShownPrices]=useState({minPrice,maxPrice});
@@ -59,10 +59,10 @@ export function Catalog({addToCart}){
     const [result,setResult]=useState(null);
     const [loading,setLoading]=useState(true);
     const [error,setError]=useState("");
-    // Filters panel open on small screens.
+    //Filters open on small screens
     const [filtersOpen,setFiltersOpen]=useState(false);
 
-    // When the address bar changes from outside the box (Back button, Clear all), show that in the inputs.
+    //Update the inputs when the url changes
     if(query!==searchedQuery){
         setSearchedQuery(query);
         setSearchText(query);
@@ -73,7 +73,7 @@ export function Catalog({addToCart}){
         setMaxPriceText(maxPrice);
     }
 
-    /* Change some filters, going back to the first page; empty values are removed from the address bar */
+    /* Change filters and go back to page 1 */
     function updateFilters(changes,{keepPage=false}={}){
         setSearchParams((prev)=>{
             const next=new URLSearchParams(prev);
@@ -109,7 +109,7 @@ export function Catalog({addToCart}){
         updateFilters({minPrice:minPriceText.trim(),maxPrice:maxPriceText.trim()});
     }
 
-    // Search after the customer stops typing for a moment.
+    //Search after typing stops
     useEffect(()=>{
         if(searchText.trim()===query){
             return;
@@ -122,11 +122,11 @@ export function Catalog({addToCart}){
         // eslint-disable-next-line react-hooks/exhaustive-deps
     },[searchText]);
 
-    // Load the genres, platforms, themes and price range to choose from.
+    //Load the filter options
     useEffect(()=>{
         authClient.get("catalog/filter-options")
             .then((res)=>{
-                // Keep empty lists if the response is missing any of them, so the dropdowns never break the page.
+                //Use empty lists if something is missing
                 const data=res.data?.data||{};
                 setOptions({
                     genres:Array.isArray(data.genres)?data.genres:[],
@@ -139,7 +139,7 @@ export function Catalog({addToCart}){
             .catch((err)=>console.log(err));
     },[]);
 
-    // Load the games matching the filters.
+    //Load the games
     useEffect(()=>{
         let ignore=false;
         const sort=(SORTS.find((s)=>s.key===sortKey)||SORTS[0]).sort;
@@ -187,7 +187,7 @@ export function Catalog({addToCart}){
     const totalPages=result?.totalPages||0;
     const activeCount=[genre,platform,theme,minPrice||maxPrice,inStock].filter(Boolean).length;
 
-    // Chips for the filters in use, each with a button to remove it.
+    //Chips for the filters being used
     const chips=[
         query&&{key:"query",label:"“"+query+"”",clear:{query:""}},
         genre&&{key:"genre",label:genre,clear:{genre:""}},

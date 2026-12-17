@@ -1,6 +1,4 @@
-/* Shared chart styles (dark admin theme).
-   The mark colour #D97706 is the admin orange stepped down so it passes the colour checks
-   (lightness band, chroma, 3:1 contrast) on the card surface #2C2831. */
+/* Chart styles */
 .chart{
   --chart-mark:#D97706;
   --chart-area:rgba(217,119,6,0.12);
@@ -11,7 +9,7 @@
   width:100%;
 }
 
-/* ---------- Area chart ---------- */
+/* Area chart */
 
 .chart svg{
   display:block;
@@ -35,7 +33,7 @@
   font-variant-numeric:tabular-nums;
 }
 
-/* One tooltip shared by the chart; values lead, labels follow */
+/* Tooltip */
 .chart-tooltip{
   position:absolute;
   top:0;
@@ -65,7 +63,7 @@
   font-weight:600;
 }
 
-/* Short line key in the series colour */
+/* Legend line */
 .chart-tooltip-key{
   width:12px;
   height:2px;
@@ -79,7 +77,7 @@
   margin-top:2px;
 }
 
-/* ---------- Bar list (ranked or ordered horizontal bars) ---------- */
+/* Bar list */
 
 .bar-list{
   list-style:none;
@@ -115,7 +113,7 @@
   white-space:nowrap;
 }
 
-/* The bar grows from a square baseline on the left to a rounded end */
+/* Bar */
 .bar-list-track{
   height:16px;
   border-left:1px solid var(--chart-axis);
@@ -147,7 +145,7 @@
   left:150px;
 }
 
-/* ---------- "View as table" twins ---------- */
+/* Table view */
 
 .chart-table-toggle{
   margin-top:14px;

@@ -1,4 +1,4 @@
-/* Login and registration: one centered card on the page */
+/* Login and registration card */
 .auth-page {
     flex: 1;
     display: flex;
@@ -35,7 +35,7 @@
     color: var(--text);
 }
 
-/* Progress through the registration steps */
+/* Registration step progress bar */
 .auth-steps {
     margin-bottom: 18px;
 }
@@ -63,7 +63,7 @@
     border-radius: 2px;
 }
 
-/* ---------- Form ---------- */
+/* Form */
 
 .auth-form {
     display: flex;

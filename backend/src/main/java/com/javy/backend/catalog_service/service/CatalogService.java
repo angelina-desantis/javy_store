@@ -372,8 +372,7 @@ public class CatalogService {
     }
 
     /**
-     * Lists the genres, platforms, themes and price range of the active catalog,
-     * so customers can choose catalog filters from values that exist.
+     * Retrieves the genres, platforms, themes and price range of active products.
      *
      * @return the catalog's filter options
      */

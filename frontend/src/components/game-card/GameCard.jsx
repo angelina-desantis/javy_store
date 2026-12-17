@@ -3,12 +3,7 @@ import {Link} from "react-router-dom";
 import "./GameCard.css";
 import {releaseYear,formatRating,igdbImage,stockStatus} from "../../utils/games.js";
 
-/* A product card: cover, stock badge, name, year and rating, price and an Add to Cart button.
-   The cover and the name link to the game's product page.
-
-   Props:
-   - game: a catalog game {id, name, imageUrl, firstReleaseDate, averageRating, price, quantity}
-   - addToCart: adds the game to the cart; resolves to true when it worked */
+/* Game card with cover, name, rating, price and add to cart button */
 function GameCard({game,addToCart}){
   const [added,setAdded]=useState(false);
   const [adding,setAdding]=useState(false);
@@ -24,7 +19,7 @@ function GameCard({game,addToCart}){
     const ok=await addToCart(game);
     setAdding(false);
     if(ok){
-      // Show "Added" on the button for a moment.
+      //Show "Added" for a bit
       setAdded(true);
       setTimeout(()=>setAdded(false),1800);
     }

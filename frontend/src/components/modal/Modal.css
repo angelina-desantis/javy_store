@@ -1,4 +1,4 @@
-/* Dark see-through layer covering the whole page behind the dialog */
+/* Dark background */
 .modal-backdrop{
   position:fixed;
   inset:0;

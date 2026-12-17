@@ -1,4 +1,4 @@
-/* Product card: cover on top, details below, price and Add to Cart along the bottom */
+/* Game card */
 .game-card{
   display:flex;
   flex-direction:column;
@@ -40,7 +40,7 @@
   font-size:14px;
 }
 
-/* Stock badge in the cover's top-left corner */
+/* Stock badge */
 .stock-badge{
   position:absolute;
   top:10px;
@@ -103,7 +103,7 @@
   color:var(--accent);
 }
 
-/* Price and button stay at the bottom so cards in a row line up */
+/* Keep price and button at the bottom */
 .game-card-footer{
   margin-top:auto;
   padding-top:10px;

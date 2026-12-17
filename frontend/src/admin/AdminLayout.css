@@ -5,14 +5,13 @@
 }
 
 
-/* Page header that has a Back button in its top-right corner.
-   The right padding keeps the title and subtitle from running under the button. */
+/* Page header with a Back button on the right */
 .admin-header-with-back {
   position: relative;
   padding-right: 120px;
 }
 
-/* Back button shared by all admin detail pages (styled after the Customer Details page) */
+/* Back button for admin detail pages */
 .admin-back-button {
   position: absolute;
   top: 0;
@@ -26,18 +25,16 @@
   white-space: nowrap;
 }
 
-/* Which customer a page is about: shown prominently under the page title
-   on the Customer Details and Customer Addresses pages */
+/* Customer name under the page title */
 .admin-customer-identity {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  /* A thin line separates the page title from the customer's name.
-     The extra top margin is because the page titles' letters overflow their short line height by about 6px. */
+  /* Line between the title and the customer name */
   margin-top: 24px;
   padding-top: 14px;
   border-top: 1px solid var(--border);
-  /* Run the line the full width of the header, under the Back button's reserved space */
+  /* Make the line go the full width */
   margin-right: -120px;
 }
 

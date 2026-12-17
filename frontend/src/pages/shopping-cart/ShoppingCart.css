@@ -118,7 +118,7 @@
     margin-top: 10px;
 }
 
-/* − 2 + */
+/* Quantity buttons */
 .qty-stepper {
     display: inline-flex;
     align-items: center;
@@ -176,7 +176,7 @@
     font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Summary ---------- */
+/* Summary */
 
 .cart-summary {
     position: sticky;

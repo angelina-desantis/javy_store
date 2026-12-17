@@ -3,7 +3,7 @@ import {useAuth} from "../../hooks/auth/useAuth.js";
 import "./CustTopbar.css";
 import {useDialog} from "../../hooks/useDialog.js";
 
-/* Which nav tab the current page belongs to */
+/* Find which tab the page is under */
 function currentTab(pathname){
     if(pathname==="/"||pathname.startsWith("/product")){
         return "catalog";
@@ -20,8 +20,7 @@ function currentTab(pathname){
     return "";
 }
 
-/* Top bar for the store: logo, then Catalog, Shopping Cart and either Profile + Logout or Login/Register.
-   The tab for the current page is highlighted. */
+/* Top bar for the store */
 function CustTopbar() {
     const {showMessage}=useDialog();
     const navigate=useNavigate();
@@ -39,7 +38,7 @@ function CustTopbar() {
         }
     }
 
-    /* Props for a nav link: the "active" class and aria-current when it's the current tab */
+    /* Highlight the current tab */
     function tabProps(name){
         return tab===name?{className:"active","aria-current":"page"}:{};
     }

@@ -11,10 +11,10 @@ import GameDetails from "../../components/game-details/GameDetails.jsx";
 import GameCard from "../../components/game-card/GameCard.jsx";
 import ProductReviews from "./ProductReviews.jsx";
 
-// How many similar games to suggest.
+//Number of similar games
 const SIMILAR_GAMES=4;
 
-/* Product page: the game's details, price, stock and buttons, similar games, then its reviews. */
+/* Product page */
 function Product({addToCart}){
     const {id}=useParams();
     const navigate=useNavigate();
@@ -56,7 +56,7 @@ function Product({addToCart}){
         };
     },[id,token]);
 
-    // After a review is posted, quietly reload the game so its average rating is up to date.
+    //Reload the game after a review so the rating updates
     async function refreshRating(){
         try{
             const data=await getGameById(id,token);
@@ -66,7 +66,7 @@ function Product({addToCart}){
         }
     }
 
-    // The cart only needs the catalog id.
+    //Cart only needs the catalog id
     const game=details?{id:details.catalogId,name:details.gameName,price:Number(details.price)}:null;
 
     async function handleAddToCart(){
@@ -104,7 +104,7 @@ function Product({addToCart}){
     }
 
     const stock=stockStatus(details?.quantity);
-    // Similar games come with the details, but only ones the store sells (they have a catalog id).
+    //Only show similar games that are in the catalog
     const similarGames=(details?.similarGames||[]).filter((g)=>g.catalogId&&g.isActive!==false).slice(0,SIMILAR_GAMES).map((g)=>({
         id:g.catalogId,
         name:g.gameName,

@@ -15,7 +15,7 @@
   margin-top:10px;
 }
 
-/* ---------- Filters: one row above everything they apply to ---------- */
+/* Filters */
 
 .reports-filters{
   display:flex;
@@ -86,9 +86,9 @@
   color:var(--text-h);
 }
 
-/* ---------- Body ---------- */
+/* Body */
 
-/* While new numbers load, keep the old ones on screen, dimmed */
+/* Dim while loading */
 .reports-body,
 .reports-card{
   transition:opacity 0.15s;
@@ -201,7 +201,7 @@
   text-decoration:underline;
 }
 
-/* ---------- Top products table ---------- */
+/* Top products table */
 
 .reports-table{
   width:100%;

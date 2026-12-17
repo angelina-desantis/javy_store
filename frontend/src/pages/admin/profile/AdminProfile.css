@@ -29,7 +29,7 @@
   color:var(--text-h);
 }
 
-/* First and last name side by side, email underneath */
+/* Name fields side by side */
 .admin-profile-fields{
   display:grid;
   grid-template-columns:1fr 1fr;

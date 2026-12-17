@@ -1,6 +1,6 @@
 .admin-sidebar {
   width: 280px;
-  /* Stay in view while the page scrolls, so the profile and logout buttons are always at the bottom */
+  /* Keep the sidebar in view when scrolling */
   position: sticky;
   top: 0;
   align-self: flex-start;
@@ -48,7 +48,7 @@
   background:var(--accent);
   color:var(--bg);
 }
-/* ---------- Signed-in admin, pinned to the bottom ---------- */
+/* Profile and logout at the bottom */
 
 .admin-sidebar-footer{
   margin-top:auto;
@@ -79,7 +79,7 @@
   background:var(--button-secondary);
 }
 
-/* Same highlight as the active page in the nav above */
+/* Same highlight as the nav */
 .admin-profile-button.active{
   background:var(--accent);
 }

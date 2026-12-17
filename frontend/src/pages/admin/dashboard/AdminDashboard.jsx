@@ -3,7 +3,7 @@ import "./AdminDashboard.css";
 import authClient from "../../../api/auth/authClient.js";
 import {useLocalStorage} from "../../../hooks/useLocalStorage.js";
 
-// Number of orders shown per page in the orders table.
+//Orders per page
 const ORDERS_PER_PAGE=5;
 
 function AdminDashboard({games,customers}){
@@ -76,13 +76,13 @@ function AdminDashboard({games,customers}){
     revenue=revenue+orders[i].total;
   }
 
-  //Sort orders newest first.
+  //Newest orders first
   const sortedOrders=orders.slice();
   sortedOrders.sort(function(a,b){
     return new Date(b.date)-new Date(a.date);
   });
 
-  //Split the sorted orders into pages and show the current one.
+  //Get the current page
   const totalPages=Math.max(1,Math.ceil(sortedOrders.length/ORDERS_PER_PAGE));
   const page=Math.min(currentPage,totalPages-1);
   const pageStart=page*ORDERS_PER_PAGE;

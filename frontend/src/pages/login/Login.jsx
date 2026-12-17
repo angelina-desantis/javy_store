@@ -20,7 +20,7 @@ function Login() {
 
     const navigate=useNavigate();
     const {userLogin}=useContext(AuthContext);
-    // Where to go after logging in, e.g. back to checkout (?redirect=/checkout).
+    //Page to go to after login
     const [searchParams]=useSearchParams();
     const redirect=safeRedirect(searchParams.get("redirect"));
 
@@ -35,8 +35,7 @@ function Login() {
         const result=await userLogin(email,password);
         //changed from mock data to actual backend response.
         if(result.success){
-            // Admins go to the admin panel (a separate page, admin.html); customers go back to where they
-            // came from (e.g. checkout), or to their profile.
+            //Admins go to the admin panel, customers go back or to their profile
             if(result.user?.role==="ADMIN"){
                 window.location.assign("/admin.html");
             }else{

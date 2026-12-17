@@ -7,7 +7,7 @@ import ProfileSideBar from "../../components/profile_sidebar/ProfileSidebar";
 import CustTopbar from "../../components/topbar/CustTopbar";
 import AddressBook from "../../components/address-book/AddressBook.jsx";
 
-/* The customer's saved shipping addresses (up to 3) */
+/* Shipping addresses page */
 function UserProfileShipping(){
     const {token}=useAuth();
 

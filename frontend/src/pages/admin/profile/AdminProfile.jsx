@@ -2,12 +2,11 @@ import {useState} from "react";
 import "./AdminProfile.css";
 import {useModal} from "../../../hooks/useModal.jsx";
 
-/* The signed-in admin's own profile. First and last name can be edited;
-   the email is shown but can't be changed (same as on the customer profile page). */
+/* Admin profile page, email can't be changed */
 function AdminProfile({user,onSave}){
   const {modal,showMessage}=useModal();
 
-  // Form values, filled from the user and reset whenever a different version of the user arrives.
+  //Form values
   const [firstName,setFirstName]=useState(user?.firstName||"");
   const [lastName,setLastName]=useState(user?.lastName||"");
   const [loadedUser,setLoadedUser]=useState(user);
@@ -19,7 +18,7 @@ function AdminProfile({user,onSave}){
     setLastName(user?.lastName||"");
   }
 
-  // A null first or last name from the backend counts as an empty field.
+  //Null names show as empty
   const changed=firstName.trim()!==(user?.firstName||"").trim()||lastName.trim()!==(user?.lastName||"").trim();
 
   async function handleSubmit(e){

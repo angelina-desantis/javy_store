@@ -42,7 +42,7 @@
     color: var(--text-h);
 }
 
-/* Sections on the left, summary on the right */
+/* Form on the left, summary on the right */
 .checkout-body {
     display: grid;
     grid-template-columns: 1fr 360px;
@@ -86,7 +86,7 @@
     font-weight: 700;
 }
 
-/* ---------- Saved choices (radio tiles) ---------- */
+/* Saved options */
 
 .checkout-options {
     display: flex;
@@ -169,7 +169,7 @@
     margin-top: 14px;
 }
 
-/* ---------- New address / card form ---------- */
+/* New address or card form */
 
 .checkout-new {
     margin-top: 16px;
@@ -222,7 +222,7 @@
     font-size: 13px;
 }
 
-/* ---------- Summary ---------- */
+/* Summary */
 
 .checkout-summary {
     position: sticky;
@@ -352,7 +352,7 @@
     cursor: not-allowed;
 }
 
-/* ---------- Messages (logged out, empty cart) ---------- */
+/* Messages */
 
 .checkout-message {
     max-width: 560px;
@@ -380,7 +380,7 @@
     gap: 12px;
 }
 
-/* ---------- Order confirmation ---------- */
+/* Order confirmation */
 
 .confirm-card {
     max-width: 680px;

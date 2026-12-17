@@ -2,23 +2,13 @@ import {useState,useEffect,useRef} from "react";
 import {createPortal} from "react-dom";
 import "./ImageCarousel.css";
 
-/* Full-screen slideshow for a set of images (e.g. a game's screenshots).
-
-   Props:
-   - images: [{src, alt}] in display order
-   - startIndex: which image to show first
-   - onClose: called when the user closes the slideshow (× button, Escape, or a click on the dark background)
-
-   Render it only while it should be open, e.g.
-     {openIndex!==null&&<ImageCarousel images={images} startIndex={openIndex} onClose={()=>setOpenIndex(null)}/>}
-
-   Keyboard: ← and → move between images (wrapping round at the ends), Escape closes. */
+/* Full screen slideshow for screenshots */
 export default function ImageCarousel({images,startIndex=0,onClose}){
     const [index,setIndex]=useState(startIndex);
     const closeRef=useRef(null);
     const count=images.length;
 
-    // Keep the latest onClose without re-running the open/close effect when the parent re-renders.
+    //Keep the latest onClose
     const onCloseRef=useRef(onClose);
     useEffect(()=>{
         onCloseRef.current=onClose;
@@ -33,11 +23,11 @@ export default function ImageCarousel({images,startIndex=0,onClose}){
     }
 
     useEffect(()=>{
-        // Remember what had focus (e.g. the clicked thumbnail) to give it back when the slideshow closes.
+        //Remember what was focused before opening
         const previouslyFocused=document.activeElement;
         closeRef.current?.focus();
 
-        // Stop the page behind from scrolling while the slideshow is open.
+        //Stop the page from scrolling
         const previousOverflow=document.body.style.overflow;
         document.body.style.overflow="hidden";
 
@@ -65,7 +55,7 @@ export default function ImageCarousel({images,startIndex=0,onClose}){
 
     const image=images[index];
 
-    // Rendered at the end of <body> so it always sits above the rest of the page.
+    //Put the slideshow at the end of body so it's on top
     return createPortal(
         <div
             className="carousel-backdrop"
@@ -73,7 +63,7 @@ export default function ImageCarousel({images,startIndex=0,onClose}){
             aria-modal="true"
             aria-label="Image slideshow"
             onMouseDown={(e)=>{
-                // Only a click on the dark background itself closes the slideshow.
+                //Close when clicking the background
                 if(e.target===e.currentTarget){
                     onClose();
                 }

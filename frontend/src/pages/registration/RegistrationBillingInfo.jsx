@@ -27,7 +27,7 @@ function RegistrationBillingInfo(){
             return;
         }
 
-        // Canadian postal code in the form A1A 1A1.
+        //Postal code format A1A 1A1
         const code=normalizePostalCode(postalCode);
         if(!code){
             showMessage("Check your postal code","The postal code is in the incorrect format. (E.g. A1A 1A1)");

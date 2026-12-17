@@ -24,7 +24,7 @@
     color: var(--text-h);
 }
 
-/* The product card's cover is bigger than on the admin page */
+/* Bigger cover */
 .product-page .game-overview-cover {
     width: 240px;
     height: 320px;
@@ -34,7 +34,7 @@
     font-size: 34px;
 }
 
-/* ---------- Price, stock and buttons ---------- */
+/* Price and buttons */
 
 .product-buy {
     margin-top: 8px;
@@ -140,7 +140,7 @@
     text-decoration: underline;
 }
 
-/* ---------- Similar games and reviews ---------- */
+/* Similar games and reviews */
 
 .product-section {
     margin-top: 40px;

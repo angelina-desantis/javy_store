@@ -69,8 +69,7 @@ public interface GameRepository extends JpaRepository<Game, UUID> {
     );
 
     /**
-     * Finds games that do not have a catalog entry yet, optionally matching a name search.
-     * Used by admins to choose a game to add to the store.
+     * Finds games that do not have a catalog entry yet.
      *
      * @param slug optional slugified name search term (partial match), or null for all games
      * @param pageable page number, size and sort

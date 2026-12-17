@@ -8,7 +8,7 @@ import {igdbImage} from "../../../utils/games.js";
 import AreaChart from "../../../components/charts/AreaChart.jsx";
 import BarList from "../../../components/charts/BarList.jsx";
 
-// Quick date ranges, ending today (store time).
+//Quick date ranges
 const PRESETS=[
   {key:"7",label:"Last 7 days",days:7},
   {key:"30",label:"Last 30 days",days:30},
@@ -16,34 +16,34 @@ const PRESETS=[
   {key:"365",label:"Last 12 months",days:365}
 ];
 
-// Limits enforced by the backend's report service.
+//Backend limits
 const MAX_RANGE_DAYS=731;
 const MAX_DAILY_RANGE_DAYS=366;
 
-// How many top products and genres to list.
+//How many top products and genres to show
 const TOP_PRODUCTS=10;
 const GENRES_SHOWN=10;
 
-// Shipping statuses in the order an order moves through them.
+//Shipping statuses in order
 const STATUSES=[
   {key:"ORDER_PLACED",label:"Order placed"},
   {key:"IN_TRANSIT",label:"In transit"},
   {key:"DELIVERED",label:"Delivered"}
 ];
 
-/* "2026-12-05" plus n days, as YYYY-MM-DD */
+/* Add days to a date */
 function addDays(date,n){
   const [y,m,d]=date.split("-").map(Number);
   return new Date(Date.UTC(y,m-1,d+n)).toISOString().slice(0,10);
 }
 
-/* Number of days from one YYYY-MM-DD date to another, counting both ends */
+/* Days between two dates */
 function daysInRange(from,to){
   const toTime=(s)=>{const [y,m,d]=s.split("-").map(Number); return Date.UTC(y,m-1,d);};
   return Math.round((toTime(to)-toTime(from))/86400000)+1;
 }
 
-/* A sensible grouping for a range: days up to a month, weeks up to ~6 months, then months */
+/* Group by day, week or month depending on the range */
 function defaultInterval(days){
   if(days<=31){
     return "DAY";
@@ -51,7 +51,7 @@ function defaultInterval(days){
   return days<=182?"WEEK":"MONTH";
 }
 
-// Period dates from the backend are calendar dates, so format them in UTC to avoid shifting a day.
+//Format in UTC so the day doesn't shift
 const shortDay=new Intl.DateTimeFormat("en-CA",{month:"short",day:"numeric",timeZone:"UTC"});
 const fullDay=new Intl.DateTimeFormat("en-CA",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"});
 const monthYear=new Intl.DateTimeFormat("en-CA",{month:"short",year:"numeric",timeZone:"UTC"});
@@ -61,7 +61,7 @@ function periodDate(s){
   return new Date(Date.UTC(y,m-1,d));
 }
 
-/* Axis label and tooltip title for a period */
+/* Label for a period */
 function periodLabels(periodStart,interval){
   const date=periodDate(periodStart);
   if(interval==="MONTH"){
@@ -73,12 +73,12 @@ function periodLabels(periodStart,interval){
   return {axis:shortDay.format(date),title:fullDay.format(date)};
 }
 
-/* "1 order" / "3 orders", "1 copy" / "3 copies" */
+/* Plural words */
 function plural(n,singular,pluralWord=singular+"s"){
   return formatCount(n)+" "+(Number(n)===1?singular:pluralWord);
 }
 
-// Sales reports for admins: totals, sales over time, orders by status, sales by genre and top products.
+//Sales reports page
 function AdminReports(){
   const [token]=useLocalStorage("token",null);
   const today=formatStoreDate(new Date());
@@ -96,7 +96,7 @@ function AdminReports(){
   const [loadingTop,setLoadingTop]=useState(true);
   const [error,setError]=useState("");
 
-  // Check the range before asking the backend, using the same limits it enforces.
+  //Check the date range
   const days=from&&to?daysInRange(from,to):0;
   let rangeError="";
   if(!from||!to){
@@ -131,12 +131,12 @@ function AdminReports(){
     }
   }
 
-  //Load the totals, sales over time and sales by genre for the chosen range.
+  //Load the totals, sales over time and genres
   useEffect(()=>{
     if(rangeError!==""||!token){
       return;
     }
-    // Ignore a response that arrives after the filters have changed again.
+    //Ignore old responses
     let ignore=false;
 
     async function loadReport(){
@@ -173,7 +173,7 @@ function AdminReports(){
     };
   },[token,from,to,groupBy,rangeError]);
 
-  //Load the best-selling games separately, so switching revenue/copies only reloads this list.
+  //Load the top games
   useEffect(()=>{
     if(rangeError!==""||!token){
       return;
@@ -210,7 +210,7 @@ function AdminReports(){
   const summary=report?.summary;
   const reportInterval=report?.overTime?.interval||groupBy;
 
-  // Chart data, oldest period first.
+  //Chart data
   const salesPoints=(report?.overTime?.points||[]).map((p)=>{
     const labels=periodLabels(p.periodStart,reportInterval);
     return {
@@ -261,7 +261,7 @@ function AdminReports(){
         <p>Sales performance for the selected dates (store time, Toronto).</p>
       </div>
 
-      {/* One filter row above everything it applies to */}
+      {/* Filters */}
       <div className="reports-filters">
         <div className="reports-presets" role="group" aria-label="Date range">
           {PRESETS.map((p)=>(
@@ -298,7 +298,7 @@ function AdminReports(){
         <div className={loading?"reports-body refreshing":"reports-body"}>
           <p className="reports-range">{rangeText}</p>
 
-          {/* Totals for the range */}
+          {/* Totals */}
           <div className="reports-tiles">
             {tiles.map((t)=>(
               <div key={t.label} className="reports-tile">
@@ -340,7 +340,7 @@ function AdminReports(){
           </section>
 
           <div className="reports-grid">
-            {/* Orders by shipping status, in the order orders move through them */}
+            {/* Orders by status */}
             <section className="reports-card">
               <div className="reports-card-header">
                 <h2>Orders by status</h2>
@@ -358,7 +358,7 @@ function AdminReports(){
               </details>
             </section>
 
-            {/* Sales by genre, largest first */}
+            {/* Sales by genre */}
             <section className="reports-card">
               <div className="reports-card-header">
                 <h2>Sales by genre</h2>
@@ -384,7 +384,7 @@ function AdminReports(){
             </section>
           </div>
 
-          {/* Best-selling games */}
+          {/* Top games */}
           <section className={loadingTop?"reports-card refreshing":"reports-card"}>
             <div className="reports-card-header reports-card-header-row">
               <div>

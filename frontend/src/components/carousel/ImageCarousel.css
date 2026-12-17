@@ -1,4 +1,4 @@
-/* Dark full-screen layer behind the image */
+/* Dark background */
 .carousel-backdrop{
   position:fixed;
   inset:0;
@@ -36,7 +36,7 @@
   font-size:15px;
 }
 
-/* Round buttons: close (top-right), previous and next (either side of the image) */
+/* Close, previous and next buttons */
 .carousel-close,
 .carousel-nav{
   display:flex;
@@ -79,7 +79,7 @@
   padding-bottom:4px;
 }
 
-/* One dot per image along the bottom; the current one is orange */
+/* Dots for each image */
 .carousel-dots{
   position:absolute;
   bottom:22px;

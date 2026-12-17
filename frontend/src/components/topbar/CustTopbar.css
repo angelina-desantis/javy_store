@@ -13,7 +13,7 @@
     box-sizing: border-box;
 }
 
-/* Logo in the heading colour, with the accent on hover (no default link blue/underline) */
+/* Logo */
 .page-logo {
     color: var(--text-h);
     font-size: 26px;
@@ -48,7 +48,7 @@
     color: var(--text-h);
 }
 
-/* The tab for the current page */
+/* Current tab */
 .page-nav a.active {
     background: var(--accent);
     color: var(--bg);
@@ -62,7 +62,7 @@
     outline-offset: 2px;
 }
 
-/* Logout is an action, not a page: an outlined button set slightly apart */
+/* Logout button */
 .page-nav-logout {
     margin-left: 6px;
     background: none;

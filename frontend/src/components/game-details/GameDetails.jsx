@@ -3,29 +3,21 @@ import "./GameDetails.css";
 import {releaseYear,formatRating,igdbImage} from "../../utils/games.js";
 import ImageCarousel from "../carousel/ImageCarousel.jsx";
 
-// How many screenshots to show in the strip.
+//Number of screenshots to show
 const MAX_SCREENSHOTS=6;
 
-/* Names from a list of genres/platforms/themes, sorted alphabetically */
+/* Get the names sorted */
 function names(items){
   return (items||[]).map((item)=>item.name).sort((a,b)=>a.localeCompare(b));
 }
 
-/* Card showing a game: cover, name, release year, platforms, rating, genre and theme tags, summary,
-   and screenshots that open in a slideshow. Used by the admin Edit Game page and the customer product page.
-   It loads nothing itself: the page passes what it already has and the detailed response when it arrives.
-
-   Props:
-   - game: basics shown straight away {name, imageUrl, firstReleaseDate, averageRating, summary}
-   - details: the detailed catalog response (GET /api/catalog/{catalogId}), or null while loading or if it failed
-   - loading: true while the details are loading
-   - children: extra content under the summary, e.g. price and Add to Cart on the product page */
+/* Shows a game's details and screenshots */
 function GameDetails({game,details,loading,children}){
-  // Index of the screenshot open in the slideshow, or null when it is closed.
+  //Which screenshot is open, null if closed
   const [openScreenshot,setOpenScreenshot]=useState(null);
 
-  // Prefer the detailed response, falling back to the basics.
-  // Ask IGDB for a larger cover than the small one stored in the database.
+  //Use the details if they loaded
+  //Get a bigger cover
   const name=details?.gameName??game.name;
   const imageUrl=igdbImage(details?.imageUrl??game.imageUrl,"t_cover_big");
   const year=releaseYear(details?.firstReleaseDate??game.firstReleaseDate);
@@ -74,7 +66,7 @@ function GameDetails({game,details,loading,children}){
         </div>
       )}
 
-      {/* Slideshow of the full-size screenshots */}
+      {/* Screenshot slideshow */}
       {openScreenshot!==null&&(
         <ImageCarousel
           images={screenshots.map((url,i)=>({src:igdbImage(url,"t_1080p"),alt:name+" screenshot "+(i+1)}))}

@@ -2,13 +2,7 @@ import CustTopbar from "../topbar/CustTopbar";
 import "../../UserLayout.css";
 import "./AuthCard.css";
 
-/* Page layout for login and registration: the store's top bar, then a centered card.
-
-   Props:
-   - title, subtitle: shown at the top of the card
-   - step, totalSteps: show "Step 2 of 4" and a progress bar (registration)
-   - wide: a wider card for two-column forms
-   - children: the form */
+/* Layout for the login and registration pages */
 function AuthCard({title,subtitle,step,totalSteps,wide,children}){
     return (
         <div className="cust-layout">

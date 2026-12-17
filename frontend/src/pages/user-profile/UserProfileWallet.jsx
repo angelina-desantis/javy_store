@@ -9,15 +9,15 @@ import ProfileSideBar from "../../components/profile_sidebar/ProfileSidebar";
 import CustTopbar from "../../components/topbar/CustTopbar";
 import {useDialog} from "../../hooks/useDialog.js";
 
-/* "VISA" -> "Visa", "AMERICAN_EXPRESS" -> "American Express" */
+/* Format the card type name */
 function cardTypeName(type){
     return {VISA:"Visa",MASTERCARD:"Mastercard",AMERICAN_EXPRESS:"American Express"}[type]||type||"Card";
 }
 
-// The backend allows at most this many cards per customer.
+//Max cards per customer
 const MAX_CARDS=3;
 
-/* The customer's saved payment cards (up to 3) */
+/* Wallet page */
 function UserProfileWallet(){
     const {showMessage,confirm}=useDialog();
     const {token}=useAuth();
@@ -155,7 +155,7 @@ function UserProfileWallet(){
         }
     }
 
-    //Remove a saved card, after the customer confirms
+    //Remove a card
     async function deleteCard(card){
         const ok=await confirm({
             title:"Remove card?",

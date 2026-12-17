@@ -1,17 +1,7 @@
 import {useEffect,useId,useRef} from "react";
 import "./Modal.css";
 
-/* Reusable dialog shown on top of the page, used instead of the browser's alert() and confirm().
-
-   Props:
-   - open: whether the dialog is shown
-   - title: heading text
-   - children: the message or any content
-   - actions: buttons, e.g. [{label:"Cancel",onClick:...},{label:"Delete",onClick:...,variant:"primary"}]
-     variant is "primary" (orange) or "secondary" (grey, the default)
-   - onClose: called when the user presses Escape or clicks outside the dialog
-
-   For alert/confirm-style use, the useModal hook (hooks/useModal.jsx) is easier. */
+/* Popup used instead of alert() and confirm() */
 export default function Modal({open,title,children,actions=[],onClose}){
     const titleId=useId();
     const dialogRef=useRef(null);
@@ -20,12 +10,12 @@ export default function Modal({open,title,children,actions=[],onClose}){
         if(!open){
             return;
         }
-        // Put keyboard focus on the main button (or the first one) so Enter/Space works straight away.
+        //Focus the main button
         const buttons=dialogRef.current?.querySelectorAll(".modal-actions button");
         const primary=dialogRef.current?.querySelector(".modal-actions .modal-button-primary");
         (primary||buttons?.[0])?.focus();
 
-        // Escape closes the dialog.
+        //Escape closes the popup
         function handleKey(e){
             if(e.key==="Escape"){
                 onClose?.();
@@ -41,7 +31,7 @@ export default function Modal({open,title,children,actions=[],onClose}){
 
     return (
         <div className="modal-backdrop" onMouseDown={(e)=>{
-            // Only a click on the dark backdrop itself closes the dialog, not clicks inside it.
+            //Close when clicking the background
             if(e.target===e.currentTarget){
                 onClose?.();
             }

@@ -6,7 +6,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * The values customers can filter the catalog by, taken from the active catalog products.
+ * Values customers can filter the catalog by.
  *
  * @param genres genre names, alphabetical
  * @param platforms platform names, alphabetical

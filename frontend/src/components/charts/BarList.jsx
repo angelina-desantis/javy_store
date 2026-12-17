@@ -1,15 +1,7 @@
 import {useState} from "react";
 import "./charts.css";
 
-/* Horizontal bars, one per row: name, bar, value. All bars share one scale from zero.
-   Use it ranked (largest first) to compare parts, or in a natural order (e.g. order statuses).
-
-   Props:
-   - rows: [{key, name, value, details}] in display order (details: extra tooltip lines)
-   - formatValue: formats the value printed at the end of each bar
-   - ariaLabel: description of the list for screen readers
-
-   Hovering or focusing a row shows its details in a tooltip. */
+/* Horizontal bar chart */
 export default function BarList({rows,formatValue,ariaLabel}){
     const [active,setActive]=useState(null);
     const max=Math.max(0,...rows.map((r)=>r.value));

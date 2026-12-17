@@ -1,20 +1,10 @@
 import {useCallback,useRef,useState} from "react";
 import Modal from "../components/modal/Modal.jsx";
 
-/* Show our own Modal in place of the browser's alert() and confirm().
-
-   Usage in a component:
-     const {modal,showMessage,confirm}=useModal();
-     ...
-     await showMessage("Address saved","The address was saved successfully.");
-     if(await confirm({title:"Delete address?",message:"This cannot be undone.",confirmLabel:"Delete"})){ ... }
-     ...
-     return (<>...page...{modal}</>);   // render {modal} once, anywhere in the component
-
-   showMessage resolves when the dialog is closed; confirm resolves to true (confirmed) or false. */
+/* Use our modal instead of alert() and confirm() */
 export function useModal(){
     const [dialog,setDialog]=useState(null);
-    // The promise resolver for the dialog that is open now.
+    //Resolve function for the open popup
     const resolverRef=useRef(null);
 
     const close=useCallback((result)=>{
@@ -25,7 +15,7 @@ export function useModal(){
     },[]);
 
     const open=useCallback((options)=>{
-        // If a dialog is already open, settle it first as cancelled.
+        //Close the open popup first
         resolverRef.current?.(false);
         return new Promise((resolve)=>{
             resolverRef.current=resolve;

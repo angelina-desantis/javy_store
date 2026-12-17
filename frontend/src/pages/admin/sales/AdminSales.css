@@ -89,12 +89,12 @@
   cursor:pointer;
 }
 
-/* Order details page: space between the order information and the Purchased Games heading */
+/* Space above Purchased Games */
 .order-details .order-items-title{
   margin-top:40px;
 }
 
-/* Explains how the order filters combine */
+/* Filter note */
 .sales-filter-note{
   margin:0 0 20px;
   font-size:14px;
@@ -111,7 +111,7 @@
   font-size:16px;
 }
 
-/* Previous / Next controls under the orders table */
+/* Pagination */
 .sales-pagination{
   display:flex;
   align-items:center;
@@ -135,7 +135,7 @@
   cursor:not-allowed;
 }
 
-/* Let the filter controls wrap onto a second line on narrow screens */
+/* Let filters wrap on small screens */
 .sales-filters{
   flex-wrap:wrap;
 }

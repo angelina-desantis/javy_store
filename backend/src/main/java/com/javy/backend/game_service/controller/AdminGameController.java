@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Admin-only endpoints for browsing the game library when managing the catalog.
+ * Admin endpoints for the game library.
  */
 @RestController
 @RequestMapping("/api/admin/games")
@@ -44,7 +44,7 @@ public class AdminGameController {
     }
 
     /**
-     * Lists games that are not in the catalog yet, so an admin can pick one to add.
+     * Retrieves games that are not in the catalog yet.
      *
      * @param name optional game name search term (partial match)
      * @param pageable page number and size; results are always sorted by name

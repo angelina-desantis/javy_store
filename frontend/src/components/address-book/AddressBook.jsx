@@ -4,17 +4,12 @@ import {useDialog} from "../../hooks/useDialog.js";
 import {normalizePostalCode} from "../../utils/postalCode.js";
 import "./AddressBook.css";
 
-// The backend allows at most this many addresses of each kind per customer.
+//Max addresses per customer
 export const MAX_ADDRESSES=3;
 
 const EMPTY_FORM={street:"",city:"",province:"",country:"",postalCode:"",isDefault:false};
 
-/* The customer's saved shipping or billing addresses: up to 3, one of them the default.
-   Addresses can be added (while under the limit), edited, deleted or made the default.
-
-   Props:
-   - kind: "shipping" or "billing" (uses /api/shipping-addresses or /api/billing-addresses)
-   - token: the customer's JWT */
+/* Shows the customer's shipping or billing addresses. Can add, edit, delete or set default */
 function AddressBook({kind,token}){
     const {showMessage,confirm}=useDialog();
     const endpoint=kind+"-addresses";
@@ -22,7 +17,7 @@ function AddressBook({kind,token}){
 
     const [addresses,setAddresses]=useState(null);
     const [error,setError]=useState("");
-    // null: form closed, "new": adding, or the id of the address being edited.
+    //null = form closed, "new" = adding, or the id being edited
     const [editing,setEditing]=useState(null);
     const [form,setForm]=useState(EMPTY_FORM);
     const [saving,setSaving]=useState(false);
@@ -32,7 +27,7 @@ function AddressBook({kind,token}){
     async function loadAddresses(){
         try{
             const res=await authClient.get(endpoint,auth);
-            // Default address first, then the rest in the order the backend gives.
+            //Default address first
             const list=(res.data.data||[]).slice().sort((a,b)=>Number(b.isDefault)-Number(a.isDefault));
             setAddresses(list);
             setError("");
@@ -70,7 +65,7 @@ function AddressBook({kind,token}){
     const atLimit=list.length>=MAX_ADDRESSES;
 
     function openNew(){
-        // The first address saved becomes the default.
+        //First address is the default
         setForm({...EMPTY_FORM,isDefault:list.length===0});
         setEditing("new");
     }

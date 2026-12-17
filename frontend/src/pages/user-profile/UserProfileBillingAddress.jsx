@@ -7,7 +7,7 @@ import ProfileSideBar from "../../components/profile_sidebar/ProfileSidebar";
 import CustTopbar from "../../components/topbar/CustTopbar";
 import AddressBook from "../../components/address-book/AddressBook.jsx";
 
-/* The customer's saved billing addresses (up to 3) */
+/* Billing addresses page */
 function UserProfileBillingAddress(){
     const {token}=useAuth();
 

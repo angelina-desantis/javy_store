@@ -1,11 +1,11 @@
 import {useState} from "react";
 import "./AdminCustomers.css";
 
-// Number of customers shown per page in the table.
+//Customers per page
 const CUSTOMERS_PER_PAGE=15;
 
 // Displays the customer list and allows admins to search and view customers.
-// All customers are already loaded (the search and other admin pages need the full list), so paging happens here.
+//Customers are already all loaded, so page them here
 function AdminCustomers({customers,onViewCustomer}){
   const [search,setSearch]=useState("");
   const [currentPage,setCurrentPage]=useState(0);
@@ -15,13 +15,13 @@ function AdminCustomers({customers,onViewCustomer}){
     return customer.name.toLowerCase().includes(search.toLowerCase())||customer.email.toLowerCase().includes(search.toLowerCase());
   });
 
-  // Split the filtered customers into pages and show the current one.
+  //Get the current page
   const totalPages=Math.max(1,Math.ceil(filtered.length/CUSTOMERS_PER_PAGE));
   const page=Math.min(currentPage,totalPages-1);
   const pageStart=page*CUSTOMERS_PER_PAGE;
   const pageCustomers=filtered.slice(pageStart,pageStart+CUSTOMERS_PER_PAGE);
 
-  // A new search starts again from the first page.
+  //Go back to page 1 when searching
   function changeSearch(value){
     setSearch(value);
     setCurrentPage(0);
@@ -49,7 +49,7 @@ function AdminCustomers({customers,onViewCustomer}){
           </thead>
 
           <tbody>
-            {/*map to display the current page of filtered customers as rows in the table */}
+            {/* Show the current page of customers */}
             {pageCustomers.map((customer)=>(
                 <tr key={customer.id}>
                 <td>{customer.name}</td>

@@ -70,7 +70,7 @@ function AdminOrderDetails({order,token,onBack}){
           </table>
 
           <h3>Subtotal: ${Number(details.subtotal).toFixed(2)}</h3>
-          {/* The backend's "tax" is the rate (e.g. 0.13); the amount charged is total minus subtotal */}
+          {/* tax is the rate, so the amount is total minus subtotal */}
           <p>Tax ({Math.round(Number(details.tax)*10000)/100}%): ${(Number(details.total)-Number(details.subtotal)).toFixed(2)}</p>
           <h3>Total: ${Number(details.total).toFixed(2)}</h3>
         </div>

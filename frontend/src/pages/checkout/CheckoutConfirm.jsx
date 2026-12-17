@@ -9,7 +9,7 @@ function money(value){
     return "$"+Number(value||0).toFixed(2);
 }
 
-/* Thank-you page after an order is placed, with the order's games and totals */
+/* Order confirmation page */
 function CheckoutConfirm(){
     const location=useLocation();
     const order=location.state?.order;

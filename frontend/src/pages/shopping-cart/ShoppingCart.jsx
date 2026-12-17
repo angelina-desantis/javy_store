@@ -12,18 +12,13 @@ function money(value){
     return "$"+Number(value||0).toFixed(2);
 }
 
-/* The shopping cart: each game with its cover, a quantity stepper and Remove, then an order summary with Checkout.
-
-   Props:
-   - cart: [{id, name, imageUrl, price, quantity}]
-   - taxRate: the backend's tax rate (e.g. 0.13), or null before the cart has loaded
-   - onCartChange: takes a cart response from the backend and updates the app's cart */
+/* Shopping cart page */
 function ShoppingCart({cart,taxRate,onCartChange}){
     const {showMessage}=useDialog();
     const navigate=useNavigate();
     const {isAuthenticated}=useAuth();
     const [guestCartId]=useLocalStorage("guest_cart_id",null);
-    // The game whose quantity or removal is being saved, so its buttons can be disabled meanwhile.
+    //Item being updated
     const [busyId,setBusyId]=useState(null);
 
     async function updateQuantity(id,quantity){

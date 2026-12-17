@@ -1,5 +1,4 @@
-/* Game details card: cover, name, year, platforms, rating, genre and theme tags, summary and screenshots.
-   Shared by the admin Edit Game page and the customer product page. */
+/* Game details card, used by admin and customer pages */
 
 .game-overview{
   background:var(--bg-card);
@@ -72,7 +71,7 @@
   border:1px solid var(--accent-border);
 }
 
-/* Themes are shown in grey to tell them apart from genres */
+/* Themes are grey */
 .game-tag.theme{
   color:var(--text-h);
   background:var(--bg-input);
@@ -86,7 +85,7 @@
   max-width:75ch;
 }
 
-/* Screenshots side by side, scrolling sideways if they don't fit */
+/* Screenshots in a row */
 .game-overview-screenshots{
   display:flex;
   gap:12px;
@@ -95,7 +94,7 @@
   padding-bottom:6px;
 }
 
-/* Each screenshot is a button that opens the slideshow */
+/* Screenshot button */
 .game-overview-screenshots button{
   flex-shrink:0;
   padding:0;

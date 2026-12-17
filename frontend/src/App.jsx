@@ -30,11 +30,11 @@ function App(){
     const {showMessage}=useDialog();
     const {isAuthenticated,token}=useAuth();
     const [cart,setCart]=useState([]);
-    // The backend's tax rate (e.g. 0.13), for the cart and checkout summaries.
+    //Tax rate from the backend (ex. 0.13)
     const [taxRate,setTaxRate]=useState(null);
     const [guestCartId,setGuestCartId]=useLocalStorage("guest_cart_id",null);
 
-    //Keep the cart from a backend cart response
+    //Keep the cart from the backend response
     function updateCartList(data){
         const games=data.items.map((item)=>({
             id:item.catalogId,
@@ -50,8 +50,7 @@ function App(){
         }
     }
 
-    // Once logged in, the guest cart has been claimed by the account (see AuthProvider), so forget its id.
-    // Otherwise a guest cart already given to the account could be shown again after logging out.
+    //After login the guest cart belongs to the account, so clear its id
     useEffect(()=>{
         if(isAuthenticated&&guestCartId){
             setGuestCartId(null);
@@ -96,7 +95,7 @@ function App(){
 
     return (
         <Routes>
-            {/* The catalog is the store's home page; the old /home and /catalog addresses lead there too */}
+            {/* Catalog is the home page, old addresses go there too */}
             <Route path="/" element={<Catalog addToCart={addToCart}/>}/>
             <Route path="/home" element={<Navigate to="/" replace/>}/>
             <Route path="/catalog" element={<Navigate to="/" replace/>}/>
@@ -109,10 +108,10 @@ function App(){
             <Route path="/registration/shipping" element={<RegistrationShippingInfo/>}/>
 
             <Route path="/product/:id" element={<Product addToCart={addToCart}/>}/>
-            {/* Reviews are now written on the product page itself */}
+            {/* Reviews are written on the product page now */}
             <Route path="/product_review" element={<Navigate to="/" replace/>}/>
 
-            {/* Checkout is one page; the old step-by-step addresses lead there */}
+            {/* Checkout is one page now, old step addresses go there */}
             <Route path="/checkout" element={<Checkout cart={cart} taxRate={taxRate} setCart={setCart}/>}/>
             <Route path="/checkout/billing" element={<Navigate to="/checkout" replace/>}/>
             <Route path="/checkout/shipping" element={<Navigate to="/checkout" replace/>}/>

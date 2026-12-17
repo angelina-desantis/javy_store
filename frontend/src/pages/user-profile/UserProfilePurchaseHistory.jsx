@@ -11,10 +11,10 @@ import "./UserProfile.css";
 import ProfileSideBar from "../../components/profile_sidebar/ProfileSidebar";
 import CustTopbar from "../../components/topbar/CustTopbar";
 
-// How many orders to show per page.
+//Orders per page
 const ORDERS_PER_PAGE=10;
 
-// Order dates shown in the store's time zone, e.g. "Dec 15, 2026".
+//Format order dates
 const orderDate=new Intl.DateTimeFormat("en-CA",{timeZone:STORE_TIME_ZONE,year:"numeric",month:"short",day:"numeric"});
 
 const STATUS={
@@ -29,12 +29,12 @@ function money(value){
     return "$"+Number(value||0).toFixed(2);
 }
 
-/* Short, readable order number from the order's id */
+/* Short order number */
 function orderNumber(orderId){
     return "#"+String(orderId||"").slice(0,8).toUpperCase();
 }
 
-/* The games, totals, payment card and address of one order, loaded when its row is opened */
+/* Order details */
 function OrderDetails({orderId,token}){
     const [details,setDetails]=useState(null);
     const [error,setError]=useState("");
@@ -67,7 +67,7 @@ function OrderDetails({orderId,token}){
 
     const subtotal=Number(details.subtotal);
     const total=Number(details.total);
-    // The backend stores tax as a rate (e.g. 0.13).
+    //Tax is a rate
     const taxPercent=Math.round(Number(details.tax)*10000)/100;
     const address=details.shippingAddress;
     const card=details.card;
@@ -120,7 +120,7 @@ function OrderDetails({orderId,token}){
     );
 }
 
-/* The customer's past orders, newest first, with details for each order */
+/* Purchase history page */
 function UserProfilePurchaseHistory(){
     const {token}=useAuth();
     const [orders,setOrders]=useState(null);

@@ -1,5 +1,4 @@
-/* Shared styles for the customer profile tabs, matching the admin panel:
-   a page header, content in dark cards, two-column forms, tables and status badges. */
+/* Styles for the profile pages */
 
 .profile-layout {
     display: flex;
@@ -15,7 +14,7 @@
     text-align: left;
 }
 
-/* ---------- Page header ---------- */
+/* Page header */
 
 .profile-header h1 {
     margin: 0;
@@ -28,7 +27,7 @@
     color: var(--text);
 }
 
-/* ---------- Cards ---------- */
+/* Cards */
 
 .profile-card {
     max-width: 900px;
@@ -63,7 +62,7 @@
     color: var(--text);
 }
 
-/* ---------- Forms ---------- */
+/* Forms */
 
 .profile-form-grid {
     display: grid;
@@ -123,7 +122,7 @@
     margin-top: 30px;
 }
 
-/* ---------- Buttons ---------- */
+/* Buttons */
 
 .profile-btn {
     border: none;
@@ -180,7 +179,7 @@
     text-decoration: underline;
 }
 
-/* ---------- Tables (same look as the admin tables) ---------- */
+/* Tables */
 
 .profile-table {
     width: 100%;
@@ -208,7 +207,7 @@
     font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Badges ---------- */
+/* Badges */
 
 .profile-badge {
     display: inline-block;
@@ -234,7 +233,7 @@
     border-color: rgba(74, 222, 128, 0.4);
 }
 
-/* ---------- Saved payment cards (Billing) ---------- */
+/* Saved cards */
 
 .saved-cards {
     display: grid;
@@ -290,7 +289,7 @@
     align-self: flex-start;
 }
 
-/* ---------- Purchase history ---------- */
+/* Purchase history */
 
 .profile-message {
     margin-top: 30px;
@@ -429,7 +428,7 @@
     color: var(--text-h);
 }
 
-/* ---------- Wishlist ---------- */
+/* Wishlist */
 
 .wishlist-list {
     list-style: none;
@@ -520,7 +519,7 @@
     }
 }
 
-/* ---------- Empty states ---------- */
+/* Empty pages */
 
 .profile-empty {
     margin-top: 30px;

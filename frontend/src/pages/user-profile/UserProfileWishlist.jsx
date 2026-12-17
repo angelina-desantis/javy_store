@@ -10,14 +10,11 @@ import "./UserProfile.css";
 import ProfileSideBar from "../../components/profile_sidebar/ProfileSidebar";
 import CustTopbar from "../../components/topbar/CustTopbar";
 
-/* Games the customer saved for later, with Add to Cart and Remove buttons.
-
-   Props:
-   - addToCart: adds a game to the cart; resolves to true when it worked */
+/* Wishlist page */
 function UserProfileWishlist({addToCart}){
     const {showMessage}=useDialog();
     const {wishlist,loading,error,removeEntry}=useWishlist();
-    // The game just added to the cart, to show "Added" on its button for a moment.
+    //Game that was just added
     const [addedId,setAddedId]=useState(null);
 
     async function removeGame(id){

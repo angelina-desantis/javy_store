@@ -44,7 +44,7 @@ function EditGame({game,onBack,onSave}){
         <button type="button" className="admin-back-button" onClick={onBack}>← Back</button>
       </div>
 
-      {/* The game's cover, details and screenshots (read-only) */}
+      {/* Game details */}
       <GameOverview game={game}/>
 
       <div className="edit-game-form">

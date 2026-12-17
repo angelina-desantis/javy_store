@@ -31,7 +31,7 @@ public record PublicUserResponse(
     }
 
     private static String getFirstInitial(String lastName) {
-        // A user's last name can be missing; show no initial instead of failing.
+        // Last name can be null
         if (lastName == null || lastName.isBlank()) {
             return null;
         }

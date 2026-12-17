@@ -1,4 +1,4 @@
-/* Saved addresses as tiles, up to three side by side (uses the profile page's shared card, form and button styles) */
+/* Saved addresses, up to 3 in a row */
 .address-tiles{
   display:grid;
   grid-template-columns:repeat(auto-fill,minmax(230px,1fr));

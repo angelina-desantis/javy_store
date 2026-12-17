@@ -13,10 +13,10 @@ import "./UserProfileReviews.css";
 import ProfileSideBar from "../../components/profile_sidebar/ProfileSidebar";
 import CustTopbar from "../../components/topbar/CustTopbar";
 
-// How many reviews to show per page.
+//Reviews per page
 const REVIEWS_PER_PAGE=10;
 
-/* Five stars, filled up to the rating (1 to 5) */
+/* Show stars for the rating */
 function Stars({rating}){
     const value=Math.max(0,Math.min(5,Math.round(Number(rating)||0)));
     return (
@@ -33,10 +33,10 @@ function UserProfileReviews(){
     const [page,setPage]=useState(0);
     const [loading,setLoading]=useState(true);
     const [error,setError]=useState("");
-    // Changing this reloads the current page (e.g. after deleting a review).
+    //Reload reviews when this changes
     const [reloadKey,setReloadKey]=useState(0);
 
-    // The review being edited, if any.
+    //Review being edited
     const [editingId,setEditingId]=useState(null);
 
     useEffect(()=>{
@@ -54,7 +54,7 @@ function UserProfileReviews(){
                 });
                 if(!ignore){
                     const data=res.data.data;
-                    // If the last review on a later page was deleted, go back a page.
+                    //Go back a page if the page is now empty
                     if(data.content.length===0&&page>0){
                         setPage(page-1);
                         return;
@@ -79,7 +79,7 @@ function UserProfileReviews(){
         };
     },[token,page,reloadKey]);
 
-    /* Save the edited review; returns true so the form closes */
+    /* Save the review */
     async function saveReview(reviewId,review){
         try{
             const res=await authClient.put("reviews/"+reviewId,review,{

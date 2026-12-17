@@ -3,18 +3,13 @@ import authClient from "../../../api/auth/authClient.js";
 import {useLocalStorage} from "../../../hooks/useLocalStorage.js";
 import {releaseYear} from "../../../utils/games.js";
 
-// Number of games listed per page in the picker.
+//Games per page
 const GAMES_PER_PAGE=8;
 
-// Wait this long after the admin stops typing before searching.
+//Wait before searching
 const SEARCH_DELAY_MS=300;
 
-/* Lets an admin search the game library and pick a game that is not in the catalog yet.
-   Uses GET /api/admin/games/not-in-catalog.
-
-   Props:
-   - selected: the chosen game (from the backend's game search response), or null
-   - onSelect: called with the chosen game, or null to choose again */
+/* Search for games that aren't in the catalog */
 function GamePicker({selected,onSelect}){
   const [token]=useLocalStorage("token",null);
   const [search,setSearch]=useState("");
@@ -25,7 +20,7 @@ function GamePicker({selected,onSelect}){
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState("");
 
-  // Search only once the admin pauses typing, and start again from the first page.
+  //Search after typing stops
   useEffect(()=>{
     const timer=setTimeout(()=>{
       setQuery(search.trim());
@@ -34,13 +29,13 @@ function GamePicker({selected,onSelect}){
     return ()=>clearTimeout(timer);
   },[search]);
 
-  //Load one page of games that can still be added to the catalog.
+  //Load one page of games
   useEffect(()=>{
-    // While a game is selected the list is hidden, so there is nothing to load.
+    //Nothing to load when a game is selected
     if(selected){
       return;
     }
-    // Ignore a response that arrives after the search or page has changed again.
+    //Ignore old responses
     let ignore=false;
 
     async function loadGames(){
@@ -78,7 +73,7 @@ function GamePicker({selected,onSelect}){
     };
   },[token,query,page,selected]);
 
-  // Show the chosen game, with a way to pick a different one.
+  //Show the selected game
   if(selected){
     return (
       <div className="game-picker-selected">

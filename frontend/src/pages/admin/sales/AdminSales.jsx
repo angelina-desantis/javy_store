@@ -4,7 +4,7 @@ import authClient from "../../../api/auth/authClient.js";
 import {useLocalStorage} from "../../../hooks/useLocalStorage.js";
 import {formatStoreDate} from "../../../utils/storeTime.js";
 
-// Number of orders requested from the backend per page.
+//Orders per page
 const ORDERS_PER_PAGE=15;
 
 function AdminSales({games,customers,onViewOrder}){
@@ -19,9 +19,9 @@ function AdminSales({games,customers,onViewOrder}){
   const [error,setError]=useState("");
   const [token]=useLocalStorage("token",null);
 
-  //Load one page of orders from the backend, filtered by customer or game, and by date.
+  //Load one page of orders with the filters
   useEffect(()=>{
-    // Ignore a response that arrives after the filters or page have changed again.
+    //Ignore old responses
     let ignore=false;
 
     async function loadOrders(){
@@ -32,7 +32,7 @@ function AdminSales({games,customers,onViewOrder}){
       }
       setLoading(true);
 
-      // The backend filters by one customer or one game, not both at once.
+      //Backend filters by customer or game, not both
       let url="orders/admin";
       if(customer!==""){
         url="orders/admin/user/"+customer;
@@ -40,7 +40,7 @@ function AdminSales({games,customers,onViewOrder}){
         url="orders/admin/catalog/"+product;
       }
 
-      // The backend turns from/to into whole days in the store's time zone.
+      //Dates are in store time
       const params={page:page,size:ORDERS_PER_PAGE};
       if(date!==""){
         params.from=date;
@@ -87,7 +87,7 @@ function AdminSales({games,customers,onViewOrder}){
     };
   },[token,customer,product,date,page]);
 
-  // Changing a filter starts again from the first page.
+  //Go back to page 1 when a filter changes
   function changeCustomer(value){
     setCustomer(value);
     if(value!==""){
@@ -109,7 +109,7 @@ function AdminSales({games,customers,onViewOrder}){
     setPage(0);
   }
 
-  // Customers listed alphabetically in the dropdown.
+  //Sort customers by name
   const customerOptions=customers.slice().sort((a,b)=>a.name.localeCompare(b.name));
 
   const firstShown=page*ORDERS_PER_PAGE+1;

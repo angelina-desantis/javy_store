@@ -76,8 +76,7 @@ public class GameService {
     }
 
     /**
-     * Lists games that are not in the store's catalog yet, sorted by name, optionally matching a name search.
-     * The game id breaks ties between games with the same name so pages stay in the same order.
+     * Retrieves games that are not in the catalog yet, sorted by name.
      *
      * @param name optional game name search term (partial match)
      * @param pageable page number and size

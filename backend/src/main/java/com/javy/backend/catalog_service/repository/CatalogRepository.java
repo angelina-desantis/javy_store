@@ -149,7 +149,7 @@ public interface CatalogRepository extends JpaRepository<Catalog, UUID> {
     );
 
     /**
-     * Lists the names of the genres used by active catalog products.
+     * Finds the genres of active catalog products.
      *
      * @return genre names, alphabetical
      */
@@ -164,7 +164,7 @@ public interface CatalogRepository extends JpaRepository<Catalog, UUID> {
     List<String> findActiveGenreNames();
 
     /**
-     * Lists the names of the platforms used by active catalog products.
+     * Finds the platforms of active catalog products.
      *
      * @return platform names, alphabetical
      */
@@ -179,7 +179,7 @@ public interface CatalogRepository extends JpaRepository<Catalog, UUID> {
     List<String> findActivePlatformNames();
 
     /**
-     * Lists the names of the themes used by active catalog products.
+     * Finds the themes of active catalog products.
      *
      * @return theme names, alphabetical
      */

@@ -5,9 +5,7 @@ import {useLocalStorage} from "../../hooks/useLocalStorage.js";
 import {login,register,logout,userProfile} from "../../api/auth/authService.js";
 import authClient from "../../api/auth/authClient.js";
 
-/* Move the cart the customer filled as a guest over to their account (POST /api/cart/claim).
-   The backend merges it into the account's cart if they already have one. Runs with the new token
-   before it is saved, so the cart the app loads next already includes the guest's games. */
+/* Give the guest cart to the user after they log in or sign up */
 async function claimGuestCart(newToken){
     let guestCartId;
     try{
@@ -24,10 +22,10 @@ async function claimGuestCart(newToken){
             headers:{Authorization:`Bearer ${newToken}`}
         });
     }catch(err){
-        // Logging in still works if the cart can't be claimed; the account's own cart is shown.
+        //Still log in if this fails
         console.log(err);
     }
-    // The guest cart now belongs to the account (or no longer exists), so stop using its id.
+    //Clear the guest cart id
     localStorage.removeItem("guest_cart_id");
 }
 

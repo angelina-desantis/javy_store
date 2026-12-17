@@ -5,7 +5,7 @@ import {useModal} from "../../../hooks/useModal.jsx";
 import GamePicker from "./GamePicker.jsx";
 
 function AddGame({onBack,onSave}){
-  // The game chosen from the library (not in the catalog yet), or null.
+  //Selected game
   const [selectedGame,setSelectedGame]=useState(null);
   const [price,setPrice]=useState("");
   const [stock,setStock]=useState("");
@@ -55,7 +55,7 @@ function AddGame({onBack,onSave}){
       <div className="add-game-form">
         <h2>Game Information</h2>
       
-        {/*Choose a game from the library that is not in the catalog yet. */}
+        {/* Pick a game that isn't in the catalog yet */}
         <label>Game</label>
         <GamePicker selected={selectedGame} onSelect={setSelectedGame}/>
 

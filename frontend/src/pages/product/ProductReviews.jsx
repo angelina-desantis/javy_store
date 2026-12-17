@@ -5,10 +5,10 @@ import {formatRating} from "../../utils/games.js";
 import {useDialog} from "../../hooks/useDialog.js";
 import ReviewForm from "../../components/review-form/ReviewForm.jsx";
 
-// How many reviews to show per page.
+//Reviews per page
 const REVIEWS_PER_PAGE=15;
 
-/* Five stars, filled up to the rating (1 to 5) */
+/* Show stars for the rating */
 function Stars({rating}){
     const value=Math.max(0,Math.min(5,Math.round(Number(rating)||0)));
     return (
@@ -18,7 +18,7 @@ function Stars({rating}){
     );
 }
 
-/* "Jane D.", or "Customer" when the reviewer has no name saved */
+/* Reviewer name */
 function reviewerName(user){
     const first=(user?.firstName||"").trim();
     const initial=(user?.lastInitial||"").trim();
@@ -28,19 +28,12 @@ function reviewerName(user){
     return initial?first+" "+initial+".":first;
 }
 
-/* A game's reviews, newest first, 15 per page (GET /api/reviews/catalog/{catalogId}),
-   with a Write a Review form that opens under the button for logged-in customers.
-
-   Props:
-   - catalogId: the game's catalog id
-   - averageRating: the game's average rating, or null when it has no reviews
-   - isAuthenticated, token: the customer's login; guests see a link to log in instead of the form
-   - onReviewPosted: called after a review is posted, e.g. to refresh the average rating */
+/* Reviews for a game, with a form to write one */
 function ProductReviews({catalogId,averageRating,isAuthenticated,token,onReviewPosted}){
     const {showMessage}=useDialog();
     const [page,setPage]=useState(0);
     const [writing,setWriting]=useState(false);
-    // Changing this reloads the current page of reviews (e.g. after posting one).
+    //Reload reviews when this changes
     const [reloadKey,setReloadKey]=useState(0);
     const [shownCatalogId,setShownCatalogId]=useState(catalogId);
     const [result,setResult]=useState(null);
@@ -48,7 +41,7 @@ function ProductReviews({catalogId,averageRating,isAuthenticated,token,onReviewP
     const [error,setError]=useState("");
     const sectionRef=useRef(null);
 
-    // Start from the first page when moving to another game.
+    //Go back to page 1 for a new game
     if(catalogId!==shownCatalogId){
         setShownCatalogId(catalogId);
         setPage(0);
@@ -56,7 +49,7 @@ function ProductReviews({catalogId,averageRating,isAuthenticated,token,onReviewP
         setWriting(false);
     }
 
-    /* Post the new review; returns true so the form closes, or false to keep what was typed */
+    /* Post the review */
     async function postReview(review){
         try{
             await authClient.post("reviews",{...review,catalogId},{

@@ -7,7 +7,7 @@
     text-align:left;
 }
 
-/* Title on the left, search on the right */
+/* Title and search */
 .catalog-header{
     display:flex;
     flex-wrap:wrap;
@@ -41,7 +41,7 @@
     border-color:var(--accent);
 }
 
-/* Filters on the left, games on the right */
+/* Filters and games */
 .catalog-body{
     display:grid;
     grid-template-columns:240px 1fr;
@@ -50,7 +50,7 @@
     align-items:start;
 }
 
-/* ---------- Filters ---------- */
+/* Filters */
 
 .catalog-filters{
     position:sticky;
@@ -145,7 +145,7 @@
     accent-color:var(--accent);
 }
 
-/* ---------- Results ---------- */
+/* Results */
 
 .catalog-results{
     min-width:0;
@@ -178,7 +178,7 @@
     width:auto;
 }
 
-/* Only shown on small screens, where the filters are hidden until opened */
+/* Filters button for small screens */
 .catalog-filters-toggle{
     display:none;
     padding:9px 14px;
@@ -242,7 +242,7 @@
     cursor:pointer;
 }
 
-/* Responsive grid of product cards */
+/* Game grid */
 .game-grid{
     display:grid;
     grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
@@ -251,7 +251,7 @@
     transition:opacity 0.15s;
 }
 
-/* While the next results load, keep the current ones on screen, dimmed */
+/* Dim while loading */
 .game-grid.refreshing{
     opacity:0.5;
 }

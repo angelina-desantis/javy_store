@@ -37,7 +37,7 @@
     font-weight:600;
 }
 
-/* Each review is its own card */
+/* Review card */
 .my-review-list{
     list-style:none;
     margin:24px 0 0;

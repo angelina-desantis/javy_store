@@ -25,15 +25,15 @@ function AdminApp(){
   const [selectedGame,setSelectedGame]=useState(null);
   const [selectedCustomer,setSelectedCustomer]=useState(null);
   const [token]=useLocalStorage("token",null);
-  // The signed-in admin, shown at the bottom of the sidebar and on the profile page.
+  //Logged in admin
   const [adminUser,setAdminUser]=useLocalStorage("user",null);
   const [customers,setCustomers]=useState([]);
   const [games,setGames]=useState([]);
   const [error,setError]=useState("");
   const [selectedOrder,setSelectedOrder]=useState(null);
-  // Shows save results (success or failure) in our own dialog instead of alert().
+  //Popup for save messages
   const {modal,showMessage}=useModal();
-  //Load the signed-in admin's latest name and email (the saved copy may be from an older login)
+  //Load the admin's name and email
   useEffect(()=>{
     if(!token){
       return;
@@ -51,7 +51,7 @@ function AdminApp(){
     };
   },[token,setAdminUser]);
 
-  //Save the admin's first and last name (email can't be changed, same as for customers)
+  //Save the admin's first and last name (email can't be changed)
   async function updateProfile(firstName,lastName){
     try{
       const res=await authClient.put("users/me",{firstName,lastName},{
@@ -67,12 +67,12 @@ function AdminApp(){
     }
   }
 
-  //Log out: revoke the token on the backend, forget the saved session and go to the login page
+  //Log out and go to the login page
   async function logout(){
     try{
       await authClient.post("auth/logout",{},{headers:{Authorization:`Bearer ${token}`}});
     }catch(err){
-      // Still log out locally if the backend is unreachable or the token already expired.
+      //Still log out if the backend can't be reached
       console.log(err);
     }
     localStorage.removeItem("token");

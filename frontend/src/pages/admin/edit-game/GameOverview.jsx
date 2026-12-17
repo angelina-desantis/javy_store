@@ -2,12 +2,7 @@ import {useState,useEffect} from "react";
 import authClient from "../../../api/auth/authClient.js";
 import GameDetails from "../../../components/game-details/GameDetails.jsx";
 
-/* Shows the game being edited above the Edit Game form.
-   The basics come from the Games table straight away; the rest is loaded from the detailed
-   catalog endpoint (GET /api/catalog/{catalogId}), which can be slower because it also asks IGDB for screenshots.
-
-   Props:
-   - game: the catalog game from the Games table ({id, name, imageUrl, firstReleaseDate, averageRating, description, ...}) */
+/* Shows the game above the edit form */
 function GameOverview({game}){
   const [details,setDetails]=useState(null);
   const [loading,setLoading]=useState(true);
@@ -22,7 +17,7 @@ function GameOverview({game}){
           setDetails(res.data.data);
         }
       }catch(err){
-        // The basics from the Games table are still shown if the details can't be loaded.
+        //Still show the basic info if this fails
         console.log(err);
       }
       if(!ignore){

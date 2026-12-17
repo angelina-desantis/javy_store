@@ -106,8 +106,7 @@ public class CatalogController {
     }
 
     /**
-     * Lists the values the catalog can be filtered by: the genres, platforms and themes
-     * of active products, and the lowest and highest active price.
+     * Retrieves the genres, platforms, themes and price range of active products.
      *
      * @return the catalog's filter options
      */

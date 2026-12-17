@@ -5,7 +5,7 @@ import {isTokenExpired} from "../../utils/jwt.js";
 const LOGIN_PATH="/login";
 const HOME_PATH="/";
 
-/* Read the JWT the customer app saved with useLocalStorage (stored as a JSON string) */
+/* Get the saved token */
 function readStoredToken(){
     try{
         const raw=localStorage.getItem("token");
@@ -15,7 +15,7 @@ function readStoredToken(){
     }
 }
 
-/* Read the user object the customer app saved at login, if any */
+/* Get the saved user */
 function readStoredUser(){
     try{
         const raw=localStorage.getItem("user");
@@ -25,25 +25,24 @@ function readStoredUser(){
     }
 }
 
-/* Send a logged-in user who is not an admin to the store's main page (they stay logged in) */
+/* Send non admins to the main page */
 function redirectToHome(){
     window.location.replace(HOME_PATH);
 }
 
-/* Forget the stored session and send the user to the login page */
+/* Clear the session and go to login */
 function redirectToLogin(){
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     window.location.replace(LOGIN_PATH);
 }
 
-/* Renders the admin panel only for a logged-in user with the ADMIN role.
-   No valid JWT: redirects to the login page. Valid JWT but not an admin: redirects to the main page. */
+/* Only show the admin panel to admins, otherwise redirect */
 export default function AdminAuthGuard({children}){
     const [verified,setVerified]=useState(false);
 
     useEffect(()=>{
-        // Any admin request rejected as unauthenticated (e.g. the token expires mid-session) logs out.
+        //Log out if a request comes back unauthorized
         const interceptor=authClient.interceptors.response.use(
             (response)=>response,
             (error)=>{
@@ -57,25 +56,25 @@ export default function AdminAuthGuard({children}){
         async function verifySession(){
             const token=readStoredToken();
 
-            // Missing, malformed or expired token: no need to ask the backend.
+            //No token or expired token
             if(!token||isTokenExpired(token)){
                 redirectToLogin();
                 return;
             }
 
-            // The user saved at login already says this is not an admin: skip the backend round trip.
+            //Saved user is not an admin
             const storedUser=readStoredUser();
             if(storedUser?.role&&storedUser.role!=="ADMIN"){
                 redirectToHome();
                 return;
             }
 
-            // Let the backend confirm the signature and that the token was not revoked by logout.
+            //Check the token with the backend
             try{
                 const res=await authClient.get("users/me",{
                     headers:{Authorization:`Bearer ${token}`}
                 });
-                // The backend's answer is the authority on the role.
+                //Use the role from the backend
                 if(res.data?.data?.role!=="ADMIN"){
                     redirectToHome();
                     return;
@@ -85,7 +84,7 @@ export default function AdminAuthGuard({children}){
                 if(err.response?.status===401||err.response?.status===403){
                     redirectToLogin();
                 }else{
-                    // Backend unreachable: let the panel render and show its own error messages.
+                    //Backend is down, still show the panel
                     console.log(err);
                     setVerified(true);
                 }

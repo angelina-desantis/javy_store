@@ -82,9 +82,9 @@
   color:var(--bg);
 }
 
-/* ---------- Customer Addresses page ---------- */
+/* Customer Addresses page */
 
-/* Each section (shipping, billing, the add/edit form) is a card like Customer Information */
+/* Address sections */
 .addresses-box{
   background:var(--bg-card);
   padding:30px;
@@ -102,7 +102,7 @@
   color:var(--text);
 }
 
-/* Saved addresses side by side, wrapping onto new rows */
+/* Addresses in a row */
 .address-list{
   display:grid;
   grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
@@ -139,7 +139,7 @@
   font-size:13px;
 }
 
-/* Edit / Delete pinned to the bottom of each address card, so they line up across cards */
+/* Edit and delete buttons at the bottom */
 .address-actions{
   display:flex;
   gap:10px;
@@ -156,7 +156,7 @@
   cursor:pointer;
 }
 
-/* Add/edit form: fields in two columns, buttons across the full width */
+/* Address form */
 .address-form{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));

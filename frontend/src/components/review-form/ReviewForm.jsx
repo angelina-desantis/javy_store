@@ -1,12 +1,12 @@
 import {useState,useId} from "react";
 import "./ReviewForm.css";
 
-// Limits enforced by the backend.
+//Backend limits
 const TITLE_MAX=255;
 const DESCRIPTION_MAX=500;
 const RATING_WORDS=["","Poor","Fair","Good","Great","Excellent"];
 
-/* Five clickable stars for choosing a rating from 1 to 5 (a radio group, so arrow keys work too) */
+/* Star rating picker */
 function StarRatingInput({value,onChange,name,labelledBy}){
     const [hover,setHover]=useState(0);
     const shown=hover||value;
@@ -31,13 +31,7 @@ function StarRatingInput({value,onChange,name,labelledBy}){
     );
 }
 
-/* Form for writing or editing a review: star rating (required), title and description (optional).
-
-   Props:
-   - initial: {title, rating, description} to start from when editing
-   - submitLabel: e.g. "Post Review" or "Save Changes"
-   - onSubmit: called with {title, rating, description}; resolves to true when saved (the form keeps its values otherwise)
-   - onCancel: closes the form */
+/* Form to write or edit a review */
 function ReviewForm({initial,submitLabel="Post Review",onSubmit,onCancel}){
     const id=useId();
     const [rating,setRating]=useState(Number(initial?.rating)||0);
