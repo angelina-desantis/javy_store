@@ -148,4 +148,64 @@ public interface CatalogRepository extends JpaRepository<Catalog, UUID> {
             Integer quantity
     );
 
+    /**
+     * Lists the names of the genres used by active catalog products.
+     *
+     * @return genre names, alphabetical
+     */
+    @Query("""
+        SELECT DISTINCT gen.name
+        FROM Catalog c
+        JOIN c.game g
+        JOIN g.genres gen
+        WHERE c.isActive = true
+        ORDER BY gen.name
+        """)
+    List<String> findActiveGenreNames();
+
+    /**
+     * Lists the names of the platforms used by active catalog products.
+     *
+     * @return platform names, alphabetical
+     */
+    @Query("""
+        SELECT DISTINCT p.name
+        FROM Catalog c
+        JOIN c.game g
+        JOIN g.platforms p
+        WHERE c.isActive = true
+        ORDER BY p.name
+        """)
+    List<String> findActivePlatformNames();
+
+    /**
+     * Lists the names of the themes used by active catalog products.
+     *
+     * @return theme names, alphabetical
+     */
+    @Query("""
+        SELECT DISTINCT t.name
+        FROM Catalog c
+        JOIN c.game g
+        JOIN g.themes t
+        WHERE c.isActive = true
+        ORDER BY t.name
+        """)
+    List<String> findActiveThemeNames();
+
+    /**
+     * Finds the lowest price among active catalog products.
+     *
+     * @return the lowest price, or null if there are no active products
+     */
+    @Query("SELECT MIN(c.price) FROM Catalog c WHERE c.isActive = true")
+    BigDecimal findActiveMinPrice();
+
+    /**
+     * Finds the highest price among active catalog products.
+     *
+     * @return the highest price, or null if there are no active products
+     */
+    @Query("SELECT MAX(c.price) FROM Catalog c WHERE c.isActive = true")
+    BigDecimal findActiveMaxPrice();
 }

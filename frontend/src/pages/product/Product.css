@@ -1,13 +1,277 @@
 .product-page {
-    padding: 40px;
-    text-align: center;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 30px;
+    box-sizing: border-box;
+    text-align: left;
 }
-.product-page button {
+
+.product-back {
+    display: inline-block;
+    margin-bottom: 20px;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 15px;
+}
+
+.product-back:hover {
+    color: var(--accent);
+}
+
+.product-loading,
+.product-missing {
+    color: var(--text-h);
+}
+
+/* The product card's cover is bigger than on the admin page */
+.product-page .game-overview-cover {
+    width: 240px;
+    height: 320px;
+}
+
+.product-page .game-overview-info h2 {
+    font-size: 34px;
+}
+
+/* ---------- Price, stock and buttons ---------- */
+
+.product-buy {
+    margin-top: 8px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.product-page .product-price {
+    color: var(--text-h);
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.product-stock {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+}
+
+.product-stock-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.product-stock.in {
+    color: #4ade80;
+}
+
+.product-stock.in .product-stock-dot {
+    background: #4ade80;
+}
+
+.product-stock.low {
+    color: var(--accent);
+}
+
+.product-stock.low .product-stock-dot {
     background: var(--accent);
-    color: var(--bg);
+}
+
+.product-stock.out {
+    color: var(--text);
+}
+
+.product-stock.out .product-stock-dot {
+    background: var(--text);
+}
+
+.product-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.product-primary,
+.product-secondary {
     border: none;
     border-radius: 6px;
-    padding: 12px 20px;
-    margin: 10px;
+    padding: 12px 22px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
     cursor: pointer;
+}
+
+.product-primary {
+    background: var(--accent);
+    color: var(--bg);
+    min-width: 180px;
+}
+
+.product-primary:hover:not(:disabled) {
+    filter: brightness(1.1);
+}
+
+.product-primary:disabled {
+    background: var(--button-secondary);
+    color: var(--text);
+    cursor: not-allowed;
+}
+
+.product-secondary {
+    background: var(--button-secondary);
+    color: var(--text-h);
+}
+
+.product-secondary:hover {
+    filter: brightness(1.2);
+}
+
+.product-cart-link {
+    color: var(--accent);
+    font-size: 15px;
+    text-decoration: none;
+}
+
+.product-cart-link:hover {
+    text-decoration: underline;
+}
+
+/* ---------- Similar games and reviews ---------- */
+
+.product-section {
+    margin-top: 40px;
+}
+
+.product-section h2 {
+    margin: 0 0 20px;
+    color: var(--text-h);
+    font-size: 26px;
+}
+
+.product-similar {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.product-reviews {
+    padding: 30px;
+    background: var(--bg-card);
+    border-radius: 12px;
+}
+
+.product-reviews-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.product-reviews-header h2 {
+    margin-bottom: 8px;
+}
+
+.product-reviews-summary {
+    margin: 0;
+    color: var(--text);
+}
+
+.product-reviews-summary strong {
+    color: var(--text-h);
+}
+
+.product-reviews-message {
+    margin: 24px 0 0;
+    color: var(--text);
+}
+
+.review-list {
+    list-style: none;
+    margin: 20px 0 0;
+    padding: 0;
+    transition: opacity 0.15s;
+}
+
+.review-list.refreshing {
+    opacity: 0.5;
+}
+
+.review {
+    padding: 20px 0;
+    border-top: 1px solid var(--border);
+}
+
+.review-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.review-top h3 {
+    margin: 0;
+    color: var(--text-h);
+    font-size: 17px;
+}
+
+.review-stars {
+    color: var(--accent);
+    letter-spacing: 2px;
+    white-space: nowrap;
+}
+
+.review-stars-empty {
+    color: var(--button-secondary);
+}
+
+.review-author {
+    margin: 6px 0 0;
+    color: var(--text);
+    font-size: 14px;
+}
+
+.review-text {
+    margin: 10px 0 0;
+    color: var(--text-h);
+    line-height: 1.5;
+    white-space: pre-line;
+}
+
+.product-reviews-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 10px;
+    color: var(--text-h);
+}
+
+.product-reviews-pagination button {
+    background: var(--accent);
+    color: #1B1920;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 16px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.product-reviews-pagination button:disabled {
+    background: var(--button-secondary);
+    color: var(--text);
+    cursor: not-allowed;
+}
+
+@media (max-width: 720px) {
+    .product-page .game-overview-cover {
+        width: 180px;
+        height: 240px;
+    }
 }

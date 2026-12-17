@@ -55,7 +55,7 @@ function RegistrationShippingInfo(){
             });
 
             //Navigate only after saving successfully
-            navigate("/home");
+            navigate("/");
         }catch(err){
             console.log(err);
             alert(err.response?.data?.message || "Failed to save shipping address.");

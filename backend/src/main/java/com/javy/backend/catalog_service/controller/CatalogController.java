@@ -2,6 +2,7 @@
 package com.javy.backend.catalog_service.controller;
 
 import com.javy.backend.catalog_service.dto.response.CatalogDetailResponse;
+import com.javy.backend.catalog_service.dto.response.CatalogFilterOptionsResponse;
 import com.javy.backend.catalog_service.dto.response.CatalogResponse;
 import com.javy.backend.catalog_service.service.CatalogService;
 import com.javy.backend.shared.dto.ApiResult;
@@ -100,6 +101,30 @@ public class CatalogController {
                 ApiResult.success(
                         "Catalog filter completed successfully.",
                         PaginatedResponse.from(response)
+                )
+        );
+    }
+
+    /**
+     * Lists the values the catalog can be filtered by: the genres, platforms and themes
+     * of active products, and the lowest and highest active price.
+     *
+     * @return the catalog's filter options
+     */
+    @GetMapping("/filter-options")
+    @Operation(
+            summary = "Get catalog filter options",
+            description = "Lists the genres, platforms and themes used by active catalog products, and their price range. "
+                    + "Use these names for the genre, platform and theme filters, which must match exactly."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Catalog filter options retrieved successfully.")
+    })
+    public ResponseEntity<ApiResult<CatalogFilterOptionsResponse>> getFilterOptions() {
+        return ResponseEntity.ok(
+                ApiResult.success(
+                        "Catalog filter options retrieved successfully.",
+                        catalogService.getFilterOptions()
                 )
         );
     }

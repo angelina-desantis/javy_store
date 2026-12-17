@@ -31,7 +31,7 @@ function CheckoutConfirm(){
                         <p>Subtotal: ${Number(order.subtotal).toFixed(2)}</p>
                         <p>Tax: ${(Number(order.total)-Number(order.subtotal)).toFixed(2)}</p>
                         <h2>Total: ${Number(order.total).toFixed(2)}</h2>
-                        <button type="button" onClick={()=>navigate("/home")}>
+                        <button type="button" onClick={()=>navigate("/")}>
                             Back to Home
                         </button>
                     </div>

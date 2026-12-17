@@ -26,3 +26,19 @@ export function igdbImage(url,size){
     }
     return url.replace(/\/t_[a-z0-9_]+\//,"/"+size+"/");
 }
+
+/* Fewer copies than this counts as low stock. */
+export const LOW_STOCK_THRESHOLD=15;
+
+/* How much stock is left, for badges and labels:
+   {level:"out", label:"Out of stock"}, {level:"low", label:"Only 4 left"} or {level:"in", label:"In stock"} */
+export function stockStatus(quantity){
+    const q=Number(quantity)||0;
+    if(q<=0){
+        return {level:"out",label:"Out of stock"};
+    }
+    if(q<LOW_STOCK_THRESHOLD){
+        return {level:"low",label:"Only "+q+" left"};
+    }
+    return {level:"in",label:"In stock"};
+}

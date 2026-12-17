@@ -10,7 +10,7 @@ function CustTopbar() {
         const result=await userLogout();
 
         if(result.success){
-            navigate("/home");
+            navigate("/");
         }else{
             alert(result.message || "Logout failed.");
         }
@@ -20,7 +20,7 @@ function CustTopbar() {
     return (
         <aside className="cust-topbar">
             <h2 className="page-logo">
-                <Link to="/home">Javy Store</Link>
+                <Link to="/">Javy Store</Link>
             </h2>
 
 
@@ -28,7 +28,7 @@ function CustTopbar() {
 
                 {/* I changed to use onClick to call the navigation functions*/}
                 
-                <Link to="/catalog">Catalog</Link>
+                <Link to="/">Catalog</Link>
                 <Link to="/shopping_cart">Shopping Cart</Link>
 
                 {/* also changed the login condition.

@@ -1,6 +1,5 @@
 import {useState,useEffect} from "react";
 import "./App.css";
-import HomePage from "./pages/homepage/HomePage";
 
 import {Routes,Route,Navigate} from "react-router-dom";
 import {useAuth} from "./hooks/auth/useAuth.js";
@@ -71,17 +70,20 @@ function App(){
             }
 
             updateCartList(data);
+            return true;
         }catch(err){
             console.log(err);
             alert("Failed to add game to cart.");
+            return false;
         }
     }
 
     return (
         <Routes>
-            <Route path="/" element={<HomePage/>}/>
-            <Route path="/home" element={<HomePage/>}/>
-            <Route path="/catalog" element={<Catalog addToCart={addToCart}/>}/>
+            {/* The catalog is the store's home page; the old /home and /catalog addresses lead there too */}
+            <Route path="/" element={<Catalog addToCart={addToCart}/>}/>
+            <Route path="/home" element={<Navigate to="/" replace/>}/>
+            <Route path="/catalog" element={<Navigate to="/" replace/>}/>
             <Route path="/shopping_cart" element={<ShoppingCart cart={cart} setCart={setCart}/>}/>
 
             <Route path="/login" element={<Login/>}/>

@@ -72,7 +72,7 @@ function ProductReview(){
                     <label>Description (optional)</label>
                     <input type="text" value={desc} onChange={(e)=>setDesc(e.target.value)}/>
                     <button type="button" onClick={processForm}>Submit</button>
-                    <button type="button" onClick={()=>navigate(catalogId?"/product/"+catalogId:"/catalog")}>
+                    <button type="button" onClick={()=>navigate(catalogId?"/product/"+catalogId:"/")}>
                         Cancel
                     </button>
                 </div>

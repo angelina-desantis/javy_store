@@ -10,10 +10,9 @@ export async function getGames(token){
 }
 
 export async function getGameById(catalogId,token){
+    // The product page is public, so only send the token when the customer is logged in.
     const response=await authClient.get("catalog/"+catalogId,{
-        headers:{
-            Authorization:`Bearer ${token}`
-        }
+        headers:token ? {Authorization:`Bearer ${token}`} : {}
     });
     return response.data.data;
 }
