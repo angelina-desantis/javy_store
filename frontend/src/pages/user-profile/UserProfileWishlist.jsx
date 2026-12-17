@@ -6,13 +6,15 @@ import "../../UserLayout.css";
 import "./UserProfile.css";
 import ProfileSideBar from "../../components/profile_sidebar/ProfileSidebar";
 import CustTopbar from "../../components/topbar/CustTopbar";
+import {useDialog} from "../../hooks/useDialog.js";
 
 function UserProfileWishlist(){
+    const {showMessage}=useDialog();
     const {wishlist,loading,error,removeEntry}=useWishlist();
     async function removeGame(id){
         const result=await removeEntry(id);
         if(!result){
-            alert("Failed to remove game.");
+            showMessage("Couldn't remove game","Failed to remove game.");
         }
     }
 

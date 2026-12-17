@@ -1,6 +1,9 @@
 import {useState,useEffect,useRef} from "react";
+import {Link} from "react-router-dom";
 import authClient from "../../api/auth/authClient.js";
 import {formatRating} from "../../utils/games.js";
+import {useDialog} from "../../hooks/useDialog.js";
+import ReviewForm from "../../components/review-form/ReviewForm.jsx";
 
 // How many reviews to show per page.
 const REVIEWS_PER_PAGE=15;
@@ -25,14 +28,20 @@ function reviewerName(user){
     return initial?first+" "+initial+".":first;
 }
 
-/* A game's reviews, newest first, 15 per page (GET /api/reviews/catalog/{catalogId}).
+/* A game's reviews, newest first, 15 per page (GET /api/reviews/catalog/{catalogId}),
+   with a Write a Review form that opens under the button for logged-in customers.
 
    Props:
    - catalogId: the game's catalog id
    - averageRating: the game's average rating, or null when it has no reviews
-   - onWriteReview: opens the review form, or null to hide the button (e.g. for guests) */
-function ProductReviews({catalogId,averageRating,onWriteReview}){
+   - isAuthenticated, token: the customer's login; guests see a link to log in instead of the form
+   - onReviewPosted: called after a review is posted, e.g. to refresh the average rating */
+function ProductReviews({catalogId,averageRating,isAuthenticated,token,onReviewPosted}){
+    const {showMessage}=useDialog();
     const [page,setPage]=useState(0);
+    const [writing,setWriting]=useState(false);
+    // Changing this reloads the current page of reviews (e.g. after posting one).
+    const [reloadKey,setReloadKey]=useState(0);
     const [shownCatalogId,setShownCatalogId]=useState(catalogId);
     const [result,setResult]=useState(null);
     const [loading,setLoading]=useState(true);
@@ -44,6 +53,30 @@ function ProductReviews({catalogId,averageRating,onWriteReview}){
         setShownCatalogId(catalogId);
         setPage(0);
         setResult(null);
+        setWriting(false);
+    }
+
+    /* Post the new review; returns true so the form closes, or false to keep what was typed */
+    async function postReview(review){
+        try{
+            await authClient.post("reviews",{...review,catalogId},{
+                headers:{Authorization:`Bearer ${token}`}
+            });
+        }catch(err){
+            console.log(err);
+            if(err.response?.status===409){
+                showMessage("You've already reviewed this game","You can change your review from the Reviews tab in your profile.");
+            }else{
+                showMessage("Couldn't post your review",err.response?.data?.message||"Please try again.");
+            }
+            return false;
+        }
+        setWriting(false);
+        setPage(0);
+        setReloadKey((k)=>k+1);
+        onReviewPosted?.();
+        showMessage("Review posted","Thanks for sharing your thoughts on this game!");
+        return true;
     }
 
     useEffect(()=>{
@@ -74,7 +107,7 @@ function ProductReviews({catalogId,averageRating,onWriteReview}){
         return ()=>{
             ignore=true;
         };
-    },[catalogId,page]);
+    },[catalogId,page,reloadKey]);
 
     function goToPage(p){
         setPage(p);
@@ -95,10 +128,16 @@ function ProductReviews({catalogId,averageRating,onWriteReview}){
                         {rating?<><Stars rating={averageRating}/> <strong>{rating}</strong> out of 5 · {total} {total===1?"review":"reviews"}</>:"No reviews yet."}
                     </p>
                 </div>
-                {onWriteReview&&(
-                    <button type="button" className="product-secondary" onClick={onWriteReview}>Write a Review</button>
+                {isAuthenticated?(
+                    !writing&&<button type="button" className="product-secondary" onClick={()=>setWriting(true)}>Write a Review</button>
+                ):(
+                    <Link to="/login" className="product-reviews-login">Log in to write a review</Link>
                 )}
             </div>
+
+            {writing&&(
+                <ReviewForm submitLabel="Post Review" onSubmit={postReview} onCancel={()=>setWriting(false)}/>
+            )}
 
             {error!==""&&<p className="product-reviews-message">{error}</p>}
             {error===""&&!result&&loading&&<p className="product-reviews-message">Loading reviews...</p>}

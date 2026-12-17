@@ -7,8 +7,10 @@ import "../../UserLayout.css";
 import "./UserProfile.css";
 import ProfileSideBar from "../../components/profile_sidebar/ProfileSidebar";
 import CustTopbar from "../../components/topbar/CustTopbar";
+import {useDialog} from "../../hooks/useDialog.js";
 
 function UserProfileBilling(){
+    const {showMessage}=useDialog();
     const {token}=useAuth();
 
     const [cards,setCards]=useState([]);
@@ -52,14 +54,14 @@ function UserProfileBilling(){
     async function processForm(){
         if(cardNum==="" || cardExpiryM==="" || cardExpiryY==="" ||
             cardName.trim()==="" || cardCode==="" || cardType===""){
-            alert("One or more fields are missing.");
+            showMessage("Missing information","One or more fields are missing.");
             return;
         }
 
         //Validate card number based on card type
         if(cardType==="VISA"){
             if(cardNum.length!==16||cardNum[0]!=="4"||!onlyDigits(cardNum)){
-                alert("Invalid Visa card number.");
+                showMessage("Check your card details","Invalid Visa card number.");
                 return;
             }
         }else if(cardType==="MASTERCARD"){
@@ -69,26 +71,26 @@ function UserProfileBilling(){
             if(cardNum.length!==16||!onlyDigits(cardNum)||
                 !((firstTwo>=51 && firstTwo<=55) ||
                 (prefix>=2221 && prefix<=2720))){
-                alert("Invalid Mastercard number.");
+                showMessage("Check your card details","Invalid Mastercard number.");
                 return;
             }
         }else if(cardType==="AMERICAN_EXPRESS"){
             if(cardNum.length!==15||!onlyDigits(cardNum)||
             !(cardNum.slice(0,2)==="34"||cardNum.slice(0,2)==="37")){
-                alert("Invalid American Express card number.");
+                showMessage("Check your card details","Invalid American Express card number.");
                 return;
             }
         }
 
         if(!onlyDigits(cardExpiryM)||cardExpiryM.length>2||
             Number(cardExpiryM)<1||Number(cardExpiryM)>12){
-            alert("Invalid expiry month.");
+            showMessage("Check your card details","Invalid expiry month.");
             return;
         }
 
         if(!onlyDigits(cardExpiryY)||cardExpiryY.length!==4||
             Number(cardExpiryY)<2000 || Number(cardExpiryY)>2035){
-            alert("Invalid expiry year.");
+            showMessage("Check your card details","Invalid expiry year.");
             return;
         }
 
@@ -99,19 +101,19 @@ function UserProfileBilling(){
 
         if(year<now.getFullYear() ||
             (year===now.getFullYear() && month<now.getMonth()+1)){
-            alert("This card has expired.");
+            showMessage("Check your card details","This card has expired.");
             return;
         }
 
         //Validate security code based on card type
         if(cardType==="AMERICAN_EXPRESS"){
             if(cardCode.length!==4||!onlyDigits(cardCode)){
-                alert("American Express security code must be 4 digits.");
+                showMessage("Check your card details","American Express security code must be 4 digits.");
                 return;
             }
         }else{
             if(cardCode.length!==3||!onlyDigits(cardCode)){
-                alert("Security code must be 3 digits.");
+                showMessage("Check your card details","Security code must be 3 digits.");
                 return;
             }
         }
@@ -134,9 +136,9 @@ function UserProfileBilling(){
             setCardName("");
             setCardCode("");
             setCardType("");
-            alert("Card added successfully.");
+            showMessage("Card added","Card added successfully.");
         }catch(err){
-            alert("Failed to add card.");
+            showMessage("Couldn't save your card","Failed to add card.");
         }
     }
 
@@ -147,7 +149,7 @@ function UserProfileBilling(){
             const res=await getCards(token);
             setCards(res.data.data);
         }catch(err){
-            alert(err.response?.data?.message || "Failed to remove card.");
+            showMessage("Couldn't remove your card",err.response?.data?.message || "Failed to remove card.");
         }
     }
     return (

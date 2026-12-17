@@ -8,8 +8,10 @@ import "./Checkout.css";
 import {useAuth} from "../../hooks/auth/useAuth.js";
 import {checkout} from "../../api/orders/orderService.js";
 import CustTopbar from "../../components/topbar/CustTopbar";
+import {useDialog} from "../../hooks/useDialog.js";
 
 function CheckoutShipping({setCart}) {
+    const {showMessage}=useDialog();
 
     const [address, setAddress] = useState("");
     const [city, setCity] = useState("");
@@ -23,17 +25,17 @@ function CheckoutShipping({setCart}) {
 
     async function processForm(){
         if(address==="" || city==="" || province===""|| country==="" || postalCode===""){
-            alert("One or more fields are missing. Please try again.");
+            showMessage("Missing information","One or more fields are missing. Please try again.");
             return;
         }
 
         if(postalCode.length!==7 || postalCode[3]!==" "){
-            alert("The postal code is in the incorrect format. (E.g. A1A 1A1)");
+            showMessage("Check your postal code","The postal code is in the incorrect format. (E.g. A1A 1A1)");
             return;
         }
 
         if(!cardRequest||!token){
-            alert("Please complete billing and login first.");
+            showMessage("Please log in","Please complete billing and login first.");
             navigate("/checkout/billing");
             return;
         }
@@ -65,7 +67,7 @@ function CheckoutShipping({setCart}) {
         }
     }catch(err){
         console.log(err);
-        alert("Failed to submit order.");
+        showMessage("Couldn't place your order","Failed to submit order.");
     }
 }
 

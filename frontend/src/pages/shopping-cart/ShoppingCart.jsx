@@ -5,7 +5,9 @@ import "./ShoppingCart.css";
 import {updateCart,removeFromCart} from "../../api/cart/cartService.js";
 import {useAuth} from "../../hooks/auth/useAuth.js";
 import {useLocalStorage} from "../../hooks/useLocalStorage.js";
+import {useDialog} from "../../hooks/useDialog.js";
 function ShoppingCart({cart,setCart}){
+    const {showMessage}=useDialog();
     const navigate=useNavigate();
     const {isAuthenticated}=useAuth();
     const [guestCartId]=useLocalStorage("guest_cart_id",null);
@@ -38,7 +40,7 @@ function ShoppingCart({cart,setCart}){
             updateCartList(res.data.data);
         }catch(err){
             console.log(err);
-            alert("Failed to update quantity.");
+            showMessage("Couldn't update quantity","Failed to update quantity.");
         }
     }
     async function removeGame(id){
@@ -47,7 +49,7 @@ function ShoppingCart({cart,setCart}){
             updateCartList(res.data.data);
         }catch(err){
             console.log(err);
-            alert("Failed to remove game.");
+            showMessage("Couldn't remove game","Failed to remove game.");
         }
     }
     let total=0;

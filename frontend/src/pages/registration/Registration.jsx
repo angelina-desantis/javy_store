@@ -7,8 +7,10 @@ import "../../UserLayout.css";
 import "./Registration.css";
 import "../login/Login.css";
 import CustTopbar from "../../components/topbar/CustTopbar";
+import {useDialog} from "../../hooks/useDialog.js";
 
 function Registration(){
+    const {showMessage}=useDialog();
     const navigate=useNavigate();
     const {userReg}=useAuth();
 
@@ -19,12 +21,12 @@ function Registration(){
 
     async function processForm(){
         if(password==="" || firstName.trim()==="" ||lastName.trim()==="" || email.trim()===""){
-            alert("One or more fields are missing. Please try again.");
+            showMessage("Missing information","One or more fields are missing. Please try again.");
             return;
         }
 
         if(!email.includes("@") || !email.includes(".")){
-            alert("Email address is in the incorrect format.");
+            showMessage("Check your email","Email address is in the incorrect format.");
             return;
         }
 
@@ -39,7 +41,7 @@ function Registration(){
         if(result.success){
             navigate("/registration/card");
         }else{
-            alert(result.message);
+            showMessage("Couldn't create your account",result.message);
         }
     }
     return (

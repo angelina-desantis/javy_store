@@ -8,8 +8,10 @@ import "../../UserLayout.css";
 import "./Login.css";
 
 import CustTopbar from "../../components/topbar/CustTopbar";
+import {useDialog} from "../../hooks/useDialog.js";
 
 function Login() {
+    const {showMessage}=useDialog();
 
     const [email,setEmail]=useState("");
     const [password,setPassword]=useState("");
@@ -23,7 +25,7 @@ function Login() {
 
         /* Check if at least one field is empty */
         if (email===""||password==="") {
-            alert("One or more fields are missing. Please try again.");
+            showMessage("Missing information","One or more fields are missing. Please try again.");
             return;
         }
         const result=await userLogin(email,password);

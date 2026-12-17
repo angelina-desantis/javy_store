@@ -9,8 +9,10 @@ import CustTopbar from "../../components/topbar/CustTopbar";
 
 import {AuthContext} from "../../context/auth/AuthContext.jsx";
 import authClient from "../../api/auth/authClient.js";
+import {useDialog} from "../../hooks/useDialog.js";
 
 function UserProfileHome(){
+    const {showMessage}=useDialog();
 
     const {user,setUser}=useContext(AuthContext);
 
@@ -23,7 +25,7 @@ function UserProfileHome(){
 
     async function processForm(){
         if(firstName.trim()==="" || lastName.trim()===""){
-            alert("One or more fields are missing. Please try again.");
+            showMessage("Missing information","One or more fields are missing. Please try again.");
             return;
         }
 
@@ -34,9 +36,9 @@ function UserProfileHome(){
             });
 
             setUser(response.data.data);
-            alert("Profile updated successfully!");
+            showMessage("Profile updated","Profile updated successfully!");
         }catch(err){
-            alert( "Failed to update profile.");
+            showMessage("Couldn't update profile","Failed to update profile.");
         }
     }
 

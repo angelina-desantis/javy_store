@@ -5,6 +5,7 @@ import "./Product.css";
 import {useState,useEffect} from "react";
 import {getGameById} from "../../api/games/gameService.js";
 import {useWishlist} from "../../hooks/wishlist/useWishlist.js";
+import {useDialog} from "../../hooks/useDialog.js";
 import {stockStatus} from "../../utils/games.js";
 import GameDetails from "../../components/game-details/GameDetails.jsx";
 import GameCard from "../../components/game-card/GameCard.jsx";
@@ -19,6 +20,7 @@ function Product({addToCart}){
     const navigate=useNavigate();
     const {isAuthenticated,token}=useAuth();
     const {addEntry}=useWishlist();
+    const {showMessage}=useDialog();
 
     const [details,setDetails]=useState(null);
     const [loading,setLoading]=useState(true);
@@ -54,6 +56,16 @@ function Product({addToCart}){
         };
     },[id,token]);
 
+    // After a review is posted, quietly reload the game so its average rating is up to date.
+    async function refreshRating(){
+        try{
+            const data=await getGameById(id,token);
+            setDetails(data);
+        }catch(err){
+            console.log(err);
+        }
+    }
+
     // The cart only needs the catalog id.
     const game=details?{id:details.catalogId,name:details.gameName,price:Number(details.price)}:null;
 
@@ -70,7 +82,7 @@ function Product({addToCart}){
         if(result){
             navigate("/profile_wishlist");
         }else{
-            alert("Failed to add game to wishlist.");
+            showMessage("Couldn't add to wishlist","Failed to add this game to your wishlist. Please try again.");
         }
     }
 
@@ -149,7 +161,9 @@ function Product({addToCart}){
                 <ProductReviews
                     catalogId={id}
                     averageRating={details?.averageRating}
-                    onWriteReview={isAuthenticated?()=>navigate("/product_review",{state:{catalogId:id}}):null}
+                    isAuthenticated={isAuthenticated}
+                    token={token}
+                    onReviewPosted={refreshRating}
                 />
             </main>
         </div>

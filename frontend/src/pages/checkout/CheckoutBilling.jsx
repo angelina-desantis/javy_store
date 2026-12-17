@@ -5,8 +5,10 @@ import "../../UserLayout.css";
 import "./Checkout.css";
 import "../registration/Registration.css";
 import CustTopbar from "../../components/topbar/CustTopbar";
+import {useDialog} from "../../hooks/useDialog.js";
 
 function CheckoutBilling(){
+    const {showMessage}=useDialog();
     const [cardNum,setCardNum]=useState("");
     const [cardExpiryM,setCardExpiryM]=useState("");
     const [cardExpiryY,setCardExpiryY]=useState("");
@@ -31,14 +33,14 @@ function CheckoutBilling(){
     function processForm(){
         if(cardNum==="" || cardExpiryM==="" || cardExpiryY==="" ||
             cardName.trim()==="" || cardCode==="" || cardType===""){
-            alert("One or more fields are missing. Please try again.");
+            showMessage("Missing information","One or more fields are missing. Please try again.");
             return;
         }
 
         //Check card number based on card type
         if(cardType==="VISA"){
             if(cardNum.length!==16||cardNum[0]!=="4"||!onlyDigits(cardNum)){
-                alert("Invalid Visa card number.");
+                showMessage("Check your card details","Invalid Visa card number.");
                 return;
             }
         }else if(cardType==="MASTERCARD"){
@@ -48,13 +50,13 @@ function CheckoutBilling(){
             if(cardNum.length!==16||!onlyDigits(cardNum)||
                 !((firstTwo>=51 && firstTwo<=55) ||
                 (prefix>=2221 && prefix<=2720))){
-                alert("Invalid Mastercard number.");
+                showMessage("Check your card details","Invalid Mastercard number.");
                 return;
             }
         }else if(cardType==="AMERICAN_EXPRESS"){
             if(cardNum.length!==15||!onlyDigits(cardNum)||
                 !(cardNum.slice(0,2)==="34"||cardNum.slice(0,2)==="37")){
-                alert("Invalid American Express card number.");
+                showMessage("Check your card details","Invalid American Express card number.");
                 return;
             }
         }
@@ -62,14 +64,14 @@ function CheckoutBilling(){
         //Validate expiry month
         if(!onlyDigits(cardExpiryM)||cardExpiryM.length>2 ||
             Number(cardExpiryM)<1 || Number(cardExpiryM)>12){
-            alert("The month entered is invalid.");
+            showMessage("Check your card details","The month entered is invalid.");
             return;
         }
 
         //Validate expiry year
         if(!onlyDigits(cardExpiryY)||cardExpiryY.length!==4||
             Number(cardExpiryY)<2000 || Number(cardExpiryY)>2035){
-            alert("The expiry year must be between 2000 and 2035.");
+            showMessage("Check your card details","The expiry year must be between 2000 and 2035.");
             return;
         }
 
@@ -80,19 +82,19 @@ function CheckoutBilling(){
 
         if(year<now.getFullYear() ||
             (year===now.getFullYear() && month<now.getMonth()+1)){
-            alert("This card has expired.");
+            showMessage("Check your card details","This card has expired.");
             return;
         }
 
         //Validate CVV based on card type
         if(cardType==="AMERICAN_EXPRESS"){
             if(cardCode.length!==4 ||!onlyDigits(cardCode)){
-                alert("American Express security code must be 4 digits.");
+                showMessage("Check your card details","American Express security code must be 4 digits.");
                 return;
             }
         }else{
             if(cardCode.length!==3||!onlyDigits(cardCode)){
-                alert("Security code must be 3 digits.");
+                showMessage("Check your card details","Security code must be 3 digits.");
                 return;
             }
         }

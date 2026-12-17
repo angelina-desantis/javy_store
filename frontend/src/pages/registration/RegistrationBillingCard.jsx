@@ -7,8 +7,10 @@ import "../../index.css";
 import "../../UserLayout.css";
 import "./Registration.css";
 import CustTopbar from "../../components/topbar/CustTopbar";
+import {useDialog} from "../../hooks/useDialog.js";
 
 function RegistrationBillingCard(){
+    const {showMessage}=useDialog();
     const navigate=useNavigate();
     const {token}=useAuth();
 
@@ -35,14 +37,14 @@ function RegistrationBillingCard(){
     async function processForm(){
         if(cardNum==="" || cardExpiryM==="" || cardExpiryY==="" ||
             cardName.trim()==="" || cardCode==="" || cardType===""){
-            alert("One or more fields are missing. Please try again.");
+            showMessage("Missing information","One or more fields are missing. Please try again.");
             return;
         }
 
         //Validate card number based on card type
         if(cardType==="VISA"){
             if(cardNum.length!==16||cardNum[0]!=="4"||!onlyDigits(cardNum)){
-                alert("Invalid Visa card number.");
+                showMessage("Check your card details","Invalid Visa card number.");
                 return;
             }
         }else if(cardType==="MASTERCARD"){
@@ -52,26 +54,26 @@ function RegistrationBillingCard(){
             if(cardNum.length!==16 || !onlyDigits(cardNum)||
                 !((firstTwo>=51 && firstTwo<=55) ||
                 (prefix>=2221 && prefix<=2720))){
-                alert("Invalid Mastercard number.");
+                showMessage("Check your card details","Invalid Mastercard number.");
                 return;
             }
         }else if(cardType==="AMERICAN_EXPRESS"){
             if(cardNum.length!==15 || !onlyDigits(cardNum)||
             !(cardNum.slice(0,2)==="34" || cardNum.slice(0,2)==="37")){
-                alert("Invalid American Express card number.");
+                showMessage("Check your card details","Invalid American Express card number.");
                 return;
             }
         }
 
         if(!onlyDigits(cardExpiryM)||cardExpiryM.length>2||
             Number(cardExpiryM)<1||Number(cardExpiryM)>12){
-            alert("Invalid expiry month.");
+            showMessage("Check your card details","Invalid expiry month.");
             return;
         }
 
         if(!onlyDigits(cardExpiryY) || cardExpiryY.length!==4 ||
             Number(cardExpiryY)<2000 || Number(cardExpiryY)>2035){
-            alert("Invalid expiry year.");
+            showMessage("Check your card details","Invalid expiry year.");
             return;
         }
 
@@ -82,25 +84,25 @@ function RegistrationBillingCard(){
 
         if(year<now.getFullYear() ||
             (year===now.getFullYear() && month<now.getMonth()+1)){
-            alert("This card has expired.");
+            showMessage("Check your card details","This card has expired.");
             return;
         }
 
         //Validate security code based on card type
         if(cardType==="AMERICAN_EXPRESS"){
             if(cardCode.length!==4||!onlyDigits(cardCode)){
-                alert("American Express security code must be 4 digits.");
+                showMessage("Check your card details","American Express security code must be 4 digits.");
                 return;
             }
         }else{
             if(cardCode.length!==3||!onlyDigits(cardCode)){
-                alert("Security code must be 3 digits.");
+                showMessage("Check your card details","Security code must be 3 digits.");
                 return;
             }
         }
 
         if(!token){
-            alert("Please log in before saving your card.");
+            showMessage("Please log in","Please log in before saving your card.");
             return;
         }
 
@@ -118,7 +120,7 @@ function RegistrationBillingCard(){
             navigate("/registration/billing");
         }catch(err){
             console.log(err.response?.status);
-            alert(err.response?.data?.message || "Failed to save card.");
+            showMessage("Couldn't save your card",err.response?.data?.message || "Failed to save card.");
         }
     }
 

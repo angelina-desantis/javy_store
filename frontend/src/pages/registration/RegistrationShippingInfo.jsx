@@ -7,8 +7,10 @@ import "../../index.css";
 import "../../UserLayout.css";
 import "./Registration.css";
 import CustTopbar from "../../components/topbar/CustTopbar";
+import {useDialog} from "../../hooks/useDialog.js";
 
 function RegistrationShippingInfo(){
+    const {showMessage}=useDialog();
     const [address,setAddress]=useState("");
     const [city,setCity]=useState("");
     const [province,setProvince]=useState("");
@@ -21,19 +23,19 @@ function RegistrationShippingInfo(){
     async function processForm(){
         if(address.trim()==="" || city.trim()==="" || province.trim()===""
             || country.trim()==="" || postalCode.trim()===""){
-            alert("One or more fields are missing. Please try again.");
+            showMessage("Missing information","One or more fields are missing. Please try again.");
             return;
         }
 
         if(code.length!==7 ||code[0]<"A" || code[0]>"Z" ||code[2]<"A" ||
         code[2]>"Z" ||code[3]!==" "||code[4]<"0" || code[4]>"9" || code[5]<"A" || 
         code[5]>"Z" ||code[6]<"0" || code[6]>"9"){
-            alert("The postal code is in the incorrect format. (E.g. A1A 1A1)");
+            showMessage("Check your postal code","The postal code is in the incorrect format. (E.g. A1A 1A1)");
             return;
         }
 
         if(!token){
-            alert("Please log in before saving your shipping address.");
+            showMessage("Please log in","Please log in before saving your shipping address.");
             return;
         }
 
@@ -58,7 +60,7 @@ function RegistrationShippingInfo(){
             navigate("/");
         }catch(err){
             console.log(err);
-            alert(err.response?.data?.message || "Failed to save shipping address.");
+            showMessage("Couldn't save shipping information",err.response?.data?.message || "Failed to save shipping address.");
         }
     }
 

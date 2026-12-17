@@ -1,8 +1,10 @@
 import {Link,useNavigate} from "react-router-dom";
 import {useAuth} from "../../hooks/auth/useAuth.js";
 import "./CustTopbar.css";
+import {useDialog} from "../../hooks/useDialog.js";
 
 function CustTopbar() {
+    const {showMessage}=useDialog();
     const navigate=useNavigate();
     const {isAuthenticated,userLogout}=useAuth();
     
@@ -12,7 +14,7 @@ function CustTopbar() {
         if(result.success){
             navigate("/");
         }else{
-            alert(result.message || "Logout failed.");
+            showMessage("Couldn't log out",result.message || "Logout failed.");
         }
     }
     

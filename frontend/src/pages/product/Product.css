@@ -185,6 +185,16 @@
     color: var(--text-h);
 }
 
+.product-reviews-login {
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.product-reviews-login:hover {
+    text-decoration: underline;
+}
+
 .product-reviews-message {
     margin: 24px 0 0;
     color: var(--text);

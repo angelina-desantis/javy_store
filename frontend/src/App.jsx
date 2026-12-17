@@ -21,12 +21,13 @@ import UserProfileShipping from "./pages/user-profile/UserProfileShipping";
 import UserProfilePurchaseHistory from "./pages/user-profile/UserProfilePurchaseHistory";
 import UserProfileWishlist from "./pages/user-profile/UserProfileWishlist";
 import UserProfileReviews from "./pages/user-profile/UserProfileReviews";
-import ProductReview from "./pages/product/ProductReview.jsx";
 
 import {getCart,addToCart as addCartItem} from "./api/cart/cartService.js";
 import {useLocalStorage} from "./hooks/useLocalStorage.js";
+import {useDialog} from "./hooks/useDialog.js";
 
 function App(){
+    const {showMessage}=useDialog();
     const {isAuthenticated,token}=useAuth();
     const [cart,setCart]=useState([]);
     const [guestCartId,setGuestCartId]=useLocalStorage("guest_cart_id",null);
@@ -73,7 +74,7 @@ function App(){
             return true;
         }catch(err){
             console.log(err);
-            alert("Failed to add game to cart.");
+            showMessage("Couldn't add to cart","Failed to add game to cart.");
             return false;
         }
     }
@@ -93,7 +94,8 @@ function App(){
             <Route path="/registration/shipping" element={<RegistrationShippingInfo/>}/>
 
             <Route path="/product/:id" element={<Product addToCart={addToCart}/>}/>
-            <Route path="/product_review" element={<ProductReview/>}/>
+            {/* Reviews are now written on the product page itself */}
+            <Route path="/product_review" element={<Navigate to="/" replace/>}/>
 
             <Route path="/checkout" element={<h1>Checkout Page</h1>}/>
             <Route path="/checkout/billing" element={<CheckoutBilling/>}/>
